@@ -126,6 +126,7 @@ pub async fn git_push(
     path: String,
     message: String,
     token: Option<String>,
+    force: Option<bool>,
 ) -> Result<Vec<GitResult>, String> {
     let msg = sanitize_message(&message)?;
     check_git_repo(&path)?;
@@ -160,11 +161,18 @@ pub async fn git_push(
     results.push(GitResult { success: commit_ok || nothing, stdout: commit_out, step: "git commit".into() });
     if !commit_ok && !nothing { return Ok(results); }
 
-    let (push_ok, push_out) = if push_target == "origin" {
-        exec(&["push", "origin", "main"], &path)
+    let is_force = force.unwrap_or(false);
+    let mut push_args = vec!["push"];
+    if is_force {
+        push_args.push("-f");
+    }
+    if push_target == "origin" {
+        push_args.extend(&["origin", "main"]);
     } else {
-        exec(&["push", &push_target, "main"], &path)
-    };
+        push_args.extend(&[&push_target, "main"]);
+    }
+
+    let (push_ok, push_out) = exec(&push_args, &path);
     emit(&app, "git push", &push_out, push_ok);
     results.push(GitResult { success: push_ok, stdout: push_out, step: "git push origin main".into() });
 
@@ -190,6 +198,35 @@ pub fn initialize_git_repo(path: String) -> Result<(), String> {
     run_git(&["checkout", "-b", "main"], &path)
         .or_else(|_| run_git(&["branch", "-m", "main"], &path))
         .map(|_| ())
+}
+
+#[tauri::command]
+pub async fn git_pull(path: String, token: Option<String>) -> Result<String, String> {
+    check_git_repo(&path)?;
+    // Retrieve original configured remote origin URL
+    let remote_url = match run_git(&["remote", "get-url", "origin"], &path) {
+        Ok(url) => url.trim().to_string(),
+        Err(_) => "".to_string(),
+    };
+
+    let pull_target = if let Some(ref t) = token {
+        let t_trimmed = t.trim();
+        if !t_trimmed.is_empty() && remote_url.starts_with("https://") {
+            remote_url.replacen("https://", &format!("https://{}:x-oauth-basic@", t_trimmed), 1)
+        } else {
+            "origin".to_string()
+        }
+    } else {
+        "origin".to_string()
+    };
+
+    let pull_args = if pull_target == "origin" {
+        vec!["pull", "origin", "main", "--allow-unrelated-histories", "--no-rebase"]
+    } else {
+        vec!["pull", &pull_target, "main", "--allow-unrelated-histories", "--no-rebase"]
+    };
+
+    run_git(&pull_args, &path)
 }
 
 fn exec(args: &[&str], cwd: &str) -> (bool, String) {

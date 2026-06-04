@@ -21,6 +21,9 @@ function App() {
   const [savedRemoteUrl, setSavedRemoteUrl] = useState("");
   const [isNotGitRepo, setIsNotGitRepo] = useState(false);
   const [isInitializingGit, setIsInitializingGit] = useState(false);
+  const [showPushConflict, setShowPushConflict] = useState(false);
+  const [isPulling, setIsPulling] = useState(false);
+  const [isForcePushing, setIsForcePushing] = useState(false);
 
   const consoleBodyRef = useRef(null);
 
@@ -74,6 +77,7 @@ function App() {
     setRemoteError("");
     setIsRemoteVerified(false);
     setIsNotGitRepo(false);
+    setShowPushConflict(false);
 
     try {
       // Validate local repository
@@ -236,6 +240,7 @@ function App() {
     }
 
     setStatus("processing");
+    setShowPushConflict(false);
     
     // Preserve local validation & auth logs, clear the rest
     const initialLogs = logs.filter(
@@ -247,19 +252,84 @@ function App() {
       const results = await invoke("git_push", { 
         path: folder, 
         message, 
-        token: token ? token : null 
+        token: token ? token : null,
+        force: false
       });
       const allSuccess = results.every((r) => r.success);
       setStatus(allSuccess ? "success" : "failed");
+
+      // Check for push conflict/non-fast-forward error
+      const pushResult = results.find(r => r.step === "git push origin main");
+      if (pushResult && !pushResult.success) {
+        const output = pushResult.stdout || "";
+        if (output.includes("non-fast-forward") || output.includes("Updates were rejected") || output.includes("behind its remote counterpart")) {
+          setShowPushConflict(true);
+        }
+      }
     } catch (err) {
       setLogs((prev) => [...prev, { step: "Error", output: String(err), success: false }]);
       setStatus("failed");
     }
   };
 
+  const handlePull = async () => {
+    setIsPulling(true);
+    setLogs((prev) => [...prev, { step: "git pull", output: "$ git pull origin main --allow-unrelated-histories --no-rebase", success: true }]);
+    try {
+      const output = await invoke("git_pull", { path: folder, token: token ? token : null });
+      setLogs((prev) => [
+        ...prev,
+        { step: "git pull", output: `✓ Pull completed:\n${output}`, success: true }
+      ]);
+      setShowPushConflict(false);
+      setStatus("idle");
+    } catch (err) {
+      setLogs((prev) => [
+        ...prev,
+        { step: "git pull", output: `✗ Pull failed: ${err}`, success: false }
+      ]);
+    } finally {
+      setIsPulling(false);
+    }
+  };
+
+  const handleForcePush = async () => {
+    const confirmForce = window.confirm(
+      "WARNING: A force push will overwrite the remote repository branch with your local changes. This is destructive and cannot be undone. Are you sure you want to proceed?"
+    );
+    if (!confirmForce) return;
+
+    setIsForcePushing(true);
+    setStatus("processing");
+    const initialLogs = logs.filter(
+      (l) => l.step === "Validation" || l.step === "Authentication"
+    );
+    setLogs(initialLogs);
+
+    try {
+      const results = await invoke("git_push", {
+        path: folder,
+        message,
+        token: token ? token : null,
+        force: true
+      });
+      const allSuccess = results.every((r) => r.success);
+      setStatus(allSuccess ? "success" : "failed");
+      if (allSuccess) {
+        setShowPushConflict(false);
+      }
+    } catch (err) {
+      setLogs((prev) => [...prev, { step: "Error", output: String(err), success: false }]);
+      setStatus("failed");
+    } finally {
+      setIsForcePushing(false);
+    }
+  };
+
   const handleDisconnect = () => {
     setIsRemoteVerified(false);
     setSavedRemoteUrl("");
+    setShowPushConflict(false);
     localStorage.setItem(`git_verified_${folder}`, "false");
   };
 
@@ -325,7 +395,7 @@ function App() {
     return "char-counter";
   };
 
-  const isPushDisabled = status === "processing" || !folder || !isRemoteVerified || !message.trim();
+  const isPushDisabled = status === "processing" || !folder || !isRemoteVerified || !message.trim() || isPulling || isForcePushing;
 
   return (
     <div className="app-container">
@@ -524,6 +594,46 @@ function App() {
               </span>
             )}
           </div>
+
+          {/* Conflict Resolution Options */}
+          {showPushConflict && (
+            <div className="remote-status-banner unverified" style={{ marginBottom: "16px", background: "var(--accent-red-bg)", color: "var(--accent-red)", borderColor: "var(--accent-red-border)", flexDirection: "column", alignItems: "flex-start", gap: "12px", padding: "16px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <span style={{ fontWeight: 600 }}>Branch Behind Remote (Conflict)</span>
+                <span style={{ fontSize: "12px", opacity: 0.9 }}>
+                  The tip of your current branch is behind its remote counterpart. You must pull remote changes first or force push.
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: "10px", width: "100%" }}>
+                <button
+                  className={`btn-action-push ${isPulling ? "processing" : ""}`}
+                  style={{ padding: "8px 16px", fontSize: "12px", background: "linear-gradient(135deg, var(--accent-blue) 0%, #2563eb 100%)", boxShadow: "none" }}
+                  onClick={handlePull}
+                  disabled={isPulling || isForcePushing}
+                >
+                  {isPulling && <span className="spinner"></span>}
+                  {isPulling ? "Pulling..." : "Pull & Merge"}
+                </button>
+                <button
+                  className={`btn-action-push ${isForcePushing ? "processing" : ""}`}
+                  style={{ padding: "8px 16px", fontSize: "12px", background: "linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%)", boxShadow: "none" }}
+                  onClick={handleForcePush}
+                  disabled={isPulling || isForcePushing}
+                >
+                  {isForcePushing && <span className="spinner"></span>}
+                  {isForcePushing ? "Force Pushing..." : "Force Push"}
+                </button>
+                <button
+                  className="btn-change-remote"
+                  style={{ padding: "8px 16px", border: "1px solid var(--panel-border)" }}
+                  onClick={() => setShowPushConflict(false)}
+                  disabled={isPulling || isForcePushing}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Primary Action Button */}
           <button

@@ -1,768 +1,790 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { listen } from "@tauri-apps/api/event";
 import "./App.css";
 
-function App() {
-  const [folder, setFolder] = useState("");
+// ─── Icons ────────────────────────────────────────────────────────────────
+const Icon = {
+  deploy: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+    </svg>
+  ),
+  branch: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+      <path d="M18 9a9 9 0 0 1-9 9"/>
+    </svg>
+  ),
+  repos: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+    </svg>
+  ),
+  console: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+    </svg>
+  ),
+  folder: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+    </svg>
+  ),
+  check: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  ),
+  plus: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+  ),
+  trash: (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+    </svg>
+  ),
+  edit: (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+    </svg>
+  ),
+  refresh: (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+    </svg>
+  ),
+  download: (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+  ),
+};
+
+// ─── Helpers ──────────────────────────────────────────────────────────────
+const getFolderName = (path) => {
+  if (!path) return "";
+  const parts = path.split(/[/\\]/);
+  return parts[parts.length - 1] || path;
+};
+
+// ─── Deploy View ──────────────────────────────────────────────────────────
+function DeployView({ repo, logs, onLog }) {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("idle");
-  const [logs, setLogs] = useState([]);
-  
-  // Git remote configuration states
   const [remoteUrl, setRemoteUrl] = useState("");
   const [token, setToken] = useState("");
   const [showToken, setShowToken] = useState(false);
   const [rememberToken, setRememberToken] = useState(true);
-  const [isRemoteVerified, setIsRemoteVerified] = useState(false);
-  const [isVerifyingRemote, setIsVerifyingRemote] = useState(false);
-  const [remoteError, setRemoteError] = useState("");
-  const [savedRemoteUrl, setSavedRemoteUrl] = useState("");
-  const [isNotGitRepo, setIsNotGitRepo] = useState(false);
-  const [isInitializingGit, setIsInitializingGit] = useState(false);
-  const [showPushConflict, setShowPushConflict] = useState(false);
-  const [isPulling, setIsPulling] = useState(false);
-  const [isForcePushing, setIsForcePushing] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
+  const [savedRemote, setSavedRemote] = useState("");
+  const [repoStatus, setRepoStatus] = useState(null);
+  const consoleRef = useRef(null);
 
-  const consoleBodyRef = useRef(null);
-
-  // Auto-scroll console to bottom when new logs arrive
   useEffect(() => {
-    if (consoleBodyRef.current) {
-      consoleBodyRef.current.scrollTop = consoleBodyRef.current.scrollHeight;
+    if (consoleRef.current) {
+      consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
     }
   }, [logs]);
 
-  // Listen for background Git progress logs from Tauri core
-  useEffect(() => {
-    const unlisten = listen("git-log", (event) => {
-      const { step, output, success } = event.payload;
-      setLogs((prev) => [...prev, { step, output, success }]);
-    });
-    return () => {
-      unlisten.then((fn) => fn());
-    };
-  }, []);
-
-  const verifyRemoteAccessSilently = async (path, url, tok) => {
-    setIsVerifyingRemote(true);
-    setRemoteError("");
-    try {
-      await invoke("verify_remote_access", { 
-        path, 
-        url, 
-        token: tok ? tok : null 
-      });
-      setIsRemoteVerified(true);
-      setLogs((prev) => [
-        ...prev, 
-        { step: "Authentication", output: `✓ Git Remote auto-verified: ${url}`, success: true }
-      ]);
-    } catch (err) {
-      setIsRemoteVerified(false);
-      setRemoteError(String(err));
-    } finally {
-      setIsVerifyingRemote(false);
-    }
-  };
-
-  const loadRepository = async (path) => {
-    setFolder(path);
+  const loadRepo = useCallback(async () => {
+    if (!repo) return;
     setStatus("idle");
-    setLogs([]);
-    setRemoteUrl("");
-    setSavedRemoteUrl("");
-    setToken("");
-    setRemoteError("");
-    setIsRemoteVerified(false);
-    setIsNotGitRepo(false);
-    setShowPushConflict(false);
-
+    setIsVerified(false);
+    setVerifyError("");
     try {
-      // Validate local repository
-      await invoke("validate_git_repo", { path });
-      setLogs([{ step: "Validation", output: "✓ Valid Git repository", success: true }]);
-      
-      // Fetch current remote configured in the repo
-      const currentRemote = await invoke("get_git_remote", { path });
-      if (currentRemote) {
-        setRemoteUrl(currentRemote);
-        setSavedRemoteUrl(currentRemote);
-      }
+      await invoke("validate_git_repo", { path: repo });
+      onLog({ step: "Validation", output: "✓ Valid Git repository", success: true });
 
-      // Retrieve remembered credentials for this specific repository path
-      const savedToken = localStorage.getItem(`git_token_${path}`);
-      const savedRemember = localStorage.getItem(`git_remember_token_${path}`) !== "false";
-      
+      const remote = await invoke("get_git_remote", { path: repo });
+      if (remote) { setRemoteUrl(remote); setSavedRemote(remote); }
+
+      const status = await invoke("get_repo_status", { path: repo });
+      setRepoStatus(status);
+
+      const savedToken = localStorage.getItem(`git_token_${repo}`);
+      const savedRemember = localStorage.getItem(`git_remember_token_${repo}`) !== "false";
       setRememberToken(savedRemember);
-      if (savedToken && savedRemember) {
-        setToken(savedToken);
-      }
+      if (savedToken && savedRemember) setToken(savedToken);
 
-      // Silent verification on load if remote is configured
-      if (currentRemote) {
-        const tokToVerify = (savedRemember && savedToken) ? savedToken : "";
-        await verifyRemoteAccessSilently(path, currentRemote, tokToVerify);
-      }
-    } catch (err) {
-      setLogs([{ step: "Validation", output: `✗ ${err}`, success: false }]);
-      if (String(err) === "Not a Git repository") {
-        setIsNotGitRepo(true);
-      }
-    }
-  };
-
-  const handleInitializeRepo = async () => {
-    if (!folder) return;
-    setIsInitializingGit(true);
-    setLogs((prev) => [...prev, { step: "Init", output: "$ git init", success: true }]);
-    try {
-      await invoke("initialize_git_repo", { path: folder });
-      setLogs((prev) => [
-        ...prev,
-        { step: "Init", output: "✓ Git repository initialized successfully", success: true }
-      ]);
-      setIsNotGitRepo(false);
-      await loadRepository(folder);
-    } catch (err) {
-      setLogs((prev) => [
-        ...prev,
-        { step: "Init", output: `✗ Failed to initialize Git repository: ${err}`, success: false }
-      ]);
-    } finally {
-      setIsInitializingGit(false);
-    }
-  };
-
-  const selectFolder = async () => {
-    const selected = await open({ 
-      directory: true, 
-      multiple: false,
-      defaultPath: folder || undefined
-    });
-    if (selected) {
-      await loadRepository(selected);
-    }
-  };
-
-  // Auto-detect project workspace folder on startup
-  useEffect(() => {
-    const initProjectDir = async () => {
-      try {
-        const projectDir = await invoke("get_project_dir");
-        if (projectDir) {
-          await loadRepository(projectDir);
+      if (remote) {
+        const tok = (savedRemember && savedToken) ? savedToken : "";
+        setIsVerifying(true);
+        try {
+          await invoke("verify_remote_access", { path: repo, url: remote, token: tok || null });
+          setIsVerified(true);
+          onLog({ step: "Authentication", output: `✓ Remote verified: ${remote}`, success: true });
+        } catch (e) {
+          setVerifyError(String(e));
+        } finally {
+          setIsVerifying(false);
         }
-      } catch (err) {
-        console.error("Failed to load project directory:", err);
       }
-    };
-    initProjectDir();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const verifyAndSaveRemote = async () => {
-    if (!remoteUrl.trim()) {
-      setRemoteError("Remote URL cannot be empty");
-      return;
+    } catch (e) {
+      onLog({ step: "Validation", output: `✗ ${e}`, success: false });
     }
+  }, [repo, onLog]);
 
-    // Basic remote URL format check
-    const isGitUrl = remoteUrl.startsWith("https://") || remoteUrl.startsWith("git@") || remoteUrl.startsWith("ssh://");
-    if (!isGitUrl) {
-      setRemoteError("Please enter a valid Git URL (starts with https://, git@, or ssh://)");
-      return;
-    }
+  useEffect(() => { loadRepo(); }, [loadRepo]);
 
-    setIsVerifyingRemote(true);
-    setRemoteError("");
-    
+  const verifyAndSave = async () => {
+    if (!remoteUrl.trim()) { setVerifyError("Remote URL cannot be empty"); return; }
+    setIsVerifying(true);
+    setVerifyError("");
     try {
-      // 1. Verify remote access (credentials & URL validity)
-      await invoke("verify_remote_access", { 
-        path: folder, 
-        url: remoteUrl, 
-        token: token ? token : null 
-      });
-
-      // 2. If verified, save it to the repository's local git config
-      await invoke("set_git_remote", { path: folder, url: remoteUrl });
-
-      // 3. Save config values in local states
-      setSavedRemoteUrl(remoteUrl);
-      setIsRemoteVerified(true);
-      setRemoteError("");
-
-      // 4. Secure configuration persistence
-      const tokenKey = `git_token_${folder}`;
-      const rememberKey = `git_remember_token_${folder}`;
-      const remoteKey = `git_remote_${folder}`;
-      const verifiedKey = `git_verified_${folder}`;
-
-      if (rememberToken && token) {
-        localStorage.setItem(tokenKey, token);
-      } else {
-        localStorage.removeItem(tokenKey);
-      }
-      localStorage.setItem(rememberKey, rememberToken ? "true" : "false");
-      localStorage.setItem(remoteKey, remoteUrl);
-      localStorage.setItem(verifiedKey, "true");
-
-      setLogs((prev) => [
-        ...prev, 
-        { step: "Authentication", output: `✓ Git Remote verified and saved: ${remoteUrl}`, success: true }
-      ]);
-    } catch (err) {
-      setIsRemoteVerified(false);
-      setRemoteError(String(err));
-      setLogs((prev) => [
-        ...prev, 
-        { step: "Authentication", output: `✗ Verification failed: ${err}`, success: false }
-      ]);
+      await invoke("verify_remote_access", { path: repo, url: remoteUrl, token: token || null });
+      await invoke("set_git_remote", { path: repo, url: remoteUrl });
+      setSavedRemote(remoteUrl);
+      setIsVerified(true);
+      if (rememberToken && token) localStorage.setItem(`git_token_${repo}`, token);
+      else localStorage.removeItem(`git_token_${repo}`);
+      localStorage.setItem(`git_remember_token_${repo}`, rememberToken ? "true" : "false");
+      onLog({ step: "Authentication", output: `✓ Remote verified: ${remoteUrl}`, success: true });
+    } catch (e) {
+      setIsVerified(false);
+      setVerifyError(String(e));
     } finally {
-      setIsVerifyingRemote(false);
+      setIsVerifying(false);
     }
   };
 
   const handlePush = async () => {
-    if (!folder) {
-      setLogs([{ step: "Error", output: "No folder selected", success: false }]);
-      return;
-    }
-    if (!isRemoteVerified) {
-      setLogs([{ step: "Error", output: "Remote connection not validated", success: false }]);
-      return;
-    }
-    if (!message.trim()) {
-      setLogs([{ step: "Error", output: "Commit message is empty", success: false }]);
-      return;
-    }
-
+    if (!repo || !isVerified || !message.trim()) return;
     setStatus("processing");
-    setShowPushConflict(false);
-    
-    // Preserve local validation & auth logs, clear the rest
-    const initialLogs = logs.filter(
-      (l) => l.step === "Validation" || l.step === "Authentication"
-    );
-    setLogs(initialLogs);
-
     try {
-      const results = await invoke("git_push", { 
-        path: folder, 
-        message, 
-        token: token ? token : null,
-        force: false
-      });
-      const allSuccess = results.every((r) => r.success);
-      setStatus(allSuccess ? "success" : "failed");
-
-      // Check for push conflict/non-fast-forward error
-      const pushResult = results.find(r => r.step === "git push origin main");
-      if (pushResult && !pushResult.success) {
-        const output = pushResult.stdout || "";
-        if (output.includes("non-fast-forward") || output.includes("Updates were rejected") || output.includes("behind its remote counterpart")) {
-          setShowPushConflict(true);
-        }
+      const results = await invoke("git_push", { path: repo, message, token: token || null });
+      const allOk = results.every(r => r.success);
+      setStatus(allOk ? "success" : "failed");
+      if (allOk) {
+        const s = await invoke("get_repo_status", { path: repo });
+        setRepoStatus(s);
       }
-    } catch (err) {
-      setLogs((prev) => [...prev, { step: "Error", output: String(err), success: false }]);
+    } catch (e) {
+      onLog({ step: "Error", output: String(e), success: false });
       setStatus("failed");
     }
-  };
-
-  const handlePull = async () => {
-    setIsPulling(true);
-    setLogs((prev) => [...prev, { step: "git pull", output: "$ git pull origin main --allow-unrelated-histories --no-rebase", success: true }]);
-    try {
-      const output = await invoke("git_pull", { path: folder, token: token ? token : null });
-      setLogs((prev) => [
-        ...prev,
-        { step: "git pull", output: `✓ Pull completed:\n${output}`, success: true }
-      ]);
-      setShowPushConflict(false);
-      setStatus("idle");
-    } catch (err) {
-      setLogs((prev) => [
-        ...prev,
-        { step: "git pull", output: `✗ Pull failed: ${err}`, success: false }
-      ]);
-    } finally {
-      setIsPulling(false);
-    }
-  };
-
-  const handleForcePush = async () => {
-    const confirmForce = window.confirm(
-      "WARNING: A force push will overwrite the remote repository branch with your local changes. This is destructive and cannot be undone. Are you sure you want to proceed?"
-    );
-    if (!confirmForce) return;
-
-    setIsForcePushing(true);
-    setStatus("processing");
-    const initialLogs = logs.filter(
-      (l) => l.step === "Validation" || l.step === "Authentication"
-    );
-    setLogs(initialLogs);
-
-    try {
-      const results = await invoke("git_push", {
-        path: folder,
-        message,
-        token: token ? token : null,
-        force: true
-      });
-      const allSuccess = results.every((r) => r.success);
-      setStatus(allSuccess ? "success" : "failed");
-      if (allSuccess) {
-        setShowPushConflict(false);
-      }
-    } catch (err) {
-      setLogs((prev) => [...prev, { step: "Error", output: String(err), success: false }]);
-      setStatus("failed");
-    } finally {
-      setIsForcePushing(false);
-    }
-  };
-
-  const handleDisconnect = () => {
-    setIsRemoteVerified(false);
-    setSavedRemoteUrl("");
-    setShowPushConflict(false);
-    localStorage.setItem(`git_verified_${folder}`, "false");
   };
 
   const applyTag = (tag) => {
     const match = message.match(/^(?:feat|fix|docs|refactor|chore):\s*(.*)/i);
-    const rest = match ? match[1] : message;
-    setMessage(`${tag}: ${rest}`);
+    setMessage(`${tag}: ${match ? match[1] : message}`);
   };
 
-  const getStepStatus = (stepKey) => {
-    if (stepKey === "validate") {
-      const log = logs.find((l) => l.step === "Validation");
-      if (log) return log.success ? "completed" : "failed";
-      return folder ? "running" : "pending";
+  const getStepStatus = (key) => {
+    if (key === "validate") {
+      const l = logs.find(l => l.step === "Validation");
+      return l ? (l.success ? "completed" : "failed") : (repo ? "running" : "pending");
     }
-
-    if (stepKey === "authenticate") {
-      if (isRemoteVerified) return "completed";
-      if (isVerifyingRemote) return "running";
-      if (remoteError) return "failed";
-      
-      const localValid = logs.find((l) => l.step === "Validation" && l.success);
-      return localValid ? "running" : "pending";
+    if (key === "authenticate") {
+      if (isVerified) return "completed";
+      if (isVerifying) return "running";
+      if (verifyError) return "failed";
+      return logs.find(l => l.step === "Validation" && l.success) ? "running" : "pending";
     }
-
-    if (stepKey === "add") {
-      const log = logs.find((l) => l.step === "git add .");
-      if (log) return log.success ? "completed" : "failed";
-      if (status === "processing") return "running";
-      return "pending";
+    if (key === "add") {
+      const l = logs.find(l => l.step === "git add .");
+      if (l) return l.success ? "completed" : "failed";
+      return status === "processing" ? "running" : "pending";
     }
-
-    if (stepKey === "commit") {
-      const log = logs.find((l) => l.step === "git commit");
-      if (log) return log.success ? "completed" : "failed";
-      const addLog = logs.find((l) => l.step === "git add .");
-      if (status === "processing" && addLog && addLog.success) return "running";
-      return "pending";
+    if (key === "commit") {
+      const l = logs.find(l => l.step === "git commit");
+      if (l) return l.success ? "completed" : "failed";
+      return status === "processing" && logs.find(l => l.step === "git add ." && l.success) ? "running" : "pending";
     }
-
-    if (stepKey === "push") {
-      const log = logs.find((l) => l.step === "git push");
-      if (log) return log.success ? "completed" : "failed";
-      const commitLog = logs.find((l) => l.step === "git commit");
-      if (status === "processing" && commitLog && commitLog.success) return "running";
-      return "pending";
+    if (key === "push") {
+      const l = logs.find(l => l.step === "git push");
+      if (l) return l.success ? "completed" : "failed";
+      return status === "processing" && logs.find(l => l.step === "git commit" && l.success) ? "running" : "pending";
     }
-
     return "pending";
   };
 
-  const getFolderName = (path) => {
-    if (!path) return "";
-    const parts = path.split(/[/\\]/);
-    return parts[parts.length - 1] || path;
-  };
-
-  const folderName = getFolderName(folder);
-
-  const getCharCounterClass = () => {
-    if (message.length > 500) return "char-counter danger";
-    if (message.length > 400) return "char-counter warning";
-    return "char-counter";
-  };
-
-  const isPushDisabled = status === "processing" || !folder || !isRemoteVerified || !message.trim() || isPulling || isForcePushing;
+  const isPushDisabled = status === "processing" || !repo || !isVerified || !message.trim();
 
   return (
-    <div className="app-container">
-      {/* Top Header Bar */}
-      <header className="app-header">
-        <div className="app-title-area">
-          <h1>Push Studio</h1>
-          <p>Seamlessly commit and push your project to GitHub</p>
+    <div className="view-layout">
+      {/* Left: Config */}
+      <section className="panel">
+        <div className="panel-header">
+          <h2>Deploy</h2>
+          <p>Stage, commit, and push to remote</p>
         </div>
-        <div className="app-status-badge">
-          <span className={`status-dot ${status}`}></span>
-          <span style={{ textTransform: "capitalize" }}>{status === "processing" ? "Syncing..." : status}</span>
-        </div>
-      </header>
 
-      {/* Main Grid Layout */}
-      <div className="app-layout">
-        
-        {/* Left Panel: Inputs & Configuration */}
-        <section className="glass-panel">
-          <div className="panel-header">
-            <h2>Workspace Settings</h2>
-            <p>Configure repository workspace and commit settings</p>
+        {/* Repo Status */}
+        {repoStatus && (
+          <div className="status-chips">
+            <span className="chip chip-branch">{repoStatus.branch}</span>
+            {repoStatus.ahead > 0 && <span className="chip chip-info">↑ {repoStatus.ahead} ahead</span>}
+            {repoStatus.behind > 0 && <span className="chip chip-warn">↓ {repoStatus.behind} behind</span>}
+            {repoStatus.staged > 0 && <span className="chip chip-info">{repoStatus.staged} staged</span>}
+            {repoStatus.unstaged > 0 && <span className="chip chip-warn">{repoStatus.unstaged} modified</span>}
+            {repoStatus.untracked > 0 && <span className="chip chip-mute">{repoStatus.untracked} untracked</span>}
+            {repoStatus.clean && <span className="chip chip-ok">Clean</span>}
           </div>
+        )}
 
-          {/* Folder Selector */}
+        {/* Remote Auth */}
+        {repo && (
           <div className="form-section">
-            <label>Repository Folder</label>
-            <div className="folder-input-wrapper">
-              <input
-                type="text"
-                className="folder-path-input"
-                value={folder || "No workspace folder loaded"}
-                readOnly
-                placeholder="Click browse to select a Git workspace..."
-              />
-              <button className="btn-browse" onClick={selectFolder} disabled={status === "processing"}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                </svg>
-                Browse
+            <label className="form-label">Remote & Authentication</label>
+            {isVerified && savedRemote ? (
+              <div className="verified-remote">
+                <div className="verified-row">
+                  <span className="vr-label">Origin</span>
+                  <span className="vr-value" title={savedRemote}>{savedRemote}</span>
+                </div>
+                <div className="verified-row">
+                  <span className="vr-label">Status</span>
+                  <span className="vr-status ok">{Icon.check} Verified</span>
+                </div>
+                <button className="btn-link-danger" onClick={() => { setIsVerified(false); setSavedRemote(""); }}>
+                  Disconnect
+                </button>
+              </div>
+            ) : (
+              <div className="auth-card">
+                <input
+                  type="text"
+                  value={remoteUrl}
+                  onChange={e => setRemoteUrl(e.target.value)}
+                  placeholder="https://github.com/owner/repo.git"
+                  disabled={isVerifying}
+                />
+                {remoteUrl.startsWith("https://") && (
+                  <>
+                    <div className="password-row">
+                      <input
+                        type={showToken ? "text" : "password"}
+                        value={token}
+                        onChange={e => setToken(e.target.value)}
+                        placeholder="Personal Access Token (optional)"
+                        disabled={isVerifying}
+                      />
+                      <button className="btn-toggle" onClick={() => setShowToken(!showToken)}>
+                        {showToken ? "Hide" : "Show"}
+                      </button>
+                    </div>
+                    <label className="checkbox-row">
+                      <input type="checkbox" checked={rememberToken} onChange={e => setRememberToken(e.target.checked)} />
+                      <span>Remember token for this repo</span>
+                    </label>
+                  </>
+                )}
+                {verifyError && <div className="error-banner">{verifyError}</div>}
+                <button className="btn-verify" onClick={verifyAndSave} disabled={isVerifying || !remoteUrl.trim()}>
+                  {isVerifying ? <><span className="spinner" /> Verifying…</> : "Verify & Save Remote"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Commit Message */}
+        <div className="form-section">
+          <div className="form-label-row">
+            <label className="form-label">Commit Message</label>
+            <span className={`char-count ${message.length > 400 ? "warn" : message.length > 490 ? "danger" : ""}`}>
+              {message.length}/500
+            </span>
+          </div>
+          <textarea
+            className="commit-textarea"
+            value={message}
+            onChange={e => setMessage(e.target.value)}
+            placeholder="feat: describe your changes…"
+            maxLength={500}
+            disabled={status === "processing"}
+          />
+          <div className="quick-tags">
+            {["feat", "fix", "docs", "refactor", "chore"].map(t => (
+              <button key={t} className="tag-btn" onClick={() => applyTag(t)} disabled={status === "processing"}>
+                {t}
               </button>
-            </div>
-            {folder && (
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "4px", fontSize: "12px", color: "var(--text-muted)" }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--accent-blue)" }}>
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                </svg>
-                Active: <strong style={{ color: "var(--text-main)" }}>{folderName}</strong>
-              </div>
-            )}
-            {folder && isNotGitRepo && (
-              <div className="remote-status-banner unverified" style={{ marginTop: "12px", background: "var(--accent-red-bg)", color: "var(--accent-red)", borderColor: "var(--accent-red-border)", flexDirection: "column", alignItems: "flex-start", gap: "10px", padding: "12px" }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                  <span style={{ fontWeight: 600 }}>Not a Git Repository</span>
-                  <span style={{ fontSize: "12px", opacity: 0.9 }}>This directory needs to be initialized as a Git repository before configuring remotes or pushing.</span>
-                </div>
-                <button 
-                  className={`btn-action-push ${isInitializingGit ? "processing" : ""}`}
-                  style={{ padding: "8px 16px", fontSize: "12px", width: "auto", background: "linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%)", boxShadow: "0 4px 12px rgba(124, 58, 237, 0.2)" }}
-                  onClick={handleInitializeRepo}
-                  disabled={isInitializingGit}
-                >
-                  {isInitializingGit && <span className="spinner"></span>}
-                  {isInitializingGit ? "Initializing..." : "Initialize Git Repository"}
-                </button>
-              </div>
-            )}
+            ))}
           </div>
+        </div>
 
-          {/* Remote & Authentication Step */}
-          {folder && !isNotGitRepo && (
-            <div className="form-section">
-              <label>Git Remote & Authentication</label>
-              
-              {isRemoteVerified && savedRemoteUrl ? (
-                /* Verified Remote Info Display */
-                <div className="remote-info-display">
-                  <div className="info-row">
-                    <span className="info-label">Remote Origin</span>
-                    <span className="info-value" title={savedRemoteUrl}>{savedRemoteUrl}</span>
-                  </div>
-                  <div className="info-row" style={{ marginTop: "4px" }}>
-                    <span className="info-label">Status</span>
-                    <span style={{ color: "var(--accent-green)", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px" }}>
-                      <span className="status-dot success" style={{ animation: "none" }}></span> Verified
-                    </span>
-                  </div>
-                  <div className="info-row" style={{ marginTop: "4px" }}>
-                    <span className="info-label">Auth Key</span>
-                    <span style={{ color: "var(--text-muted)" }}>{token ? "Personal Access Token Active" : "Default SSH/Helper"}</span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "8px" }}>
-                    <button className="btn-change-remote" onClick={handleDisconnect} disabled={status === "processing"}>
-                      Disconnect / Edit Remote
-                    </button>
-                  </div>
+        {/* Deploy Button */}
+        <button className={`btn-deploy ${status}`} onClick={handlePush} disabled={isPushDisabled}>
+          {status === "processing" && <span className="spinner" />}
+          {status === "processing" && "Deploying…"}
+          {status === "idle" && "Deploy → Push to Remote"}
+          {status === "success" && "✓ Deployed Successfully"}
+          {status === "failed" && "✗ Deploy Failed — Retry"}
+        </button>
+      </section>
+
+      {/* Right: Pipeline + Console */}
+      <section className="panel">
+        <div className="panel-header">
+          <h2>Pipeline</h2>
+          <p>Execution monitor</p>
+        </div>
+
+        <div className="pipeline-steps">
+          {[
+            { key: "validate", label: "Validate Repository" },
+            { key: "authenticate", label: "Verify Remote Access" },
+            { key: "add", label: "Stage Changes" },
+            { key: "commit", label: "Commit Changes" },
+            { key: "push", label: "Push to Remote" },
+          ].map((step, i) => {
+            const s = getStepStatus(step.key);
+            return (
+              <div key={step.key} className={`pipeline-step ${s}`}>
+                <div className="step-left">
+                  <span className="step-num">{i + 1}</span>
+                  <span className="step-label">{step.label}</span>
                 </div>
-              ) : (
-                /* Edit Mode: Configure Remote & Token */
-                <div className="remote-settings-card">
-                  {/* Remote URL Input */}
-                  <div className="form-section" style={{ gap: "4px" }}>
-                    <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>Remote git url (HTTPS or SSH)</span>
-                    <input
-                      type="text"
-                      value={remoteUrl}
-                      onChange={(e) => setRemoteUrl(e.target.value)}
-                      placeholder="https://github.com/owner/repository.git"
-                      disabled={isVerifyingRemote || status === "processing"}
-                    />
-                  </div>
+                <span className={`step-badge ${s}`}>{s}</span>
+              </div>
+            );
+          })}
+        </div>
 
-                  {/* Optional Token input for HTTPS */}
-                  {remoteUrl.startsWith("https://") && (
-                    <div className="form-section" style={{ gap: "4px" }}>
-                      <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>GitHub Personal Access Token (Optional for HTTPS)</span>
-                      <div className="password-input-wrapper">
-                        <input
-                          type={showToken ? "text" : "password"}
-                          value={token}
-                          onChange={(e) => setToken(e.target.value)}
-                          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-                          disabled={isVerifyingRemote || status === "processing"}
-                        />
-                        <button 
-                          className="btn-toggle-visibility"
-                          type="button"
-                          onClick={() => setShowToken(!showToken)}
-                        >
-                          {showToken ? "Hide" : "Show"}
-                        </button>
-                      </div>
-                      
-                      {/* Remember Token Checkbox */}
-                      <label className="checkbox-row">
-                        <input
-                          type="checkbox"
-                          checked={rememberToken}
-                          onChange={(e) => setRememberToken(e.target.checked)}
-                          disabled={isVerifyingRemote || status === "processing"}
-                        />
-                        <span>Remember token securely for this repository</span>
-                      </label>
-                    </div>
-                  )}
-
-                  {/* Access Validation Feedback Banner */}
-                  {remoteError && (
-                    <div className="remote-status-banner unverified" style={{ background: "var(--accent-red-bg)", color: "var(--accent-red)", borderColor: "var(--accent-red-border)", flexDirection: "column", alignItems: "flex-start", gap: "4px" }}>
-                      <span>✗ Remote access validation failed:</span>
-                      <span style={{ fontSize: "11px", opacity: 0.9, fontWeight: "normal" }}>{remoteError}</span>
-                    </div>
-                  )}
-
-                  {/* Verification action button */}
-                  <button 
-                    className={`btn-action-push ${isVerifyingRemote ? "processing" : ""}`}
-                    style={{ padding: "10px", fontSize: "13px", background: "linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%)", boxShadow: "0 4px 12px rgba(124, 58, 237, 0.2)" }}
-                    onClick={verifyAndSaveRemote}
-                    disabled={isVerifyingRemote || !remoteUrl.trim() || status === "processing"}
-                  >
-                    {isVerifyingRemote && <span className="spinner"></span>}
-                    {isVerifyingRemote ? "Verifying access..." : "Verify & Save Remote"}
-                  </button>
+        <div className="console-box">
+          <div className="console-bar">
+            <div className="console-dots"><span /><span /><span /></div>
+            <span className="console-title-text">terminal.output</span>
+          </div>
+          <div className="console-body" ref={consoleRef}>
+            {logs.length === 0 ? (
+              <span className="console-empty">Select a repository to begin.</span>
+            ) : logs.flatMap((log, i) => {
+              const lines = [];
+              if (log.step) lines.push(
+                <div key={`cmd-${i}`} className="log-line cmd">
+                  <span className="log-n">{(i * 2 + 1).toString().padStart(2, "0")}</span>
+                  <span>$ {log.step}</span>
                 </div>
+              );
+              if (log.output?.trim()) log.output.split("\n").filter(Boolean).forEach((l, j) => lines.push(
+                <div key={`out-${i}-${j}`} className={`log-line ${log.success ? "ok" : "err"}`}>
+                  <span className="log-n">{(i * 2 + 2).toString().padStart(2, "0")}</span>
+                  <span>{l}</span>
+                </div>
+              ));
+              return lines;
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ─── Branches View ────────────────────────────────────────────────────────
+function BranchesView({ repo, onLog }) {
+  const [branches, setBranches] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [newBranch, setNewBranch] = useState("");
+  const [renaming, setRenaming] = useState(null); // { name, value }
+  const [currentBranch, setCurrentBranch] = useState("");
+  const [busyBranch, setBusyBranch] = useState("");
+
+  const load = useCallback(async () => {
+    if (!repo) return;
+    setLoading(true);
+    try {
+      const list = await invoke("list_branches", { path: repo });
+      setBranches(list);
+      setCurrentBranch(list.find(b => b.current)?.name || "");
+    } catch (e) {
+      onLog({ step: "Branches", output: String(e), success: false });
+    } finally {
+      setLoading(false);
+    }
+  }, [repo, onLog]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const create = async () => {
+    const name = newBranch.trim();
+    if (!name) return;
+    setBusyBranch(name);
+    try {
+      await invoke("create_branch", { path: repo, name });
+      onLog({ step: "Branch", output: `✓ Created and switched to branch: ${name}`, success: true });
+      setNewBranch("");
+      await load();
+    } catch (e) {
+      onLog({ step: "Branch", output: String(e), success: false });
+    } finally { setBusyBranch(""); }
+  };
+
+  const switchTo = async (name) => {
+    if (name === currentBranch) return;
+    setBusyBranch(name);
+    try {
+      await invoke("switch_branch", { path: repo, name });
+      onLog({ step: "Branch", output: `✓ Switched to: ${name}`, success: true });
+      await load();
+    } catch (e) {
+      onLog({ step: "Branch", output: String(e), success: false });
+    } finally { setBusyBranch(""); }
+  };
+
+  const saveRename = async () => {
+    if (!renaming || !renaming.value.trim()) return;
+    try {
+      await invoke("rename_branch", { path: repo, oldName: renaming.name, newName: renaming.value.trim() });
+      onLog({ step: "Branch", output: `✓ Renamed: ${renaming.name} → ${renaming.value.trim()}`, success: true });
+      setRenaming(null);
+      await load();
+    } catch (e) {
+      onLog({ step: "Branch", output: String(e), success: false });
+    }
+  };
+
+  const remove = async (name) => {
+    if (!window.confirm(`Delete branch "${name}"?`)) return;
+    setBusyBranch(name);
+    try {
+      await invoke("delete_branch", { path: repo, name, force: false });
+      onLog({ step: "Branch", output: `✓ Deleted: ${name}`, success: true });
+      await load();
+    } catch (e) {
+      onLog({ step: "Branch", output: String(e), success: false });
+    } finally { setBusyBranch(""); }
+  };
+
+  const fetch = async () => {
+    try {
+      const out = await invoke("fetch_remote", { path: repo });
+      onLog({ step: "git fetch", output: out || "✓ Fetched all remotes", success: true });
+      await load();
+    } catch (e) {
+      onLog({ step: "git fetch", output: String(e), success: false });
+    }
+  };
+
+  const pull = async () => {
+    try {
+      const out = await invoke("pull_branch", { path: repo });
+      onLog({ step: "git pull", output: out || "✓ Pulled latest changes", success: true });
+      await load();
+    } catch (e) {
+      onLog({ step: "git pull", output: String(e), success: false });
+    }
+  };
+
+  if (!repo) return <div className="empty-state">Select a repository to manage branches.</div>;
+
+  return (
+    <div className="branches-view">
+      <div className="branches-header">
+        <div>
+          <h2>Branch Management</h2>
+          <p>{branches.filter(b => !b.remote).length} local · {branches.filter(b => b.remote).length} remote</p>
+        </div>
+        <div className="branches-actions">
+          <button className="btn-sm" onClick={pull}>{Icon.download} Pull</button>
+          <button className="btn-sm" onClick={fetch}>{Icon.refresh} Fetch</button>
+          <button className="btn-sm" onClick={load} disabled={loading}>{Icon.refresh} Refresh</button>
+        </div>
+      </div>
+
+      {/* Create branch */}
+      <div className="new-branch-row">
+        <input
+          type="text"
+          value={newBranch}
+          onChange={e => setNewBranch(e.target.value)}
+          placeholder="new-branch-name"
+          onKeyDown={e => e.key === "Enter" && create()}
+        />
+        <button className="btn-create" onClick={create} disabled={!newBranch.trim() || !!busyBranch}>
+          {Icon.plus} Create & Switch
+        </button>
+      </div>
+
+      {/* Branch list */}
+      <div className="branch-list">
+        {loading && <div className="branch-loading">Loading branches…</div>}
+        {!loading && branches.filter(b => !b.remote).map(b => (
+          <div key={b.name} className={`branch-item ${b.current ? "active" : ""}`}>
+            {renaming?.name === b.name ? (
+              <input
+                className="rename-input"
+                value={renaming.value}
+                onChange={e => setRenaming({ ...renaming, value: e.target.value })}
+                onKeyDown={e => { if (e.key === "Enter") saveRename(); if (e.key === "Escape") setRenaming(null); }}
+                autoFocus
+              />
+            ) : (
+              <div className="branch-name-row">
+                {b.current && <span className="branch-current-dot" />}
+                <span className="branch-name">{b.name}</span>
+                {b.current && <span className="badge-current">current</span>}
+              </div>
+            )}
+            <div className="branch-btns">
+              {!b.current && (
+                <button className="btn-icon" title="Switch" onClick={() => switchTo(b.name)} disabled={!!busyBranch}>
+                  {busyBranch === b.name ? <span className="spinner-sm" /> : Icon.branch}
+                </button>
               )}
-            </div>
-          )}
-
-          {/* Commit Message Box */}
-          <div className="form-section">
-            <div className="form-label-row">
-              <label>Commit Message</label>
-              <span className={getCharCounterClass()}>{message.length} / 500</span>
-            </div>
-            <textarea
-              className="commit-textarea"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Enter commit message... E.g., feat: added new dashboard charts"
-              maxLength={600}
-              disabled={status === "processing"}
-            />
-            {/* Quick Prefix Convention Tags */}
-            <div className="quick-tags">
-              <button className="tag-btn" onClick={() => applyTag("feat")} disabled={status === "processing"}>feat: 🚀</button>
-              <button className="tag-btn" onClick={() => applyTag("fix")} disabled={status === "processing"}>fix: 🐛</button>
-              <button className="tag-btn" onClick={() => applyTag("docs")} disabled={status === "processing"}>docs: 📝</button>
-              <button className="tag-btn" onClick={() => applyTag("refactor")} disabled={status === "processing"}>refact: ⚡</button>
-              <button className="tag-btn" onClick={() => applyTag("chore")} disabled={status === "processing"}>chore: 🔧</button>
-            </div>
-            {message.length > 50 && !message.includes("\n") && (
-              <span style={{ fontSize: "11px", color: "var(--accent-purple)", marginTop: "4px" }}>
-                Pro tip: Keep summary line &lt; 50 chars; add detail on a new line.
-              </span>
-            )}
-          </div>
-
-          {/* Conflict Resolution Options */}
-          {showPushConflict && (
-            <div className="remote-status-banner unverified" style={{ marginBottom: "16px", background: "var(--accent-red-bg)", color: "var(--accent-red)", borderColor: "var(--accent-red-border)", flexDirection: "column", alignItems: "flex-start", gap: "12px", padding: "16px" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                <span style={{ fontWeight: 600 }}>Branch Behind Remote (Conflict)</span>
-                <span style={{ fontSize: "12px", opacity: 0.9 }}>
-                  The tip of your current branch is behind its remote counterpart. You must pull remote changes first or force push.
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "10px", width: "100%" }}>
-                <button
-                  className={`btn-action-push ${isPulling ? "processing" : ""}`}
-                  style={{ padding: "8px 16px", fontSize: "12px", background: "linear-gradient(135deg, var(--accent-blue) 0%, #2563eb 100%)", boxShadow: "none" }}
-                  onClick={handlePull}
-                  disabled={isPulling || isForcePushing}
-                >
-                  {isPulling && <span className="spinner"></span>}
-                  {isPulling ? "Pulling..." : "Pull & Merge"}
-                </button>
-                <button
-                  className={`btn-action-push ${isForcePushing ? "processing" : ""}`}
-                  style={{ padding: "8px 16px", fontSize: "12px", background: "linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%)", boxShadow: "none" }}
-                  onClick={handleForcePush}
-                  disabled={isPulling || isForcePushing}
-                >
-                  {isForcePushing && <span className="spinner"></span>}
-                  {isForcePushing ? "Force Pushing..." : "Force Push"}
-                </button>
-                <button
-                  className="btn-change-remote"
-                  style={{ padding: "8px 16px", border: "1px solid var(--panel-border)" }}
-                  onClick={() => setShowPushConflict(false)}
-                  disabled={isPulling || isForcePushing}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Primary Action Button */}
-          <button
-            className={`btn-action-push ${status}`}
-            onClick={handlePush}
-            disabled={isPushDisabled}
-          >
-            {status === "processing" && <span className="spinner"></span>}
-            {status === "processing" && "Running Pipeline..."}
-            {status === "idle" && "Push to GitHub"}
-            {status === "success" && "✓ Push Successful"}
-            {status === "failed" && "✗ Pipeline Failed - Try Again"}
-          </button>
-        </section>
-
-        {/* Right Panel: Checklist & Terminal Output */}
-        <section className="glass-panel">
-          <div className="panel-header">
-            <h2>Pipeline Execution</h2>
-            <p>Monitor git staging, commit, and push steps live</p>
-          </div>
-
-          {/* Visual Checklist */}
-          <div className="checklist-container">
-            <div className="checklist-title">Pipeline Status</div>
-            
-            {/* Step 1: Validate */}
-            <div className={`step-item ${getStepStatus("validate")}`}>
-              <div className="step-info">
-                <span className="step-number">1</span>
-                <span className="step-name">Validate Repository</span>
-              </div>
-              <span className={`step-badge ${getStepStatus("validate")}`}>{getStepStatus("validate")}</span>
-            </div>
-
-            {/* Step 2: Authenticate */}
-            <div className={`step-item ${getStepStatus("authenticate")}`}>
-              <div className="step-info">
-                <span className="step-number">2</span>
-                <span className="step-name">Verify Git Remote Access</span>
-              </div>
-              <span className={`step-badge ${getStepStatus("authenticate")}`}>{getStepStatus("authenticate")}</span>
-            </div>
-
-            {/* Step 3: Add */}
-            <div className={`step-item ${getStepStatus("add")}`}>
-              <div className="step-info">
-                <span className="step-number">3</span>
-                <span className="step-name">Stage Changes (git add)</span>
-              </div>
-              <span className={`step-badge ${getStepStatus("add")}`}>{getStepStatus("add")}</span>
-            </div>
-
-            {/* Step 4: Commit */}
-            <div className={`step-item ${getStepStatus("commit")}`}>
-              <div className="step-info">
-                <span className="step-number">4</span>
-                <span className="step-name">Commit Changes (git commit)</span>
-              </div>
-              <span className={`step-badge ${getStepStatus("commit")}`}>{getStepStatus("commit")}</span>
-            </div>
-
-            {/* Step 5: Push */}
-            <div className={`step-item ${getStepStatus("push")}`}>
-              <div className="step-info">
-                <span className="step-number">5</span>
-                <span className="step-name">Push origin main</span>
-              </div>
-              <span className={`step-badge ${getStepStatus("push")}`}>{getStepStatus("push")}</span>
-            </div>
-          </div>
-
-          {/* Sleek Console Terminal */}
-          <div className="console-wrapper">
-            <div className="console-header">
-              <div className="console-title">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: "4px" }}>
-                  <polyline points="4 17 10 11 4 5"></polyline>
-                  <line x1="12" y1="19" x2="20" y2="19"></line>
-                </svg>
-                terminal.output
-              </div>
-              <div className="console-dots">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-            </div>
-            <div className="console-body" ref={consoleBodyRef}>
-              {logs.length === 0 ? (
-                <div className="console-welcome">
-                  [Push Studio Console v1.0.0]
-                  <br />
-                  Initialize by selecting a workspace folder above.
-                </div>
+              {renaming?.name === b.name ? (
+                <button className="btn-icon ok" title="Save" onClick={saveRename}>{Icon.check}</button>
               ) : (
-                logs.flatMap((log, i) => {
-                  const renderedLines = [];
-                  // Print command log line
-                  if (log.step) {
-                    renderedLines.push(
-                      <div key={`cmd-${i}`} className="console-log command-type">
-                        <span className="log-number">{(renderedLines.length + 1).toString().padStart(2, "0")}</span>
-                        <span className="log-text">$ {log.step}</span>
-                      </div>
-                    );
-                  }
-                  // Print output log line(s)
-                  if (log.output && log.output.trim()) {
-                    const lines = log.output.split("\n");
-                    lines.forEach((line, j) => {
-                      renderedLines.push(
-                        <div key={`out-${i}-${j}`} className={`console-log ${log.success ? "success" : "error"}`}>
-                          <span className="log-number">{(renderedLines.length + 1).toString().padStart(2, "0")}</span>
-                          <span className="log-text">{line}</span>
-                        </div>
-                      );
-                    });
-                  }
-                  return renderedLines;
-                })
+                <button className="btn-icon" title="Rename" onClick={() => setRenaming({ name: b.name, value: b.name })}>
+                  {Icon.edit}
+                </button>
+              )}
+              {!b.current && (
+                <button className="btn-icon danger" title="Delete" onClick={() => remove(b.name)}>
+                  {Icon.trash}
+                </button>
               )}
             </div>
           </div>
-        </section>
+        ))}
 
+        {branches.filter(b => b.remote).length > 0 && (
+          <>
+            <div className="branch-section-label">Remote Branches</div>
+            {branches.filter(b => b.remote).map(b => (
+              <div key={`remote-${b.name}`} className="branch-item remote">
+                <div className="branch-name-row">
+                  <span className="branch-name">{b.name}</span>
+                  <span className="badge-remote">remote</span>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-export default App;
+// ─── Repos View ───────────────────────────────────────────────────────────
+function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
+  const [repoInfos, setRepoInfos] = useState({});
+
+  useEffect(() => {
+    recentRepos.forEach(async (path) => {
+      try {
+        const info = await invoke("get_repo_info", { path });
+        const status = await invoke("get_repo_status", { path });
+        setRepoInfos(prev => ({ ...prev, [path]: { ...info, status } }));
+      } catch (_) {}
+    });
+  }, [recentRepos]);
+
+  return (
+    <div className="repos-view">
+      <div className="repos-header">
+        <h2>Repositories</h2>
+        <p>{recentRepos.length} recent</p>
+      </div>
+      {recentRepos.length === 0 && (
+        <div className="empty-state">No recent repositories. Open a folder to get started.</div>
+      )}
+      <div className="repo-list">
+        {recentRepos.map(path => {
+          const info = repoInfos[path];
+          const isActive = path === repo;
+          return (
+            <div
+              key={path}
+              className={`repo-card ${isActive ? "active" : ""}`}
+              onClick={() => onSelectRepo(path)}
+            >
+              <div className="repo-card-left">
+                <span className="repo-icon">{Icon.repos}</span>
+                <div className="repo-card-info">
+                  <span className="repo-card-name">{getFolderName(path)}</span>
+                  <span className="repo-card-path">{path}</span>
+                </div>
+              </div>
+              <div className="repo-card-right">
+                {info && (
+                  <>
+                    <span className="chip chip-branch">{info.branch}</span>
+                    {info.status && !info.status.clean && <span className="chip chip-warn">modified</span>}
+                    {info.status?.clean && <span className="chip chip-ok">clean</span>}
+                  </>
+                )}
+                {isActive && <span className="chip chip-active">active</span>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── Console View ─────────────────────────────────────────────────────────
+function ConsoleView({ logs, onClear }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
+  }, [logs]);
+
+  return (
+    <div className="console-view">
+      <div className="console-view-header">
+        <div>
+          <h2>Activity Console</h2>
+          <p>{logs.length} entries</p>
+        </div>
+        <button className="btn-sm danger" onClick={onClear}>Clear</button>
+      </div>
+      <div className="console-full" ref={ref}>
+        {logs.length === 0 && <span className="console-empty">No activity yet.</span>}
+        {logs.flatMap((log, i) => {
+          const lines = [];
+          if (log.step) lines.push(
+            <div key={`c-${i}`} className="log-line cmd">
+              <span className="log-ts">{new Date().toLocaleTimeString()}</span>
+              <span className="log-n">{(i + 1).toString().padStart(3, "0")}</span>
+              <span>$ {log.step}</span>
+            </div>
+          );
+          if (log.output?.trim()) log.output.split("\n").filter(Boolean).forEach((l, j) => lines.push(
+            <div key={`co-${i}-${j}`} className={`log-line ${log.success ? "ok" : "err"}`}>
+              <span className="log-ts">{new Date().toLocaleTimeString()}</span>
+              <span className="log-n">&nbsp;&nbsp;&nbsp;</span>
+              <span>{l}</span>
+            </div>
+          ));
+          return lines;
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── App Shell ────────────────────────────────────────────────────────────
+export default function App() {
+  const [activeTab, setActiveTab] = useState("deploy");
+  const [repo, setRepo] = useState("");
+  const [recentRepos, setRecentRepos] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("recent_repos") || "[]"); } catch { return []; }
+  });
+  const [logs, setLogs] = useState([]);
+
+  const onLog = useCallback((entry) => setLogs(prev => [...prev, entry]), []);
+
+  // Listen for backend git-log events
+  useEffect(() => {
+    const unlisten = listen("git-log", (e) => {
+      const { step, output, success } = e.payload;
+      setLogs(prev => [...prev, { step, output, success }]);
+    });
+    return () => { unlisten.then(fn => fn()); };
+  }, []);
+
+  const addToRecent = useCallback((path) => {
+    setRecentRepos(prev => {
+      const updated = [path, ...prev.filter(p => p !== path)].slice(0, 10);
+      localStorage.setItem("recent_repos", JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
+  const selectRepo = async (path) => {
+    try {
+      await invoke("validate_git_repo", { path });
+      setRepo(path);
+      addToRecent(path);
+      setLogs([]);
+      setActiveTab("deploy");
+    } catch (e) {
+      onLog({ step: "Validation", output: String(e), success: false });
+    }
+  };
+
+  const openFolder = async () => {
+    const selected = await open({ directory: true, multiple: false });
+    if (selected) await selectRepo(selected);
+  };
+
+  // Auto-load CWD on startup
+  useEffect(() => {
+    (async () => {
+      try {
+        const dir = await invoke("get_project_dir");
+        if (dir) await selectRepo(dir);
+      } catch (_) {}
+    })();
+  }, []);
+
+  const folderName = getFolderName(repo);
+
+  const tabs = [
+    { id: "deploy", label: "Deploy", icon: Icon.deploy },
+    { id: "branches", label: "Branches", icon: Icon.branch },
+    { id: "repos", label: "Repositories", icon: Icon.repos },
+    { id: "console", label: "Console", icon: Icon.console },
+  ];
+
+  return (
+    <div className="app">
+      {/* Sidebar */}
+      <aside className="sidebar">
+        <div className="sidebar-logo">
+          <div className="logo-mark">GPS</div>
+          <div className="logo-text">
+            <span className="logo-name">Git Push Studio</span>
+            <span className="logo-by">by Trendloom</span>
+          </div>
+        </div>
+
+        {/* Repo Selector */}
+        <div className="sidebar-repo" onClick={openFolder} title="Open repository">
+          <div className="sidebar-repo-icon">{Icon.folder}</div>
+          <div className="sidebar-repo-info">
+            <span className="sidebar-repo-name">{folderName || "Open Repository…"}</span>
+            {repo && <span className="sidebar-repo-path">{repo}</span>}
+          </div>
+        </div>
+
+        {/* Nav */}
+        <nav className="sidebar-nav">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              className={`nav-item ${activeTab === tab.id ? "active" : ""}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+              {tab.id === "console" && logs.length > 0 && (
+                <span className="nav-badge">{logs.length}</span>
+              )}
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          <span>v1.0.0 · © 2026 Trendloom</span>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <main className="main">
+        {activeTab === "deploy" && (
+          <DeployView repo={repo} logs={logs} onLog={onLog} />
+        )}
+        {activeTab === "branches" && (
+          <BranchesView repo={repo} onLog={onLog} />
+        )}
+        {activeTab === "repos" && (
+          <ReposView repo={repo} recentRepos={recentRepos} onSelectRepo={selectRepo} onLog={onLog} />
+        )}
+        {activeTab === "console" && (
+          <ConsoleView logs={logs} onClear={() => setLogs([])} />
+        )}
+      </main>
+    </div>
+  );
+}

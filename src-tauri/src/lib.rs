@@ -1,5 +1,4 @@
 mod commands;
-pub use commands::{git_push, validate_git_repo, get_git_remote, set_git_remote, verify_remote_access, get_project_dir, initialize_git_repo, git_pull};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -8,13 +7,20 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .invoke_handler(tauri::generate_handler![
             commands::validate_git_repo,
-            commands::git_push,
             commands::get_git_remote,
             commands::set_git_remote,
-            commands::verify_remote_access,
+            commands::get_repo_info,
+            commands::get_repo_status,
             commands::get_project_dir,
-            commands::initialize_git_repo,
-            commands::git_pull
+            commands::verify_remote_access,
+            commands::list_branches,
+            commands::create_branch,
+            commands::switch_branch,
+            commands::rename_branch,
+            commands::delete_branch,
+            commands::fetch_remote,
+            commands::pull_branch,
+            commands::git_push,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

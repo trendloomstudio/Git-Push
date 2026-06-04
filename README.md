@@ -71,6 +71,154 @@ git push origin main
 
 ---
 
+## Git Account Integration
+
+### Overview
+
+Git Push Studio allows users to sign in with their Git provider account and automatically discover repositories associated with their account.
+
+Users can manage repositories without manually entering repository URLs or local paths.
+
+### Supported Providers
+
+- GitHub
+- GitLab
+- Bitbucket
+
+*Future Support:*
+- Azure DevOps
+- Self-Hosted Git Servers
+
+### Authentication Methods
+
+#### GitHub OAuth Login
+Users can securely sign in using their GitHub account.
+- Authenticate via GitHub OAuth
+- Retrieve user profile information
+- Access authorized repositories
+- Manage repository permissions
+
+#### Personal Access Token (PAT)
+Users may alternatively authenticate using a Personal Access Token.
+- Repository access
+- Private repository access
+- Organization repository support
+
+#### SSH Authentication
+Advanced users may authenticate using SSH keys.
+- Secure repository communication
+- Existing SSH key support
+- Custom SSH configuration
+
+### User Dashboard
+
+After successful login, users are redirected to a centralized dashboard.
+
+Dashboard Information:
+- User Profile
+- Connected Provider
+- Total Repositories
+- Recent Repositories
+- Repository Activity
+
+### Repository Discovery
+
+Git Push Studio automatically retrieves repositories associated with the authenticated account.
+
+Repository Information:
+- Repository Name
+- Owner
+- Visibility Status
+- Default Branch
+- Last Updated Date
+- Clone URL
+- Repository Size
+
+Users can:
+- Search repositories
+- Filter repositories
+- Sort repositories
+- Pin favorite repositories
+
+### Repository Cloning
+
+Users can clone repositories directly from the application.
+
+Workflow:
+1. Login to Git Provider
+2. Select Repository
+3. Choose Local Directory
+4. Clone Repository
+
+Supported Clone Types:
+- HTTPS
+- SSH
+
+### Repository Tracking
+
+Git Push Studio continuously tracks connected repositories.
+
+Monitored Information:
+- Uncommitted Changes
+- Pending Commits
+- Current Branch
+- Remote Status
+- Last Push Activity
+- Sync Status
+
+### Multi-Repository Workspace
+
+Users can manage multiple repositories from a single workspace.
+
+Capabilities:
+- View all repositories
+- Switch repositories instantly
+- Batch repository management
+- Workspace organization
+
+### Activity Timeline
+
+The application maintains repository activity history.
+
+Tracked Activities:
+- Repository Cloned
+- Commit Created
+- Push Completed
+- Branch Switched
+- Authentication Events
+
+### Notifications
+
+Users receive notifications for:
+- Successful Pushes
+- Failed Pushes
+- Authentication Expiry
+- Repository Access Changes
+- Available Updates
+
+### Enterprise Features (Future)
+
+- Team Management
+- Organization Repository Access
+- Repository Analytics
+- Contributor Tracking
+- Deployment Monitoring
+- GitHub Actions Integration
+
+### Updated User Flow
+
+1. Launch Git Push Studio
+2. Sign In with GitHub/GitLab
+3. Authorize Account Access
+4. Browse Repositories
+5. Clone or Select Repository
+6. Make Changes
+7. Enter Commit Message
+8. Push Changes
+9. Monitor Repository Activity
+
+---
+
 ## Technology Stack
 
 ### Frontend

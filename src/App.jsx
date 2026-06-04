@@ -6,6 +6,11 @@ import "./App.css";
 
 // ─── Icons ────────────────────────────────────────────────────────────────
 const Icon = {
+  logo: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+    </svg>
+  ),
   deploy: (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
@@ -25,6 +30,17 @@ const Icon = {
   console: (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+    </svg>
+  ),
+  info: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+    </svg>
+  ),
+  mail: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+      <polyline points="22,6 12,13 2,6"/>
     </svg>
   ),
   folder: (
@@ -622,6 +638,109 @@ function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
   );
 }
 
+// ─── About View ───────────────────────────────────────────────────────────
+function AboutView() {
+  return (
+    <div className="about-view">
+      <div className="about-header">
+        <h1>Git Push Studio</h1>
+        <p className="about-tagline">Professional Git Automation Platform</p>
+        <span className="about-version">Version 1.0.0</span>
+      </div>
+
+      <div className="about-section">
+        <h3>About</h3>
+        <p>Git Push Studio is a modern desktop application designed to streamline and automate Git repository workflows through an intuitive graphical interface. Built for developers, agencies, freelancers, and teams who value efficiency and reliability.</p>
+      </div>
+
+      <div className="about-section">
+        <h3>Features</h3>
+        <ul>
+          <li>One-click deployment pipeline (add → commit → push)</li>
+          <li>Branch management (create, switch, rename, delete)</li>
+          <li>Multi-repository workspace</li>
+          <li>Remote authentication (PAT, SSH, system credentials)</li>
+          <li>Real-time activity console</li>
+          <li>Repository status monitoring</li>
+        </ul>
+      </div>
+
+      <div className="about-section">
+        <h3>Technology Stack</h3>
+        <div className="tech-grid">
+          <span className="tech-badge">React</span>
+          <span className="tech-badge">TypeScript</span>
+          <span className="tech-badge">Tauri</span>
+          <span className="tech-badge">Rust</span>
+        </div>
+      </div>
+
+      <div className="about-section">
+        <h3>Developer</h3>
+        <p><strong>Trendloom Studio</strong></p>
+        <p>Lead Developer: Ajit Waghare</p>
+        <p>© 2026 Trendloom Studio. All rights reserved.</p>
+      </div>
+
+      <div className="about-section">
+        <h3>License</h3>
+        <p>Proprietary Software</p>
+        <p className="about-legal">Unauthorized copying, modification, distribution, or commercial use is prohibited without written permission from Trendloom Studio.</p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Contact View ─────────────────────────────────────────────────────────
+function ContactView() {
+  return (
+    <div className="contact-view">
+      <div className="contact-header">
+        <h2>Contact & Support</h2>
+        <p>Get in touch with Trendloom Studio</p>
+      </div>
+
+      <div className="contact-cards">
+        <div className="contact-card">
+          <div className="contact-icon">{Icon.mail}</div>
+          <h3>Email</h3>
+          <a href="mailto:ajit@trendloom.in">ajit@trendloom.in</a>
+        </div>
+
+        <div className="contact-card">
+          <div className="contact-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <h3>Phone</h3>
+          <a href="tel:+918108046050">+91 8108046050</a>
+        </div>
+
+        <div className="contact-card">
+          <div className="contact-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <h3>Website</h3>
+          <a href="https://trendloom.in" target="_blank" rel="noopener noreferrer">trendloom.in</a>
+        </div>
+      </div>
+
+      <div className="contact-section">
+        <h3>Technical Support</h3>
+        <p>For technical assistance, bug reports, or feature requests, please contact us via email. Include details about your system, Git Push Studio version, and a description of the issue.</p>
+      </div>
+
+      <div className="contact-section">
+        <h3>Business Inquiries</h3>
+        <p>For licensing, partnerships, or custom development inquiries, reach out to us directly. We're open to collaboration opportunities.</p>
+      </div>
+    </div>
+  );
+}
+
 // ─── Console View ─────────────────────────────────────────────────────────
 function ConsoleView({ logs, onClear }) {
   const ref = useRef(null);
@@ -725,6 +844,8 @@ export default function App() {
     { id: "branches", label: "Branches", icon: Icon.branch },
     { id: "repos", label: "Repositories", icon: Icon.repos },
     { id: "console", label: "Console", icon: Icon.console },
+    { id: "about", label: "About", icon: Icon.info },
+    { id: "contact", label: "Contact", icon: Icon.mail },
   ];
 
   return (
@@ -732,7 +853,7 @@ export default function App() {
       {/* Sidebar */}
       <aside className="sidebar">
         <div className="sidebar-logo">
-          <div className="logo-mark">GPS</div>
+          <div className="logo-mark">{Icon.logo}</div>
           <div className="logo-text">
             <span className="logo-name">Git Push Studio</span>
             <span className="logo-by">by Trendloom</span>
@@ -784,6 +905,8 @@ export default function App() {
         {activeTab === "console" && (
           <ConsoleView logs={logs} onClear={() => setLogs([])} />
         )}
+        {activeTab === "about" && <AboutView />}
+        {activeTab === "contact" && <ContactView />}
       </main>
     </div>
   );

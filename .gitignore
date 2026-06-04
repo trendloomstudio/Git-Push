@@ -1,0 +1,12 @@
+# Node
+node_modules/
+dist/
+
+# Rust / Tauri
+target/
+src-tauri/target/
+Cargo.lock
+
+# Misc
+.DS_Store
+*.log

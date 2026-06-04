@@ -85,8 +85,8 @@
     "semantic_hash": "82efb97a359f5c7290bf2513d14686be"
   },
   "README.md": {
-    "mtime": 1780573214.9322863,
-    "ast_hash": "ebf97735917321cc37235f586344a130",
+    "mtime": 1780574000.243257,
+    "ast_hash": "a515d3330a8fec84c4dfa3196fd91028",
     "semantic_hash": ""
   },
   "index.html": {
@@ -292,6 +292,11 @@
   "src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png": {
     "mtime": 1780572933.5883908,
     "ast_hash": "8de642dad58584f6ad18744d47f29ff8",
+    "semantic_hash": ""
+  },
+  "INTEGRATIONS.md": {
+    "mtime": 1780573988.8438504,
+    "ast_hash": "f7bc9a83bbb7f2b03aba6f3a8f369381",
     "semantic_hash": ""
   }
 }

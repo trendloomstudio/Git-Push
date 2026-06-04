@@ -1,16 +1,16 @@
 # Graph Report - Git Push  (2026-06-04)
 
 ## Corpus Check
-- 19 files · ~43,800 words
+- 20 files · ~44,526 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 687 nodes · 926 edges · 80 communities (78 shown, 2 thin omitted)
+- 720 nodes · 958 edges · 97 communities (95 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ac8467f7`
+- Built from commit: `3bfef07d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -89,6 +89,23 @@
 - [[_COMMUNITY_Community 77|Community 77]]
 - [[_COMMUNITY_Community 78|Community 78]]
 - [[_COMMUNITY_Community 79|Community 79]]
+- [[_COMMUNITY_Community 80|Community 80]]
+- [[_COMMUNITY_Community 81|Community 81]]
+- [[_COMMUNITY_Community 82|Community 82]]
+- [[_COMMUNITY_Community 83|Community 83]]
+- [[_COMMUNITY_Community 84|Community 84]]
+- [[_COMMUNITY_Community 85|Community 85]]
+- [[_COMMUNITY_Community 86|Community 86]]
+- [[_COMMUNITY_Community 87|Community 87]]
+- [[_COMMUNITY_Community 88|Community 88]]
+- [[_COMMUNITY_Community 89|Community 89]]
+- [[_COMMUNITY_Community 90|Community 90]]
+- [[_COMMUNITY_Community 91|Community 91]]
+- [[_COMMUNITY_Community 92|Community 92]]
+- [[_COMMUNITY_Community 93|Community 93]]
+- [[_COMMUNITY_Community 94|Community 94]]
+- [[_COMMUNITY_Community 95|Community 95]]
+- [[_COMMUNITY_Community 96|Community 96]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `allow` - 76 edges
@@ -99,8 +116,8 @@
 6. `run_git()` - 20 edges
 7. `Result` - 20 edges
 8. `check_git_repo()` - 19 edges
-9. `Git Push Studio` - 15 edges
-10. `Git Account Integration` - 13 edges
+9. `Integration List` - 17 edges
+10. `Git Push Studio` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -108,31 +125,31 @@
 ## Import Cycles
 - None detected.
 
-## Communities (80 total, 2 thin omitted)
+## Communities (97 total, 2 thin omitted)
 
 ### Community 0 - "Tauri Core Image Permissions"
 Cohesion: 0.05
 Nodes (44): commands, description, identifier, commands, description, identifier, commands, description (+36 more)
 
 ### Community 1 - "Tauri Capabilities Structure"
-Cohesion: 0.05
-Nodes (41): description, properties, required, type, Capability, Identifier, default, description (+33 more)
+Cohesion: 0.18
+Nodes (11): properties, description, type, default, description, type, identifier, local (+3 more)
 
 ### Community 2 - "Tauri Capabilities Properties"
-Cohesion: 0.05
-Nodes (41): description, properties, required, type, Capability, Identifier, default, description (+33 more)
+Cohesion: 0.14
+Nodes (14): description, properties, required, type, Capability, type, default, description (+6 more)
 
 ### Community 3 - "Tauri Core Event Permissions"
 Cohesion: 0.06
 Nodes (36): commands, description, identifier, commands, description, identifier, commands, description (+28 more)
 
 ### Community 4 - "macOS Capabilities Schema"
-Cohesion: 0.06
-Nodes (31): anyOf, description, properties, required, type, definitions, CapabilityRemote, Number (+23 more)
+Cohesion: 0.15
+Nodes (13): definitions, Identifier, Number, PermissionEntry, Value, description, oneOf, anyOf (+5 more)
 
 ### Community 5 - "Desktop Capabilities Schema"
-Cohesion: 0.06
-Nodes (31): anyOf, description, properties, required, type, definitions, CapabilityRemote, Number (+23 more)
+Cohesion: 0.13
+Nodes (15): definitions, Identifier, Number, PermissionEntry, Target, Value, oneOf, anyOf (+7 more)
 
 ### Community 6 - "Project Package Management"
 Cohesion: 0.07
@@ -176,7 +193,7 @@ Nodes (4): commands, description, identifier, allow-set-app-theme
 
 ### Community 16 - "Tauri Permission Denials"
 Cohesion: 0.12
-Nodes (16): Activity Timeline, Authentication Methods, Enterprise Features (Future), Git Account Integration, GitHub OAuth Login, Multi-Repository Workspace, Notifications, Overview (+8 more)
+Nodes (17): Activity Timeline, Authentication Methods, Enterprise Features (Future), Git Account Integration, GitHub OAuth Login, Multi-Repository Workspace, Notifications, Overview (+9 more)
 
 ### Community 17 - "Frontend React Entry Point"
 Cohesion: 0.18
@@ -191,8 +208,8 @@ Cohesion: 0.50
 Nodes (4): commands, description, identifier, allow-create-default
 
 ### Community 20 - "Tauri Data Store Fetch Permission"
-Cohesion: 0.50
-Nodes (4): commands, description, identifier, allow-fetch-data-store-identifiers
+Cohesion: 0.07
+Nodes (29): AI Integrations, Analytics Integrations, Anthropic Claude, Authentication Integrations, Azure DevOps (Future), Bitbucket, CI/CD Integrations, Cloud Platform Integrations (+21 more)
 
 ### Community 21 - "Tauri Data Store Get Permission"
 Cohesion: 0.50
@@ -251,8 +268,8 @@ Cohesion: 0.50
 Nodes (4): commands, description, identifier, allow-set-as-app-menu
 
 ### Community 35 - "Tauri Set Help Menu Permission"
-Cohesion: 0.50
-Nodes (4): commands, description, identifier, allow-set-as-help-menu-for-nsapp
+Cohesion: 0.25
+Nodes (8): commands, description, identifier, permissions, description, identifier, allow-set-as-help-menu-for-nsapp, deny-insert
 
 ### Community 36 - "Tauri Set Window Menu Permission"
 Cohesion: 0.50
@@ -264,7 +281,7 @@ Nodes (4): commands, description, identifier, allow-app-hide
 
 ### Community 38 - "Tauri Set Checked State Permission"
 Cohesion: 0.06
-Nodes (32): Activity Console, Authentication, Backend, Branch Management, Commit Management, Contributing, Development Setup, Expanding the ESLint configuration (+24 more)
+Nodes (34): Activity Console, Authentication, Backend, Branch Management, Commit Management, Contributing, Development Setup, Expanding the ESLint configuration (+26 more)
 
 ### Community 39 - "Tauri Set Dock Visibility Permission"
 Cohesion: 0.50
@@ -275,12 +292,12 @@ Cohesion: 0.50
 Nodes (4): commands, description, identifier, allow-set-enabled
 
 ### Community 41 - "Tauri Set Icon Permission"
-Cohesion: 0.33
-Nodes (6): commands, commands, description, identifier, allow, allow-set-icon
+Cohesion: 0.50
+Nodes (4): commands, description, identifier, allow-set-icon
 
 ### Community 42 - "Tauri Set Text Content Permission"
-Cohesion: 0.50
-Nodes (4): commands, description, identifier, allow-app-show
+Cohesion: 0.33
+Nodes (6): commands, description, identifier, allow, commands, allow-app-show
 
 ### Community 43 - "Tauri Multiple Windows Permission"
 Cohesion: 0.50
@@ -303,8 +320,8 @@ Cohesion: 0.50
 Nodes (4): commands, description, identifier, deny-app-hide
 
 ### Community 48 - "Tauri Deny Show Actions"
-Cohesion: 0.50
-Nodes (4): commands, description, identifier, deny-app-show
+Cohesion: 0.25
+Nodes (8): description, identifier, permissions, commands, description, identifier, allow-fetch-data-store-identifiers, deny-app-show
 
 ### Community 49 - "Tauri Deny Append Actions"
 Cohesion: 0.50
@@ -331,8 +348,8 @@ Cohesion: 0.50
 Nodes (4): commands, description, identifier, deny-identifier
 
 ### Community 55 - "Tauri Deny Insert Actions"
-Cohesion: 0.25
-Nodes (8): description, identifier, permissions, commands, description, identifier, allow-remove-at, deny-insert
+Cohesion: 0.50
+Nodes (4): commands, description, identifier, allow-remove-at
 
 ### Community 56 - "Tauri Deny Checked State Actions"
 Cohesion: 0.50
@@ -343,12 +360,12 @@ Cohesion: 0.50
 Nodes (4): commands, description, identifier, deny-is-enabled
 
 ### Community 59 - "Tauri Deny Name Actions"
-Cohesion: 0.33
-Nodes (6): commands, deny, commands, description, identifier, deny-name
+Cohesion: 0.50
+Nodes (4): commands, description, identifier, deny-name
 
 ### Community 60 - "Tauri Deny Register Listener Actions"
-Cohesion: 0.25
-Nodes (8): description, identifier, permissions, commands, description, identifier, allow-identifier, deny-register-listener
+Cohesion: 0.50
+Nodes (4): commands, description, identifier, deny-register-listener
 
 ### Community 61 - "Tauri Deny Remove Data Store Actions"
 Cohesion: 0.50
@@ -359,8 +376,8 @@ Cohesion: 0.50
 Nodes (4): commands, description, identifier, deny-remove-listener
 
 ### Community 63 - "Tauri Deny Set Theme Actions"
-Cohesion: 0.50
-Nodes (4): commands, description, identifier, deny-set-app-theme
+Cohesion: 0.33
+Nodes (6): commands, deny, commands, description, identifier, deny-set-app-theme
 
 ### Community 64 - "Tauri Deny Set Dock Visibility Actions"
 Cohesion: 0.50
@@ -398,25 +415,93 @@ Nodes (4): commands, description, identifier, deny-fetch-data-store-identifiers
 Cohesion: 0.50
 Nodes (4): commands, description, identifier, deny-items
 
+### Community 80 - "Community 80"
+Cohesion: 0.20
+Nodes (10): $ref, description, items, type, uniqueItems, description, items, type (+2 more)
+
+### Community 81 - "Community 81"
+Cohesion: 0.20
+Nodes (10): type, webviews, windows, items, description, items, type, description (+2 more)
+
+### Community 82 - "Community 82"
+Cohesion: 0.20
+Nodes (10): $ref, description, items, type, uniqueItems, description, items, type (+2 more)
+
+### Community 83 - "Community 83"
+Cohesion: 0.20
+Nodes (10): type, webviews, windows, items, description, items, type, description (+2 more)
+
+### Community 84 - "Community 84"
+Cohesion: 0.25
+Nodes (8): description, properties, required, type, CapabilityRemote, urls, description, type
+
+### Community 85 - "Community 85"
+Cohesion: 0.25
+Nodes (8): description, properties, required, type, CapabilityRemote, urls, description, type
+
+### Community 86 - "Community 86"
+Cohesion: 0.40
+Nodes (4): anyOf, description, $schema, title
+
+### Community 87 - "Community 87"
+Cohesion: 0.40
+Nodes (4): anyOf, description, $schema, title
+
+### Community 88 - "Community 88"
+Cohesion: 0.50
+Nodes (4): commands, description, identifier, allow-identifier
+
+### Community 89 - "Community 89"
+Cohesion: 0.50
+Nodes (4): description, required, type, Capability
+
+### Community 90 - "Community 90"
+Cohesion: 0.50
+Nodes (4): default, description, type, description
+
+### Community 91 - "Community 91"
+Cohesion: 0.50
+Nodes (4): default, description, type, description
+
+### Community 92 - "Community 92"
+Cohesion: 0.67
+Nodes (3): ShellScopeEntryAllowedArg, anyOf, description
+
+### Community 93 - "Community 93"
+Cohesion: 0.67
+Nodes (3): ShellScopeEntryAllowedArgs, anyOf, description
+
+### Community 94 - "Community 94"
+Cohesion: 0.67
+Nodes (3): ShellScopeEntryAllowedArg, anyOf, description
+
+### Community 95 - "Community 95"
+Cohesion: 0.67
+Nodes (3): ShellScopeEntryAllowedArgs, anyOf, description
+
+### Community 96 - "Community 96"
+Cohesion: 0.67
+Nodes (3): Target, description, oneOf
+
 ## Knowledge Gaps
-- **369 isolated node(s):** `BeforeTool`, `name`, `private`, `version`, `type` (+364 more)
+- **396 isolated node(s):** `BeforeTool`, `name`, `private`, `version`, `type` (+391 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `allow` connect `Tauri Set Icon Permission` to `Tauri Core Image Permissions`, `Tauri Core Event Permissions`, `Tauri Window Visibility Permissions`, `Tauri Key-Value Append Permissions`, `Tauri Data Access Permissions`, `Tauri App Visibility Actions`, `Tauri Bundle Type Permission`, `Tauri Create Default Permission`, `Tauri Data Store Fetch Permission`, `Tauri Data Store Get Permission`, `Tauri Status Verification Permission`, `Tauri Items Fetch Permission`, `Tauri App Name Permission`, `Tauri Popup Display Permission`, `Tauri Prepend Operations Permission`, `Tauri Register Listener Permission`, `Tauri Remove At Index Permission`, `Tauri Remove Element Permission`, `Tauri Remove Data Store Permission`, `Tauri Remove Listener Permission`, `Tauri Set Theme Permission`, `Tauri Set App Menu Permission`, `Tauri Set Help Menu Permission`, `Tauri Set Window Menu Permission`, `Tauri Set Windows Menu Permission`, `Tauri Set Dock Visibility Permission`, `Tauri Set Enabled State Permission`, `Tauri Set Text Content Permission`, `Tauri Multiple Windows Permission`, `Tauri Fetch Version Permission`, `Tauri Text operations Permission`, `Tauri Version Permissions`, `Tauri Deny Hide Actions`, `Tauri Deny Show Actions`, `Tauri Deny Append Actions`, `Tauri Deny Bundle Type Actions`, `Tauri Deny Create Default Actions`, `Tauri Deny Default Icon Actions`, `Tauri Deny Data Store Fetch Actions`, `Tauri Deny Identifier Actions`, `Tauri Deny Insert Actions`, `Tauri Deny Checked State Actions`, `Tauri Deny Enabled State Actions`, `Tauri Deny Name Actions`, `Tauri Deny Register Listener Actions`, `Tauri Deny Remove Data Store Actions`, `Tauri Deny Remove Listener Actions`, `Tauri Deny Set Theme Actions`, `Tauri Deny Set Dock Visibility Actions`, `Tauri Deny Multiple Windows Actions`, `Community 66`, `Tauri Deny Version Actions`, `Community 75`, `Community 76`, `Community 77`, `Community 78`, `Community 79`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
-- **Why does `deny` connect `Tauri Deny Name Actions` to `Tauri Core Image Permissions`, `Tauri Core Event Permissions`, `Tauri Window Visibility Permissions`, `Tauri Key-Value Append Permissions`, `Tauri Data Access Permissions`, `Tauri App Visibility Actions`, `Tauri Bundle Type Permission`, `Tauri Create Default Permission`, `Tauri Data Store Fetch Permission`, `Tauri Data Store Get Permission`, `Tauri Status Verification Permission`, `Tauri Items Fetch Permission`, `Tauri App Name Permission`, `Tauri Popup Display Permission`, `Tauri Prepend Operations Permission`, `Tauri Register Listener Permission`, `Tauri Remove At Index Permission`, `Tauri Remove Element Permission`, `Tauri Remove Data Store Permission`, `Tauri Remove Listener Permission`, `Tauri Set Theme Permission`, `Tauri Set App Menu Permission`, `Tauri Set Help Menu Permission`, `Tauri Set Window Menu Permission`, `Tauri Set Windows Menu Permission`, `Tauri Set Dock Visibility Permission`, `Tauri Set Enabled State Permission`, `Tauri Set Icon Permission`, `Tauri Set Text Content Permission`, `Tauri Multiple Windows Permission`, `Tauri Fetch Version Permission`, `Tauri Text operations Permission`, `Tauri Version Permissions`, `Tauri Deny Hide Actions`, `Tauri Deny Show Actions`, `Tauri Deny Append Actions`, `Tauri Deny Bundle Type Actions`, `Tauri Deny Create Default Actions`, `Tauri Deny Default Icon Actions`, `Tauri Deny Data Store Fetch Actions`, `Tauri Deny Identifier Actions`, `Tauri Deny Insert Actions`, `Tauri Deny Checked State Actions`, `Tauri Deny Enabled State Actions`, `Tauri Deny Register Listener Actions`, `Tauri Deny Remove Data Store Actions`, `Tauri Deny Remove Listener Actions`, `Tauri Deny Set Theme Actions`, `Tauri Deny Set Dock Visibility Actions`, `Tauri Deny Multiple Windows Actions`, `Community 66`, `Tauri Deny Version Actions`, `Community 75`, `Community 76`, `Community 77`, `Community 78`, `Community 79`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
-- **Why does `permissions` connect `Tauri Deny Insert Actions` to `Tauri Core Image Permissions`, `ACL Manifests Schema`, `Tauri Window Visibility Permissions`, `Tauri Data Access Permissions`, `Tauri Create Default Permission`, `Tauri Data Store Get Permission`, `Tauri Status Verification Permission`, `Tauri Items Fetch Permission`, `Tauri Popup Display Permission`, `Tauri Prepend Operations Permission`, `Tauri Remove At Index Permission`, `Tauri Remove Element Permission`, `Tauri Set Theme Permission`, `Tauri Set App Menu Permission`, `Tauri Set Help Menu Permission`, `Tauri Set Window Menu Permission`, `Tauri Set Enabled State Permission`, `Tauri Set Icon Permission`, `Tauri Deny Append Actions`, `Tauri Deny Create Default Actions`, `Tauri Deny Data Store Fetch Actions`, `Tauri Deny Checked State Actions`, `Tauri Deny Enabled State Actions`, `Community 66`, `Community 75`, `Community 76`, `Community 77`, `Community 79`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+- **Why does `allow` connect `Tauri Set Text Content Permission` to `Tauri Core Image Permissions`, `Tauri Core Event Permissions`, `Tauri Window Visibility Permissions`, `Tauri Key-Value Append Permissions`, `Tauri Data Access Permissions`, `Tauri App Visibility Actions`, `Tauri Bundle Type Permission`, `Tauri Create Default Permission`, `Tauri Data Store Get Permission`, `Tauri Status Verification Permission`, `Tauri Items Fetch Permission`, `Tauri App Name Permission`, `Tauri Popup Display Permission`, `Tauri Prepend Operations Permission`, `Tauri Register Listener Permission`, `Tauri Remove At Index Permission`, `Tauri Remove Element Permission`, `Tauri Remove Data Store Permission`, `Tauri Remove Listener Permission`, `Tauri Set Theme Permission`, `Tauri Set App Menu Permission`, `Tauri Set Help Menu Permission`, `Tauri Set Window Menu Permission`, `Tauri Set Windows Menu Permission`, `Tauri Set Dock Visibility Permission`, `Tauri Set Enabled State Permission`, `Tauri Set Icon Permission`, `Tauri Multiple Windows Permission`, `Tauri Fetch Version Permission`, `Tauri Text operations Permission`, `Tauri Version Permissions`, `Tauri Deny Hide Actions`, `Tauri Deny Show Actions`, `Tauri Deny Append Actions`, `Tauri Deny Bundle Type Actions`, `Tauri Deny Create Default Actions`, `Tauri Deny Default Icon Actions`, `Tauri Deny Data Store Fetch Actions`, `Tauri Deny Identifier Actions`, `Tauri Deny Insert Actions`, `Tauri Deny Checked State Actions`, `Tauri Deny Enabled State Actions`, `Tauri Deny Name Actions`, `Tauri Deny Register Listener Actions`, `Tauri Deny Remove Data Store Actions`, `Tauri Deny Remove Listener Actions`, `Tauri Deny Set Theme Actions`, `Tauri Deny Set Dock Visibility Actions`, `Tauri Deny Multiple Windows Actions`, `Community 66`, `Tauri Deny Version Actions`, `Community 75`, `Community 76`, `Community 77`, `Community 78`, `Community 79`, `Community 88`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Why does `deny` connect `Tauri Deny Set Theme Actions` to `Tauri Core Image Permissions`, `Tauri Core Event Permissions`, `Tauri Window Visibility Permissions`, `Tauri Key-Value Append Permissions`, `Tauri Data Access Permissions`, `Tauri App Visibility Actions`, `Tauri Bundle Type Permission`, `Tauri Create Default Permission`, `Tauri Data Store Get Permission`, `Tauri Status Verification Permission`, `Tauri Items Fetch Permission`, `Tauri App Name Permission`, `Tauri Popup Display Permission`, `Tauri Prepend Operations Permission`, `Tauri Register Listener Permission`, `Tauri Remove At Index Permission`, `Tauri Remove Element Permission`, `Tauri Remove Data Store Permission`, `Tauri Remove Listener Permission`, `Tauri Set Theme Permission`, `Tauri Set App Menu Permission`, `Tauri Set Help Menu Permission`, `Tauri Set Window Menu Permission`, `Tauri Set Windows Menu Permission`, `Tauri Set Dock Visibility Permission`, `Tauri Set Enabled State Permission`, `Tauri Set Icon Permission`, `Tauri Set Text Content Permission`, `Tauri Multiple Windows Permission`, `Tauri Fetch Version Permission`, `Tauri Text operations Permission`, `Tauri Version Permissions`, `Tauri Deny Hide Actions`, `Tauri Deny Show Actions`, `Tauri Deny Append Actions`, `Tauri Deny Bundle Type Actions`, `Tauri Deny Create Default Actions`, `Tauri Deny Default Icon Actions`, `Tauri Deny Data Store Fetch Actions`, `Tauri Deny Identifier Actions`, `Tauri Deny Insert Actions`, `Tauri Deny Checked State Actions`, `Tauri Deny Enabled State Actions`, `Tauri Deny Name Actions`, `Tauri Deny Register Listener Actions`, `Tauri Deny Remove Data Store Actions`, `Tauri Deny Remove Listener Actions`, `Tauri Deny Set Dock Visibility Actions`, `Tauri Deny Multiple Windows Actions`, `Community 66`, `Tauri Deny Version Actions`, `Community 75`, `Community 76`, `Community 77`, `Community 78`, `Community 79`, `Community 88`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Why does `permissions` connect `Tauri Set Help Menu Permission` to `Tauri Core Image Permissions`, `ACL Manifests Schema`, `Tauri Window Visibility Permissions`, `Tauri Data Access Permissions`, `Tauri Create Default Permission`, `Tauri Data Store Get Permission`, `Tauri Status Verification Permission`, `Tauri Items Fetch Permission`, `Tauri Popup Display Permission`, `Tauri Prepend Operations Permission`, `Tauri Remove At Index Permission`, `Tauri Remove Element Permission`, `Tauri Set Theme Permission`, `Tauri Set App Menu Permission`, `Tauri Set Window Menu Permission`, `Tauri Set Enabled State Permission`, `Tauri Set Icon Permission`, `Tauri Deny Append Actions`, `Tauri Deny Create Default Actions`, `Tauri Deny Data Store Fetch Actions`, `Tauri Deny Insert Actions`, `Tauri Deny Checked State Actions`, `Tauri Deny Enabled State Actions`, `Community 66`, `Community 75`, `Community 76`, `Community 77`, `Community 79`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **What connects `BeforeTool`, `name`, `private` to the rest of the system?**
-  _369 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _396 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Tauri Core Image Permissions` be split into smaller, more focused modules?**
   _Cohesion score 0.045454545454545456 - nodes in this community are weakly interconnected._
-- **Should `Tauri Capabilities Structure` be split into smaller, more focused modules?**
-  _Cohesion score 0.05121951219512195 - nodes in this community are weakly interconnected._
 - **Should `Tauri Capabilities Properties` be split into smaller, more focused modules?**
-  _Cohesion score 0.05121951219512195 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
+- **Should `Tauri Core Event Permissions` be split into smaller, more focused modules?**
+  _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._

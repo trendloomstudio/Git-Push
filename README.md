@@ -14,6 +14,19 @@ Designed for developers, freelancers, agencies, startups, and software teams, th
 
 ---
 
+## Integrations
+
+Git Push Studio is designed to integrate with a wide range of developer tools and platforms.
+
+See the full [Integration List](INTEGRATIONS.md) for planned and supported integrations, including:
+* **Git Providers:** GitHub, GitLab, Bitbucket
+* **Authentication:** OAuth 2.0, SSH, Secure Credential Storage
+* **Developer Tools:** VS Code, Cursor, Windsurf
+* **Cloud Platforms:** Vercel, Netlify, AWS
+* **Communication:** Slack, Discord
+
+---
+
 ## Features
 
 ### Repository Management
@@ -324,24 +337,26 @@ Sensitive authentication data is never stored in plain text.
 
 ### Version 1.0
 
-* Repository Management
-* Authentication Center
-* Commit Management
-* Branch Operations
-* One-Click Deployment
+* **Core:** Repository Management, Commit Management, Branch Operations, One-Click Deployment.
+* **Integrations:**
+    * Git Providers: GitHub, GitLab, Bitbucket support.
+    * Authentication: OAuth 2.0 and Secure Credential Storage.
+    * IDEs: "Open in VS Code" and Cursor support.
+    * Notifications: Slack and Discord alerts.
+    * Cloud: Vercel and Netlify deployment monitoring.
+    * Reliability: Sentry error monitoring.
 
 ### Version 2.0
 
-* AI Commit Message Generator
-* Multi-Repository Dashboard
-* Deployment History
-* Repository Analytics
+* **AI:** AI Commit Message Generator (OpenAI/Claude), Commit Summaries.
+* **Dashboard:** Multi-Repository View, Deployment History, Repository Analytics.
+* **Source Control:** Git LFS support, Submodule management.
 
 ### Version 3.0
 
-* Pull Request Management
-* GitHub Actions Monitoring
-* Team Collaboration Tools
+* **Enterprise:** Pull Request Management, GitHub Actions Monitoring, Team Collaboration Tools.
+* **Cloud:** AWS, Google Cloud, and Azure DevOps integrations.
+
 
 ---
 

@@ -5,169 +5,164 @@ import { listen } from "@tauri-apps/api/event";
 import "./App.css";
 
 // ─── Icons ────────────────────────────────────────────────────────────────
-const Icon = {
-  logo: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
-    </svg>
-  ),
-  deploy: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
-    </svg>
-  ),
-  branch: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
-      <path d="M18 9a9 9 0 0 1-9 9"/>
-    </svg>
-  ),
-  repos: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-    </svg>
-  ),
-  console: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
-    </svg>
-  ),
-  info: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-    </svg>
-  ),
-  mail: (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-      <polyline points="22,6 12,13 2,6"/>
-    </svg>
-  ),
-  folder: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-    </svg>
-  ),
-  check: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="20 6 9 17 4 12"/>
-    </svg>
-  ),
-  plus: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-    </svg>
-  ),
-  trash: (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
-    </svg>
-  ),
-  edit: (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-    </svg>
-  ),
-  refresh: (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-    </svg>
-  ),
-  download: (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-    </svg>
-  ),
+const I = {
+  logo: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>,
+  deploy: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>,
+  branch: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>,
+  repos: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>,
+  console: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>,
+  info: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+  mail: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
+  moon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
+  sun: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>,
+  folder: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>,
+  check: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+  plus: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  trash: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>,
+  edit: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+  refresh: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>,
+  download: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+  search: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  settings: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2m9-9h-2M3 12H1m15.36-6.36-1.42 1.42M7.05 16.95l-1.41 1.41M18.36 18.36l-1.41-1.41M7.05 7.05 5.64 5.64"/></svg>,
+  tag: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
+  box: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+  layers: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>,
+  link: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>,
+  history: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+  star: <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+  starO: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+  undo: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>,
+  copy: <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>,
+  hook: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>,
+  user: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+  upload: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>,
+  x: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
-const getFolderName = (path) => {
-  if (!path) return "";
-  const parts = path.split(/[/\\]/);
-  return parts[parts.length - 1] || path;
-};
+const getFolderName = (p) => { if (!p) return ""; const parts = p.split(/[/\\]/); return parts[parts.length - 1] || p; };
+const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
 
-// ─── Deploy View ──────────────────────────────────────────────────────────
+// ─── DiffModal ────────────────────────────────────────────────────────────
+function DiffModal({ repo, filePath, onClose }) {
+  const [diff, setDiff] = useState("");
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    invoke("get_file_diff", { path: repo, filePath }).then(setDiff).catch(e => setDiff(String(e))).finally(() => setLoading(false));
+  }, [repo, filePath]);
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h3>{filePath}</h3>
+          <button className="modal-close" onClick={onClose}>{I.x}</button>
+        </div>
+        <div className="diff-body">
+          {loading ? <span className="console-empty">Loading…</span> : diff.split("\n").map((line, i) => {
+            const cls = line.startsWith("+") && !line.startsWith("+++") ? "add" : line.startsWith("-") && !line.startsWith("---") ? "del" : line.startsWith("@@") ? "hunk" : "ctx";
+            return <div key={i} className={`diff-line ${cls}`}>{line || " "}</div>;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── FileChanges ──────────────────────────────────────────────────────────
+function FileChanges({ repo, onLog }) {
+  const [files, setFiles] = useState([]);
+  const [open2, setOpen2] = useState(true);
+  const [diffFile, setDiffFile] = useState(null);
+  useEffect(() => {
+    if (!repo) return;
+    invoke("get_file_changes", { path: repo }).then(setFiles).catch(() => {});
+  }, [repo]);
+  const conflicts = files.filter(f => f.status === "conflicted" || f.status === "C");
+  const statusChar = (s) => s === "added" ? "A" : s === "deleted" ? "D" : s === "conflicted" ? "C" : "M";
+  return (
+    <>
+      {conflicts.length > 0 && (
+        <div className="conflict-banner">
+          <span>⚠ Merge conflicts in {conflicts.length} file(s)</span>
+          <button className="btn-sm danger" onClick={() => invoke("open_in_vscode", { path: repo })}>Open in VS Code</button>
+        </div>
+      )}
+      <div className="file-changes-section">
+        <div className="file-changes-header" onClick={() => setOpen2(!open2)}>
+          <span>Changed Files ({files.length})</span>
+          <span style={{ color: "var(--text-dim)", fontSize: 12 }}>{open2 ? "▾" : "▸"}</span>
+        </div>
+        {open2 && (
+          <div className="file-changes-list">
+            {files.length === 0 && <span style={{ fontSize: 12, color: "var(--text-dim)" }}>No changes detected</span>}
+            {files.map((f, i) => (
+              <div key={i} className="file-change-item" onClick={() => setDiffFile(f.path)}>
+                <span className={`file-change-status ${statusChar(f.status)}`}>{statusChar(f.status)}</span>
+                <span className="file-change-path">{f.path}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {diffFile && <DiffModal repo={repo} filePath={diffFile} onClose={() => setDiffFile(null)} />}
+    </>
+  );
+}
+
+// ─── DeployView ───────────────────────────────────────────────────────────
 function DeployView({ repo, logs, onLog }) {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("idle");
   const [remoteUrl, setRemoteUrl] = useState("");
   const [token, setToken] = useState("");
   const [showToken, setShowToken] = useState(false);
-  const [rememberToken, setRememberToken] = useState(true);
   const [isVerified, setIsVerified] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState("");
   const [savedRemote, setSavedRemote] = useState("");
   const [repoStatus, setRepoStatus] = useState(null);
+  const [templates, setTemplates] = useState(() => ls.get("commit_templates", []));
   const consoleRef = useRef(null);
 
-  useEffect(() => {
-    if (consoleRef.current) {
-      consoleRef.current.scrollTop = consoleRef.current.scrollHeight;
-    }
-  }, [logs]);
+  useEffect(() => { if (consoleRef.current) consoleRef.current.scrollTop = consoleRef.current.scrollHeight; }, [logs]);
 
   const loadRepo = useCallback(async () => {
     if (!repo) return;
-    setStatus("idle");
-    setIsVerified(false);
-    setVerifyError("");
+    setStatus("idle"); setIsVerified(false); setVerifyError("");
     try {
       await invoke("validate_git_repo", { path: repo });
       onLog({ step: "Validation", output: "✓ Valid Git repository", success: true });
-
       const remote = await invoke("get_git_remote", { path: repo });
       if (remote) { setRemoteUrl(remote); setSavedRemote(remote); }
-
-      const status = await invoke("get_repo_status", { path: repo });
-      setRepoStatus(status);
-
-      const savedToken = localStorage.getItem(`git_token_${repo}`);
-      const savedRemember = localStorage.getItem(`git_remember_token_${repo}`) !== "false";
-      setRememberToken(savedRemember);
-      if (savedToken && savedRemember) setToken(savedToken);
-
+      const st = await invoke("get_repo_status", { path: repo });
+      setRepoStatus(st);
+      const savedTok = localStorage.getItem(`git_token_${repo}`) || "";
+      if (savedTok) setToken(savedTok);
       if (remote) {
-        const tok = (savedRemember && savedToken) ? savedToken : "";
         setIsVerifying(true);
         try {
-          await invoke("verify_remote_access", { path: repo, url: remote, token: tok || null });
+          await invoke("verify_remote_access", { path: repo, url: remote, token: savedTok || null });
           setIsVerified(true);
           onLog({ step: "Authentication", output: `✓ Remote verified: ${remote}`, success: true });
-        } catch (e) {
-          setVerifyError(String(e));
-        } finally {
-          setIsVerifying(false);
-        }
+        } catch (e) { setVerifyError(String(e)); }
+        finally { setIsVerifying(false); }
       }
-    } catch (e) {
-      onLog({ step: "Validation", output: `✗ ${e}`, success: false });
-    }
+    } catch (e) { onLog({ step: "Validation", output: `✗ ${e}`, success: false }); }
   }, [repo, onLog]);
 
   useEffect(() => { loadRepo(); }, [loadRepo]);
 
   const verifyAndSave = async () => {
-    if (!remoteUrl.trim()) { setVerifyError("Remote URL cannot be empty"); return; }
-    setIsVerifying(true);
-    setVerifyError("");
+    if (!remoteUrl.trim()) return;
+    setIsVerifying(true); setVerifyError("");
     try {
       await invoke("verify_remote_access", { path: repo, url: remoteUrl, token: token || null });
       await invoke("set_git_remote", { path: repo, url: remoteUrl });
-      setSavedRemote(remoteUrl);
-      setIsVerified(true);
-      if (rememberToken && token) localStorage.setItem(`git_token_${repo}`, token);
-      else localStorage.removeItem(`git_token_${repo}`);
-      localStorage.setItem(`git_remember_token_${repo}`, rememberToken ? "true" : "false");
-      onLog({ step: "Authentication", output: `✓ Remote verified: ${remoteUrl}`, success: true });
-    } catch (e) {
-      setIsVerified(false);
-      setVerifyError(String(e));
-    } finally {
-      setIsVerifying(false);
-    }
+      setSavedRemote(remoteUrl); setIsVerified(true);
+      if (token) localStorage.setItem(`git_token_${repo}`, token);
+      onLog({ step: "Authentication", output: `✓ Remote verified`, success: true });
+    } catch (e) { setIsVerified(false); setVerifyError(String(e)); }
+    finally { setIsVerifying(false); }
   };
 
   const handlePush = async () => {
@@ -177,120 +172,69 @@ function DeployView({ repo, logs, onLog }) {
       const results = await invoke("git_push", { path: repo, message, token: token || null });
       const allOk = results.every(r => r.success);
       setStatus(allOk ? "success" : "failed");
-      if (allOk) {
-        const s = await invoke("get_repo_status", { path: repo });
-        setRepoStatus(s);
-      }
-    } catch (e) {
-      onLog({ step: "Error", output: String(e), success: false });
-      setStatus("failed");
-    }
+      if (allOk) { const s = await invoke("get_repo_status", { path: repo }); setRepoStatus(s); }
+    } catch (e) { onLog({ step: "Error", output: String(e), success: false }); setStatus("failed"); }
   };
 
-  const applyTag = (tag) => {
-    const match = message.match(/^(?:feat|fix|docs|refactor|chore):\s*(.*)/i);
-    setMessage(`${tag}: ${match ? match[1] : message}`);
+  const undoCommit = async () => {
+    if (!window.confirm("Undo last commit? Changes will be kept (soft reset).")) return;
+    try {
+      await invoke("undo_last_commit", { path: repo, keepChanges: true });
+      onLog({ step: "Undo", output: "✓ Last commit undone (changes kept)", success: true });
+    } catch (e) { onLog({ step: "Undo", output: String(e), success: false }); }
+  };
+
+  const saveTemplate = () => {
+    if (!message.trim()) return;
+    const updated = [...templates, message.trim()].slice(-10);
+    setTemplates(updated); ls.set("commit_templates", updated);
   };
 
   const getStepStatus = (key) => {
-    if (key === "validate") {
-      const l = logs.find(l => l.step === "Validation");
-      return l ? (l.success ? "completed" : "failed") : (repo ? "running" : "pending");
-    }
-    if (key === "authenticate") {
-      if (isVerified) return "completed";
-      if (isVerifying) return "running";
-      if (verifyError) return "failed";
-      return logs.find(l => l.step === "Validation" && l.success) ? "running" : "pending";
-    }
-    if (key === "add") {
-      const l = logs.find(l => l.step === "git add .");
-      if (l) return l.success ? "completed" : "failed";
-      return status === "processing" ? "running" : "pending";
-    }
-    if (key === "commit") {
-      const l = logs.find(l => l.step === "git commit");
-      if (l) return l.success ? "completed" : "failed";
-      return status === "processing" && logs.find(l => l.step === "git add ." && l.success) ? "running" : "pending";
-    }
-    if (key === "push") {
-      const l = logs.find(l => l.step === "git push");
-      if (l) return l.success ? "completed" : "failed";
-      return status === "processing" && logs.find(l => l.step === "git commit" && l.success) ? "running" : "pending";
-    }
+    if (key === "validate") { const l = logs.find(l => l.step === "Validation"); return l ? (l.success ? "completed" : "failed") : (repo ? "running" : "pending"); }
+    if (key === "authenticate") { if (isVerified) return "completed"; if (isVerifying) return "running"; if (verifyError) return "failed"; return "pending"; }
+    if (key === "add") { const l = logs.find(l => l.step === "git add ."); if (l) return l.success ? "completed" : "failed"; return status === "processing" ? "running" : "pending"; }
+    if (key === "commit") { const l = logs.find(l => l.step === "git commit"); if (l) return l.success ? "completed" : "failed"; return status === "processing" && logs.find(l => l.step === "git add ." && l.success) ? "running" : "pending"; }
+    if (key === "push") { const l = logs.find(l => l.step === "git push"); if (l) return l.success ? "completed" : "failed"; return "pending"; }
     return "pending";
   };
 
-  const isPushDisabled = status === "processing" || !repo || !isVerified || !message.trim();
-
   return (
     <div className="view-layout">
-      {/* Left: Config */}
       <section className="panel">
-        <div className="panel-header">
-          <h2>Deploy</h2>
-          <p>Stage, commit, and push to remote</p>
+        <div className="panel-header-row">
+          <div className="panel-header"><h2>Deploy</h2><p>Stage, commit, and push to remote</p></div>
+          {repo && <button className="btn-sm" onClick={() => invoke("open_in_vscode", { path: repo })} title="Open in VS Code">VS Code</button>}
         </div>
 
-        {/* Repo Status */}
         {repoStatus && (
           <div className="status-chips">
             <span className="chip chip-branch">{repoStatus.branch}</span>
-            {repoStatus.ahead > 0 && <span className="chip chip-info">↑ {repoStatus.ahead} ahead</span>}
-            {repoStatus.behind > 0 && <span className="chip chip-warn">↓ {repoStatus.behind} behind</span>}
+            {repoStatus.ahead > 0 && <span className="chip chip-info">↑ {repoStatus.ahead}</span>}
+            {repoStatus.behind > 0 && <span className="chip chip-warn">↓ {repoStatus.behind}</span>}
             {repoStatus.staged > 0 && <span className="chip chip-info">{repoStatus.staged} staged</span>}
             {repoStatus.unstaged > 0 && <span className="chip chip-warn">{repoStatus.unstaged} modified</span>}
-            {repoStatus.untracked > 0 && <span className="chip chip-mute">{repoStatus.untracked} untracked</span>}
             {repoStatus.clean && <span className="chip chip-ok">Clean</span>}
           </div>
         )}
 
-        {/* Remote Auth */}
         {repo && (
           <div className="form-section">
-            <label className="form-label">Remote & Authentication</label>
+            <label className="form-label">Remote & Auth</label>
             {isVerified && savedRemote ? (
               <div className="verified-remote">
-                <div className="verified-row">
-                  <span className="vr-label">Origin</span>
-                  <span className="vr-value" title={savedRemote}>{savedRemote}</span>
-                </div>
-                <div className="verified-row">
-                  <span className="vr-label">Status</span>
-                  <span className="vr-status ok">{Icon.check} Verified</span>
-                </div>
-                <button className="btn-link-danger" onClick={() => { setIsVerified(false); setSavedRemote(""); }}>
-                  Disconnect
-                </button>
+                <div className="verified-row"><span className="vr-label">Origin</span><span className="vr-value" title={savedRemote}>{savedRemote}</span></div>
+                <div className="verified-row"><span className="vr-label">Status</span><span className="vr-status ok">{I.check} Verified</span></div>
+                <button className="btn-link-danger" onClick={() => { setIsVerified(false); setSavedRemote(""); }}>Disconnect</button>
               </div>
             ) : (
               <div className="auth-card">
-                <input
-                  type="text"
-                  value={remoteUrl}
-                  onChange={e => setRemoteUrl(e.target.value)}
-                  placeholder="https://github.com/owner/repo.git"
-                  disabled={isVerifying}
-                />
+                <input type="text" value={remoteUrl} onChange={e => setRemoteUrl(e.target.value)} placeholder="https://github.com/owner/repo.git" disabled={isVerifying} />
                 {remoteUrl.startsWith("https://") && (
-                  <>
-                    <div className="password-row">
-                      <input
-                        type={showToken ? "text" : "password"}
-                        value={token}
-                        onChange={e => setToken(e.target.value)}
-                        placeholder="Personal Access Token (optional)"
-                        disabled={isVerifying}
-                      />
-                      <button className="btn-toggle" onClick={() => setShowToken(!showToken)}>
-                        {showToken ? "Hide" : "Show"}
-                      </button>
-                    </div>
-                    <label className="checkbox-row">
-                      <input type="checkbox" checked={rememberToken} onChange={e => setRememberToken(e.target.checked)} />
-                      <span>Remember token for this repo</span>
-                    </label>
-                  </>
+                  <div className="password-row">
+                    <input type={showToken ? "text" : "password"} value={token} onChange={e => setToken(e.target.value)} placeholder="Personal Access Token (optional)" disabled={isVerifying} />
+                    <button className="btn-toggle" onClick={() => setShowToken(!showToken)}>{showToken ? "Hide" : "Show"}</button>
+                  </div>
                 )}
                 {verifyError && <div className="error-banner">{verifyError}</div>}
                 <button className="btn-verify" onClick={verifyAndSave} disabled={isVerifying || !remoteUrl.trim()}>
@@ -301,93 +245,71 @@ function DeployView({ repo, logs, onLog }) {
           </div>
         )}
 
-        {/* Commit Message */}
         <div className="form-section">
           <div className="form-label-row">
             <label className="form-label">Commit Message</label>
-            <span className={`char-count ${message.length > 400 ? "warn" : message.length > 490 ? "danger" : ""}`}>
-              {message.length}/500
-            </span>
+            <span className={`char-count ${message.length > 400 ? "warn" : ""}`}>{message.length}/500</span>
           </div>
-          <textarea
-            className="commit-textarea"
-            value={message}
-            onChange={e => setMessage(e.target.value)}
-            placeholder="feat: describe your changes…"
-            maxLength={500}
-            disabled={status === "processing"}
-          />
+          <div className="commit-toolbar">
+            <select value="" onChange={e => { if (e.target.value) setMessage(e.target.value); }} style={{ flex: 1 }}>
+              <option value="">Load template…</option>
+              {templates.map((t, i) => <option key={i} value={t}>{t.slice(0, 50)}</option>)}
+            </select>
+            <button className="btn-sm" onClick={saveTemplate} title="Save as template">{I.upload} Save</button>
+          </div>
+          <textarea className="commit-textarea" value={message} onChange={e => setMessage(e.target.value)} placeholder="feat: describe your changes…" maxLength={500} disabled={status === "processing"} />
           <div className="quick-tags">
-            {["feat", "fix", "docs", "refactor", "chore"].map(t => (
-              <button key={t} className="tag-btn" onClick={() => applyTag(t)} disabled={status === "processing"}>
-                {t}
-              </button>
+            {["feat","fix","docs","refactor","chore"].map(t => (
+              <button key={t} className="tag-btn" onClick={() => setMessage(`${t}: ${message.replace(/^\w+:\s*/,"")}`)} disabled={status === "processing"}>{t}</button>
             ))}
           </div>
         </div>
 
-        {/* Deploy Button */}
-        <button className={`btn-deploy ${status}`} onClick={handlePush} disabled={isPushDisabled}>
-          {status === "processing" && <span className="spinner" />}
-          {status === "processing" && "Deploying…"}
+        {repo && <FileChanges repo={repo} onLog={onLog} />}
+
+        <button className={`btn-deploy ${status}`} onClick={handlePush} disabled={status === "processing" || !repo || !isVerified || !message.trim()}>
+          {status === "processing" && <><span className="spinner" /> Deploying…</>}
           {status === "idle" && "Deploy → Push to Remote"}
           {status === "success" && "✓ Deployed Successfully"}
           {status === "failed" && "✗ Deploy Failed — Retry"}
         </button>
+
+        {repo && (
+          <button className="btn-sm" onClick={undoCommit} style={{ alignSelf: "flex-start" }}>
+            {I.undo} Undo Last Commit
+          </button>
+        )}
       </section>
 
-      {/* Right: Pipeline + Console */}
       <section className="panel">
-        <div className="panel-header">
-          <h2>Pipeline</h2>
-          <p>Execution monitor</p>
-        </div>
-
+        <div className="panel-header"><h2>Pipeline</h2><p>Execution monitor</p></div>
         <div className="pipeline-steps">
-          {[
-            { key: "validate", label: "Validate Repository" },
-            { key: "authenticate", label: "Verify Remote Access" },
-            { key: "add", label: "Stage Changes" },
-            { key: "commit", label: "Commit Changes" },
-            { key: "push", label: "Push to Remote" },
-          ].map((step, i) => {
-            const s = getStepStatus(step.key);
+          {[["validate","Validate Repository"],["authenticate","Verify Remote"],["add","Stage Changes"],["commit","Commit Changes"],["push","Push to Remote"]].map(([key, label], i) => {
+            const s = getStepStatus(key);
             return (
-              <div key={step.key} className={`pipeline-step ${s}`}>
-                <div className="step-left">
-                  <span className="step-num">{i + 1}</span>
-                  <span className="step-label">{step.label}</span>
-                </div>
+              <div key={key} className={`pipeline-step ${s}`}>
+                <div className="step-left"><span className="step-num">{i+1}</span><span className="step-label">{label}</span></div>
                 <span className={`step-badge ${s}`}>{s}</span>
               </div>
             );
           })}
         </div>
-
         <div className="console-box">
           <div className="console-bar">
-            <div className="console-dots"><span /><span /><span /></div>
+            <div className="console-dots"><span/><span/><span/></div>
             <span className="console-title-text">terminal.output</span>
           </div>
           <div className="console-body" ref={consoleRef}>
-            {logs.length === 0 ? (
-              <span className="console-empty">Select a repository to begin.</span>
-            ) : logs.flatMap((log, i) => {
-              const lines = [];
-              if (log.step) lines.push(
-                <div key={`cmd-${i}`} className="log-line cmd">
-                  <span className="log-n">{(i * 2 + 1).toString().padStart(2, "0")}</span>
-                  <span>$ {log.step}</span>
-                </div>
-              );
-              if (log.output?.trim()) log.output.split("\n").filter(Boolean).forEach((l, j) => lines.push(
-                <div key={`out-${i}-${j}`} className={`log-line ${log.success ? "ok" : "err"}`}>
-                  <span className="log-n">{(i * 2 + 2).toString().padStart(2, "0")}</span>
-                  <span>{l}</span>
-                </div>
-              ));
-              return lines;
-            })}
+            {logs.length === 0 ? <span className="console-empty">Select a repository to begin.</span> :
+              logs.flatMap((log, i) => {
+                const lines = [];
+                if (log.step) lines.push(<div key={`c${i}`} className="log-line cmd"><span className="log-n">{(i*2+1).toString().padStart(2,"0")}</span><span>$ {log.step}</span></div>);
+                if (log.output?.trim()) log.output.split("\n").filter(Boolean).forEach((l,j) => lines.push(
+                  <div key={`o${i}${j}`} className={`log-line ${log.success?"ok":"err"}`}><span className="log-n">{(i*2+2).toString().padStart(2,"0")}</span><span>{l}</span></div>
+                ));
+                return lines;
+              })
+            }
           </div>
         </div>
       </section>
@@ -395,12 +317,83 @@ function DeployView({ repo, logs, onLog }) {
   );
 }
 
-// ─── Branches View ────────────────────────────────────────────────────────
+// ─── HistoryView ──────────────────────────────────────────────────────────
+function HistoryView({ repo, onLog }) {
+  const [commits, setCommits] = useState([]);
+  const [query, setQuery] = useState("");
+  const [branch, setBranch] = useState("");
+  const [copied, setCopied] = useState("");
+  const debounceRef = useRef(null);
+
+  const loadHistory = useCallback(async () => {
+    if (!repo) return;
+    try {
+      const list = await invoke("get_commit_history", { path: repo, limit: 100 });
+      setCommits(list);
+    } catch (e) { onLog({ step: "History", output: String(e), success: false }); }
+  }, [repo, onLog]);
+
+  useEffect(() => { loadHistory(); }, [loadHistory]);
+
+  useEffect(() => {
+    if (!repo) return;
+    invoke("list_branches", { path: repo }).then(bs => setBranch(bs.find(b => b.current)?.name || "")).catch(() => {});
+  }, [repo]);
+
+  useEffect(() => {
+    clearTimeout(debounceRef.current);
+    if (!repo) return;
+    debounceRef.current = setTimeout(async () => {
+      if (!query.trim()) { loadHistory(); return; }
+      try { const r = await invoke("search_commits", { path: repo, query }); setCommits(r); } catch {}
+    }, 400);
+    return () => clearTimeout(debounceRef.current);
+  }, [query, repo, loadHistory]);
+
+  const copyHash = (hash) => {
+    navigator.clipboard.writeText(hash);
+    setCopied(hash);
+    setTimeout(() => setCopied(""), 1500);
+  };
+
+  if (!repo) return <div className="empty-state">Select a repository to view history.</div>;
+
+  return (
+    <div className="history-view">
+      <div className="history-header">
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+          <h2>Commit History</h2>
+          <span className="chip chip-branch">{branch}</span>
+        </div>
+        <div className="history-search">
+          <span className="history-search-icon">{I.search}</span>
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search commits…" />
+        </div>
+      </div>
+      <div className="commit-list">
+        {commits.length === 0 && <div className="empty-state">No commits found.</div>}
+        {commits.map(c => (
+          <div key={c.hash} className="commit-item" onClick={() => copyHash(c.hash)}>
+            <span className="commit-hash">{c.short_hash}</span>
+            <div className="commit-info">
+              <div className="commit-msg">{c.message}</div>
+              <div className="commit-meta">{c.author} · {c.date}</div>
+            </div>
+            <span className="commit-branch-chip">{branch}</span>
+            <span className="copy-hint">{copied === c.hash ? "✓ Copied" : I.copy}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── BranchesView ─────────────────────────────────────────────────────────
 function BranchesView({ repo, onLog }) {
   const [branches, setBranches] = useState([]);
   const [loading, setLoading] = useState(false);
   const [newBranch, setNewBranch] = useState("");
-  const [renaming, setRenaming] = useState(null); // { name, value }
+  const [renaming, setRenaming] = useState(null);
   const [currentBranch, setCurrentBranch] = useState("");
   const [busyBranch, setBusyBranch] = useState("");
 
@@ -411,224 +404,268 @@ function BranchesView({ repo, onLog }) {
       const list = await invoke("list_branches", { path: repo });
       setBranches(list);
       setCurrentBranch(list.find(b => b.current)?.name || "");
-    } catch (e) {
-      onLog({ step: "Branches", output: String(e), success: false });
-    } finally {
-      setLoading(false);
-    }
+    } catch (e) { onLog({ step: "Branches", output: String(e), success: false }); }
+    finally { setLoading(false); }
   }, [repo, onLog]);
 
   useEffect(() => { load(); }, [load]);
 
   const create = async () => {
-    const name = newBranch.trim();
-    if (!name) return;
+    const name = newBranch.trim(); if (!name) return;
     setBusyBranch(name);
-    try {
-      await invoke("create_branch", { path: repo, name });
-      onLog({ step: "Branch", output: `✓ Created and switched to branch: ${name}`, success: true });
-      setNewBranch("");
-      await load();
-    } catch (e) {
-      onLog({ step: "Branch", output: String(e), success: false });
-    } finally { setBusyBranch(""); }
+    try { await invoke("create_branch", { path: repo, name }); setNewBranch(""); await load(); onLog({ step: "Branch", output: `✓ Created: ${name}`, success: true }); }
+    catch (e) { onLog({ step: "Branch", output: String(e), success: false }); }
+    finally { setBusyBranch(""); }
   };
 
   const switchTo = async (name) => {
     if (name === currentBranch) return;
     setBusyBranch(name);
-    try {
-      await invoke("switch_branch", { path: repo, name });
-      onLog({ step: "Branch", output: `✓ Switched to: ${name}`, success: true });
-      await load();
-    } catch (e) {
-      onLog({ step: "Branch", output: String(e), success: false });
-    } finally { setBusyBranch(""); }
+    try { await invoke("switch_branch", { path: repo, name }); await load(); onLog({ step: "Branch", output: `✓ Switched to: ${name}`, success: true }); }
+    catch (e) { onLog({ step: "Branch", output: String(e), success: false }); }
+    finally { setBusyBranch(""); }
   };
 
   const saveRename = async () => {
-    if (!renaming || !renaming.value.trim()) return;
-    try {
-      await invoke("rename_branch", { path: repo, oldName: renaming.name, newName: renaming.value.trim() });
-      onLog({ step: "Branch", output: `✓ Renamed: ${renaming.name} → ${renaming.value.trim()}`, success: true });
-      setRenaming(null);
-      await load();
-    } catch (e) {
-      onLog({ step: "Branch", output: String(e), success: false });
-    }
+    if (!renaming?.value.trim()) return;
+    try { await invoke("rename_branch", { path: repo, oldName: renaming.name, newName: renaming.value.trim() }); setRenaming(null); await load(); }
+    catch (e) { onLog({ step: "Branch", output: String(e), success: false }); }
   };
 
   const remove = async (name) => {
     if (!window.confirm(`Delete branch "${name}"?`)) return;
     setBusyBranch(name);
-    try {
-      await invoke("delete_branch", { path: repo, name, force: false });
-      onLog({ step: "Branch", output: `✓ Deleted: ${name}`, success: true });
-      await load();
-    } catch (e) {
-      onLog({ step: "Branch", output: String(e), success: false });
-    } finally { setBusyBranch(""); }
+    try { await invoke("delete_branch", { path: repo, name, force: false }); await load(); }
+    catch (e) { onLog({ step: "Branch", output: String(e), success: false }); }
+    finally { setBusyBranch(""); }
   };
 
-  const fetch = async () => {
-    try {
-      const out = await invoke("fetch_remote", { path: repo });
-      onLog({ step: "git fetch", output: out || "✓ Fetched all remotes", success: true });
-      await load();
-    } catch (e) {
-      onLog({ step: "git fetch", output: String(e), success: false });
-    }
-  };
-
-  const pull = async () => {
-    try {
-      const out = await invoke("pull_branch", { path: repo });
-      onLog({ step: "git pull", output: out || "✓ Pulled latest changes", success: true });
-      await load();
-    } catch (e) {
-      onLog({ step: "git pull", output: String(e), success: false });
-    }
-  };
-
-  if (!repo) return <div className="empty-state">Select a repository to manage branches.</div>;
+  if (!repo) return <div className="empty-state">Select a repository.</div>;
 
   return (
     <div className="branches-view">
       <div className="branches-header">
-        <div>
-          <h2>Branch Management</h2>
-          <p>{branches.filter(b => !b.remote).length} local · {branches.filter(b => b.remote).length} remote</p>
-        </div>
+        <div><h2>Branch Management</h2><p>{branches.filter(b=>!b.remote).length} local · {branches.filter(b=>b.remote).length} remote</p></div>
         <div className="branches-actions">
-          <button className="btn-sm" onClick={pull}>{Icon.download} Pull</button>
-          <button className="btn-sm" onClick={fetch}>{Icon.refresh} Fetch</button>
-          <button className="btn-sm" onClick={load} disabled={loading}>{Icon.refresh} Refresh</button>
+          <button className="btn-sm" onClick={() => invoke("pull_branch",{path:repo}).then(()=>load()).catch(e=>onLog({step:"pull",output:String(e),success:false}))}>{I.download} Pull</button>
+          <button className="btn-sm" onClick={() => invoke("fetch_remote",{path:repo}).then(()=>load()).catch(e=>onLog({step:"fetch",output:String(e),success:false}))}>{I.refresh} Fetch</button>
+          <button className="btn-sm" onClick={load} disabled={loading}>{I.refresh}</button>
         </div>
       </div>
-
-      {/* Create branch */}
       <div className="new-branch-row">
-        <input
-          type="text"
-          value={newBranch}
-          onChange={e => setNewBranch(e.target.value)}
-          placeholder="new-branch-name"
-          onKeyDown={e => e.key === "Enter" && create()}
-        />
-        <button className="btn-create" onClick={create} disabled={!newBranch.trim() || !!busyBranch}>
-          {Icon.plus} Create & Switch
-        </button>
+        <input value={newBranch} onChange={e=>setNewBranch(e.target.value)} placeholder="new-branch-name" onKeyDown={e=>e.key==="Enter"&&create()} />
+        <button className="btn-primary" onClick={create} disabled={!newBranch.trim()||!!busyBranch}>{I.plus} Create</button>
       </div>
-
-      {/* Branch list */}
       <div className="branch-list">
-        {loading && <div className="branch-loading">Loading branches…</div>}
-        {!loading && branches.filter(b => !b.remote).map(b => (
-          <div key={b.name} className={`branch-item ${b.current ? "active" : ""}`}>
-            {renaming?.name === b.name ? (
-              <input
-                className="rename-input"
-                value={renaming.value}
-                onChange={e => setRenaming({ ...renaming, value: e.target.value })}
-                onKeyDown={e => { if (e.key === "Enter") saveRename(); if (e.key === "Escape") setRenaming(null); }}
-                autoFocus
-              />
+        {loading && <div style={{color:"var(--text-muted)",fontSize:13}}>Loading…</div>}
+        {branches.filter(b=>!b.remote).map(b => (
+          <div key={b.name} className={`branch-item ${b.current?"active":""}`}>
+            {renaming?.name===b.name ? (
+              <input className="rename-input" value={renaming.value} onChange={e=>setRenaming({...renaming,value:e.target.value})}
+                onKeyDown={e=>{if(e.key==="Enter")saveRename();if(e.key==="Escape")setRenaming(null);}} autoFocus />
             ) : (
               <div className="branch-name-row">
-                {b.current && <span className="branch-current-dot" />}
+                {b.current && <span className="branch-current-dot"/>}
                 <span className="branch-name">{b.name}</span>
                 {b.current && <span className="badge-current">current</span>}
               </div>
             )}
             <div className="branch-btns">
-              {!b.current && (
-                <button className="btn-icon" title="Switch" onClick={() => switchTo(b.name)} disabled={!!busyBranch}>
-                  {busyBranch === b.name ? <span className="spinner-sm" /> : Icon.branch}
-                </button>
-              )}
-              {renaming?.name === b.name ? (
-                <button className="btn-icon ok" title="Save" onClick={saveRename}>{Icon.check}</button>
-              ) : (
-                <button className="btn-icon" title="Rename" onClick={() => setRenaming({ name: b.name, value: b.name })}>
-                  {Icon.edit}
-                </button>
-              )}
-              {!b.current && (
-                <button className="btn-icon danger" title="Delete" onClick={() => remove(b.name)}>
-                  {Icon.trash}
-                </button>
-              )}
+              {!b.current && <button className="btn-icon" onClick={()=>switchTo(b.name)} disabled={!!busyBranch} title="Switch">{busyBranch===b.name?<span className="spinner-sm"/>:I.branch}</button>}
+              {renaming?.name===b.name
+                ? <button className="btn-icon ok" onClick={saveRename}>{I.check}</button>
+                : <button className="btn-icon" onClick={()=>setRenaming({name:b.name,value:b.name})} title="Rename">{I.edit}</button>}
+              {!b.current && <button className="btn-icon danger" onClick={()=>remove(b.name)} title="Delete">{I.trash}</button>}
             </div>
           </div>
         ))}
-
-        {branches.filter(b => b.remote).length > 0 && (
-          <>
-            <div className="branch-section-label">Remote Branches</div>
-            {branches.filter(b => b.remote).map(b => (
-              <div key={`remote-${b.name}`} className="branch-item remote">
-                <div className="branch-name-row">
-                  <span className="branch-name">{b.name}</span>
-                  <span className="badge-remote">remote</span>
-                </div>
-              </div>
-            ))}
-          </>
-        )}
+        {branches.filter(b=>b.remote).length>0 && <>
+          <div className="branch-section-label">Remote</div>
+          {branches.filter(b=>b.remote).map(b=>(
+            <div key={b.name} className="branch-item remote">
+              <div className="branch-name-row"><span className="branch-name">{b.name}</span><span className="badge-remote">remote</span></div>
+            </div>
+          ))}
+        </>}
       </div>
     </div>
   );
 }
 
-// ─── Repos View ───────────────────────────────────────────────────────────
-function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
-  const [repoInfos, setRepoInfos] = useState({});
+// ─── StashView ────────────────────────────────────────────────────────────
+function StashView({ repo, onLog }) {
+  const [stashes, setStashes] = useState([]);
+  const [msg, setMsg] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    recentRepos.forEach(async (path) => {
+  const load = useCallback(async () => {
+    if (!repo) return;
+    setLoading(true);
+    try { setStashes(await invoke("list_stashes", { path: repo })); }
+    catch (e) { onLog({ step: "Stash", output: String(e), success: false }); }
+    finally { setLoading(false); }
+  }, [repo, onLog]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const act = async (fn, label) => {
+    try { await fn(); onLog({ step: "Stash", output: `✓ ${label}`, success: true }); await load(); }
+    catch (e) { onLog({ step: "Stash", output: String(e), success: false }); }
+  };
+
+  if (!repo) return <div className="empty-state">Select a repository.</div>;
+
+  return (
+    <div className="generic-view">
+      <div><h2>Stash Manager</h2><p>{stashes.length} stashes</p></div>
+      <div className="new-item-row">
+        <input value={msg} onChange={e=>setMsg(e.target.value)} placeholder="Stash message (optional)" />
+        <button className="btn-primary" onClick={()=>act(()=>invoke("create_stash",{path:repo,message:msg||"WIP"}), "Stash created").then(()=>setMsg(""))}>{I.plus} Stash</button>
+      </div>
+      {loading && <div style={{color:"var(--text-muted)",fontSize:13}}>Loading…</div>}
+      {stashes.length===0 && !loading && <div className="empty-state">No stashes.</div>}
+      {stashes.map(s=>(
+        <div key={s.index} className="list-item">
+          <div className="list-item-info">
+            <span className="list-item-title">stash@{`{${s.index}}`}: {s.message}</span>
+          </div>
+          <div className="list-item-actions">
+            <button className="btn-sm" onClick={()=>act(()=>invoke("apply_stash",{path:repo,index:s.index}),"Applied")}>Apply</button>
+            <button className="btn-sm" onClick={()=>act(()=>invoke("pop_stash",{path:repo}),"Popped")}>Pop</button>
+            <button className="btn-sm danger" onClick={()=>act(()=>invoke("drop_stash",{path:repo,index:s.index}),"Dropped")}>{I.trash}</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── TagsView ─────────────────────────────────────────────────────────────
+function TagsView({ repo, onLog }) {
+  const [tags, setTags] = useState([]);
+  const [name, setName] = useState("");
+  const [tagMsg, setTagMsg] = useState("");
+
+  const load = useCallback(async () => {
+    if (!repo) return;
+    try { setTags(await invoke("list_tags", { path: repo })); } catch {}
+  }, [repo]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const create = async () => {
+    if (!name.trim()) return;
+    try {
+      await invoke("create_tag", { path: repo, name: name.trim(), message: tagMsg || null });
+      onLog({ step: "Tag", output: `✓ Created tag: ${name}`, success: true });
+      setName(""); setTagMsg(""); await load();
+    } catch (e) { onLog({ step: "Tag", output: String(e), success: false }); }
+  };
+
+  const del = async (n) => {
+    if (!window.confirm(`Delete tag "${n}"?`)) return;
+    try { await invoke("delete_tag", { path: repo, name: n }); await load(); } catch (e) { onLog({ step: "Tag", output: String(e), success: false }); }
+  };
+
+  const push = async (n) => {
+    try { await invoke("push_tag", { path: repo, name: n }); onLog({ step: "Tag", output: `✓ Pushed tag: ${n}`, success: true }); }
+    catch (e) { onLog({ step: "Tag", output: String(e), success: false }); }
+  };
+
+  if (!repo) return <div className="empty-state">Select a repository.</div>;
+
+  return (
+    <div className="generic-view">
+      <div><h2>Tag Management</h2><p>{tags.length} tags</p></div>
+      <div className="tag-form">
+        <input value={name} onChange={e=>setName(e.target.value)} placeholder="Tag name (e.g. v1.0.0)" />
+        <input value={tagMsg} onChange={e=>setTagMsg(e.target.value)} placeholder="Annotation message (optional — leave empty for lightweight)" />
+        <button className="btn-primary" onClick={create} disabled={!name.trim()}>{I.plus} Create Tag</button>
+      </div>
+      {tags.length===0 && <div className="empty-state">No tags.</div>}
+      {tags.map(t=>(
+        <div key={t.name} className="list-item">
+          <div className="list-item-info">
+            <span className="list-item-title">{t.name}</span>
+            <span className="list-item-sub">{t.commit}</span>
+          </div>
+          <div className="list-item-actions">
+            <button className="btn-sm" onClick={()=>push(t.name)}>{I.upload} Push</button>
+            <button className="btn-sm danger" onClick={()=>del(t.name)}>{I.trash}</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── ReposView ────────────────────────────────────────────────────────────
+function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
+  const [pinned, setPinned] = useState(() => ls.get("pinned_repos", []));
+  const [selected, setSelected] = useState([]);
+  const [batchMsg, setBatchMsg] = useState("");
+  const [batchStatus, setBatchStatus] = useState({});
+
+  const togglePin = (path) => {
+    const updated = pinned.includes(path) ? pinned.filter(p=>p!==path) : [...pinned, path];
+    setPinned(updated); ls.set("pinned_repos", updated);
+  };
+
+  const toggleSelect = (path) => setSelected(prev => prev.includes(path) ? prev.filter(p=>p!==path) : [...prev, path]);
+
+  const pushAll = async () => {
+    const msg = batchMsg.trim() || window.prompt("Commit message for batch push:") || "";
+    if (!msg) return;
+    for (const p of selected) {
+      setBatchStatus(s=>({...s,[p]:"running"}));
       try {
-        const info = await invoke("get_repo_info", { path });
-        const status = await invoke("get_repo_status", { path });
-        setRepoInfos(prev => ({ ...prev, [path]: { ...info, status } }));
-      } catch (_) {}
-    });
-  }, [recentRepos]);
+        const tok = localStorage.getItem(`git_token_${p}`) || null;
+        const results = await invoke("git_push", { path: p, message: msg, token: tok });
+        setBatchStatus(s=>({...s,[p]: results.every(r=>r.success) ? "ok" : "fail"}));
+      } catch { setBatchStatus(s=>({...s,[p]:"fail"})); }
+    }
+  };
+
+  const sorted = [...recentRepos].sort((a,b) => {
+    const ap = pinned.includes(a), bp = pinned.includes(b);
+    return ap===bp ? 0 : ap ? -1 : 1;
+  });
 
   return (
     <div className="repos-view">
-      <div className="repos-header">
-        <h2>Repositories</h2>
-        <p>{recentRepos.length} recent</p>
+      <div className="view-header-row">
+        <div className="repos-header"><h2>Repositories</h2><p>{recentRepos.length} recent</p></div>
       </div>
-      {recentRepos.length === 0 && (
-        <div className="empty-state">No recent repositories. Open a folder to get started.</div>
+      {selected.length>0 && (
+        <div className="batch-actions">
+          <span>{selected.length} selected</span>
+          <input value={batchMsg} onChange={e=>setBatchMsg(e.target.value)} placeholder="Commit message…" style={{flex:1,padding:"4px 8px",fontSize:12}} />
+          <button className="btn-sm active" onClick={pushAll}>{I.upload} Push All</button>
+          <button className="btn-sm" onClick={()=>setSelected([])}>Clear</button>
+        </div>
       )}
+      {sorted.length===0 && <div className="empty-state">No recent repositories.</div>}
       <div className="repo-list">
-        {recentRepos.map(path => {
-          const info = repoInfos[path];
-          const isActive = path === repo;
+        {sorted.map(path=>{
+          const isActive = path===repo;
+          const isPinned = pinned.includes(path);
+          const bst = batchStatus[path];
           return (
-            <div
-              key={path}
-              className={`repo-card ${isActive ? "active" : ""}`}
-              onClick={() => onSelectRepo(path)}
-            >
+            <div key={path} className={`repo-card ${isActive?"active":""}`} onClick={()=>onSelectRepo(path)}>
+              <input type="checkbox" className="repo-card-check" checked={selected.includes(path)} onClick={e=>e.stopPropagation()} onChange={()=>toggleSelect(path)} />
               <div className="repo-card-left">
-                <span className="repo-icon">{Icon.repos}</span>
+                <span className="repo-icon">{I.repos}</span>
                 <div className="repo-card-info">
                   <span className="repo-card-name">{getFolderName(path)}</span>
                   <span className="repo-card-path">{path}</span>
                 </div>
               </div>
               <div className="repo-card-right">
-                {info && (
-                  <>
-                    <span className="chip chip-branch">{info.branch}</span>
-                    {info.status && !info.status.clean && <span className="chip chip-warn">modified</span>}
-                    {info.status?.clean && <span className="chip chip-ok">clean</span>}
-                  </>
-                )}
+                {bst && <span className={`chip ${bst==="ok"?"chip-ok":bst==="running"?"chip-info":"chip-red"}`}>{bst}</span>}
                 {isActive && <span className="chip chip-active">active</span>}
+                <button className={`star-btn ${isPinned?"active":""}`} onClick={e=>{e.stopPropagation();togglePin(path);}} title={isPinned?"Unpin":"Pin"}>
+                  {isPinned?I.star:I.starO}
+                </button>
               </div>
             </div>
           );
@@ -638,7 +675,406 @@ function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
   );
 }
 
-// ─── About View ───────────────────────────────────────────────────────────
+// ─── HooksView ────────────────────────────────────────────────────────────
+const HOOK_NAMES = ["pre-commit","pre-push","commit-msg","post-commit","post-merge"];
+
+function HooksView({ repo, onLog }) {
+  const [hooks, setHooks] = useState([]);
+  const [active, setActive] = useState("pre-commit");
+  const [content, setContent] = useState("");
+
+  const load = useCallback(async () => {
+    if (!repo) return;
+    try { const list = await invoke("list_hooks", { path: repo }); setHooks(list); }
+    catch {}
+  }, [repo]);
+
+  useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    const h = hooks.find(h=>h.name===active);
+    setContent(h?.content || "#!/bin/sh\n# " + active + " hook\n");
+  }, [active, hooks]);
+
+  const save = async () => {
+    try { await invoke("save_hook", { path: repo, hookName: active, content }); onLog({ step: "Hooks", output: `✓ Saved ${active}`, success: true }); await load(); }
+    catch (e) { onLog({ step: "Hooks", output: String(e), success: false }); }
+  };
+
+  const del = async () => {
+    try { await invoke("delete_hook", { path: repo, hookName: active }); onLog({ step: "Hooks", output: `✓ Deleted ${active}`, success: true }); await load(); }
+    catch (e) { onLog({ step: "Hooks", output: String(e), success: false }); }
+  };
+
+  if (!repo) return <div className="empty-state">Select a repository.</div>;
+
+  return (
+    <div className="hooks-layout">
+      <div className="hooks-sidebar">
+        <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em",color:"var(--text-muted)",padding:"4px 12px 8px"}}>Git Hooks</div>
+        {HOOK_NAMES.map(n=>{
+          const h = hooks.find(h=>h.name===n);
+          return (
+            <div key={n} className={`hook-item ${active===n?"active":""}`} onClick={()=>setActive(n)}>
+              <div className="hook-item-name">{n}</div>
+              <div className={`hook-item-status ${h?.exists?"exists":""}`}>{h?.exists?"● active":"○ inactive"}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="hook-editor">
+        <div style={{fontSize:13,fontWeight:600,color:"var(--text)"}}>{active}</div>
+        <textarea value={content} onChange={e=>setContent(e.target.value)} spellCheck={false} />
+        <div className="hook-editor-actions">
+          <button className="btn-primary" onClick={save}>{I.check} Save Hook</button>
+          <button className="btn-sm danger" onClick={del}>{I.trash} Delete</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SubmodulesView ───────────────────────────────────────────────────────
+function SubmodulesView({ repo, onLog }) {
+  const [subs, setSubs] = useState([]);
+
+  const load = useCallback(async () => {
+    if (!repo) return;
+    try { setSubs(await invoke("list_submodules", { path: repo })); } catch {}
+  }, [repo]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const act = async (fn, label) => {
+    try { await fn(); onLog({ step: "Submodules", output: `✓ ${label}`, success: true }); await load(); }
+    catch (e) { onLog({ step: "Submodules", output: String(e), success: false }); }
+  };
+
+  if (!repo) return <div className="empty-state">Select a repository.</div>;
+
+  return (
+    <div className="generic-view">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+        <div><h2>Submodules</h2><p>{subs.length} submodule(s)</p></div>
+        <div style={{display:"flex",gap:6}}>
+          <button className="btn-sm" onClick={()=>act(()=>invoke("init_submodules",{path:repo}),"Initialized all")}>Init All</button>
+          <button className="btn-sm" onClick={()=>act(()=>invoke("update_submodules",{path:repo}),"Updated all")}>Update All</button>
+        </div>
+      </div>
+      {subs.length===0 && <div className="empty-state">No submodules.</div>}
+      {subs.map(s=>(
+        <div key={s.path} className="submodule-item">
+          <div>
+            <div className="submodule-name">{s.name}</div>
+            <div className="submodule-path">{s.path}</div>
+            <div className="submodule-status">{s.status}</div>
+          </div>
+          <div style={{display:"flex",gap:6}}>
+            <button className="btn-sm" onClick={()=>act(()=>invoke("init_submodules",{path:repo}),"Initialized")}>Init</button>
+            <button className="btn-sm" onClick={()=>act(()=>invoke("update_submodules",{path:repo}),"Updated")}>Update</button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── IntegrationsView ─────────────────────────────────────────────────────
+function IntegrationsView({ repo, onLog }) {
+  const [slackUrl, setSlackUrl] = useState(() => ls.get("slack_webhook",""));
+  const [discordUrl, setDiscordUrl] = useState(() => ls.get("discord_webhook",""));
+  const [ghToken, setGhToken] = useState(() => ls.get("gh_ci_token",""));
+  const [ciRuns, setCiRuns] = useState([]);
+  const [ciLoading, setCiLoading] = useState(false);
+  const [prUrl, setPrUrl] = useState("");
+  const [branch, setBranch] = useState("");
+  const [remote, setRemote] = useState("");
+
+  useEffect(() => {
+    if (!repo) return;
+    invoke("get_git_remote", { path: repo }).then(r => { if (r) setRemote(r); }).catch(()=>{});
+    invoke("list_branches", { path: repo }).then(bs => setBranch(bs.find(b=>b.current)?.name||"")).catch(()=>{});
+  }, [repo]);
+
+  useEffect(() => {
+    if (!remote || !branch) return;
+    const m = remote.match(/github\.com[:/]([^/]+)\/([^/.]+)/);
+    if (m) setPrUrl(`https://github.com/${m[1]}/${m[2]}/compare/main...${branch}`);
+  }, [remote, branch]);
+
+  const testWebhook = async (url, type) => {
+    if (!url) return;
+    try {
+      const body = type==="slack"
+        ? JSON.stringify({text:`🚀 Test from Git Push Studio — ${new Date().toLocaleString()}`})
+        : JSON.stringify({content:`🚀 Test from Git Push Studio — ${new Date().toLocaleString()}`});
+      await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body });
+      onLog({ step: type, output: "✓ Test message sent", success: true });
+    } catch (e) { onLog({ step: type, output: String(e), success: false }); }
+  };
+
+  const checkCI = async () => {
+    const m = remote.match(/github\.com[:/]([^/]+)\/([^/.]+)/);
+    if (!m) { onLog({ step:"CI", output:"No GitHub remote detected", success:false }); return; }
+    setCiLoading(true);
+    try {
+      const r = await fetch(`https://api.github.com/repos/${m[1]}/${m[2]}/actions/runs?branch=${branch}&per_page=5`, {
+        headers: ghToken ? { Authorization: `Bearer ${ghToken}` } : {}
+      });
+      const data = await r.json();
+      setCiRuns(data.workflow_runs || []);
+    } catch (e) { onLog({ step:"CI", output:String(e), success:false }); }
+    finally { setCiLoading(false); }
+  };
+
+  const openUrl = (url) => { invoke("open_in_editor", { path: url, editor: "browser" }).catch(()=>window.open(url,"_blank")); };
+
+  const ciStatusChip = (s, c) => {
+    if (c==="success") return <span className="chip chip-ok">{s}</span>;
+    if (c==="failure") return <span className="chip chip-red">{s}</span>;
+    return <span className="chip chip-warn">{s}</span>;
+  };
+
+  return (
+    <div className="integrations-view">
+      <div className="integrations-header"><h2>Integrations</h2><p>Editors, webhooks, CI/CD, and GitHub</p></div>
+      <div className="integrations-body">
+
+        <div className="integration-section">
+          <div className="integration-section-title">Editors</div>
+          <div className="editor-btns">
+            <button className="editor-btn" onClick={()=>invoke("open_in_vscode",{path:repo}).catch(()=>invoke("open_in_editor",{path:repo,editor:"vscode"}))} disabled={!repo}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9l6 3-6 3V9z"/></svg>
+              VS Code
+            </button>
+            <button className="editor-btn" onClick={()=>invoke("open_in_editor",{path:repo,editor:"cursor"}).catch(()=>{})} disabled={!repo}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+              Cursor
+            </button>
+            <button className="editor-btn" onClick={()=>invoke("open_in_editor",{path:repo,editor:"windsurf"}).catch(()=>{})} disabled={!repo}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 18L12 4l9 14H3z"/></svg>
+              Windsurf
+            </button>
+          </div>
+        </div>
+
+        <div className="integration-section">
+          <div className="integration-section-title">Slack Webhook</div>
+          <div className="webhook-row">
+            <input value={slackUrl} onChange={e=>{setSlackUrl(e.target.value);ls.set("slack_webhook",e.target.value);}} placeholder="https://hooks.slack.com/services/…" />
+            <button className="btn-sm" onClick={()=>testWebhook(slackUrl,"slack")}>Test</button>
+          </div>
+        </div>
+
+        <div className="integration-section">
+          <div className="integration-section-title">Discord Webhook</div>
+          <div className="webhook-row">
+            <input value={discordUrl} onChange={e=>{setDiscordUrl(e.target.value);ls.set("discord_webhook",e.target.value);}} placeholder="https://discord.com/api/webhooks/…" />
+            <button className="btn-sm" onClick={()=>testWebhook(discordUrl,"discord")}>Test</button>
+          </div>
+        </div>
+
+        <div className="integration-section">
+          <div className="integration-section-title">GitHub Pull Request</div>
+          {prUrl ? (
+            <><div className="pr-url-box">{prUrl}</div>
+            <button className="btn-sm" onClick={()=>openUrl(prUrl)}>{I.link} Open on GitHub</button></>
+          ) : <div style={{fontSize:12,color:"var(--text-muted)"}}>Load a repo with a GitHub remote to generate a PR link.</div>}
+        </div>
+
+        <div className="integration-section">
+          <div className="integration-section-title">CI/CD Status</div>
+          <div className="webhook-row">
+            <input value={ghToken} onChange={e=>{setGhToken(e.target.value);ls.set("gh_ci_token",e.target.value);}} placeholder="GitHub API token (optional for public repos)" type="password" />
+            <button className="btn-sm" onClick={checkCI} disabled={ciLoading||!repo}>{ciLoading?<span className="spinner-sm"/>:"Check"}</button>
+          </div>
+          <div className="ci-runs">
+            {ciRuns.map(r=>(
+              <div key={r.id} className="ci-run">
+                <div>
+                  <div className="ci-run-info">{r.name} — {r.head_branch}</div>
+                  <div className="ci-run-meta">{r.event} · {new Date(r.created_at).toLocaleString()}</div>
+                </div>
+                {ciStatusChip(r.status==="completed"?r.conclusion||r.status:r.status, r.conclusion||r.status)}
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// ─── ConsoleView ──────────────────────────────────────────────────────────
+function ConsoleView({ repo, logs, onClear }) {
+  const consoleRef = useRef(null);
+  useEffect(() => { if (consoleRef.current) consoleRef.current.scrollTop = consoleRef.current.scrollHeight; }, [logs]);
+
+  const exportLogs = async () => {
+    try {
+      const content = logs.map(l => `[${l.step}] ${l.success?"OK":"ERR"}\n${l.output||""}`).join("\n\n");
+      const savePath = await open({ directory: false, multiple: false, defaultPath: "git-push-studio.log", save: true }).catch(()=>null);
+      if (!savePath) return;
+      await invoke("export_logs", { path: repo || ".", content });
+    } catch (e) { console.error(e); }
+  };
+
+  return (
+    <div className="console-view">
+      <div className="console-view-header">
+        <div><h2>Activity Console</h2><p>Real-time operation logs</p></div>
+        <div className="console-view-actions">
+          <button className="btn-sm" onClick={exportLogs}>{I.download} Export</button>
+          <button className="btn-sm" onClick={onClear}>Clear</button>
+        </div>
+      </div>
+      <div className="console-full" ref={consoleRef}>
+        {logs.length===0 ? <span className="console-empty">No logs yet.</span> :
+          logs.flatMap((log,i)=>{
+            const lines = [];
+            if (log.step) lines.push(<div key={`c${i}`} className="log-line cmd"><span className="log-n">{(i*2+1).toString().padStart(2,"0")}</span><span>$ {log.step}</span></div>);
+            if (log.output?.trim()) log.output.split("\n").filter(Boolean).forEach((l,j)=>lines.push(
+              <div key={`o${i}${j}`} className={`log-line ${log.success?"ok":"err"}`}><span className="log-n">{(i*2+2).toString().padStart(2,"0")}</span><span>{l}</span></div>
+            ));
+            return lines;
+          })
+        }
+      </div>
+    </div>
+  );
+}
+
+// ─── SettingsView ─────────────────────────────────────────────────────────
+function SettingsView({ theme, onThemeToggle }) {
+  const [autoPull, setAutoPull] = useState(() => ls.get("auto_pull", false));
+  const [accounts, setAccounts] = useState(() => ls.get("git_accounts", []));
+  const [showAdd, setShowAdd] = useState(false);
+  const [newAcc, setNewAcc] = useState({ provider: "github", username: "", token: "" });
+
+  const saveAutoPull = (v) => { setAutoPull(v); ls.set("auto_pull", v); };
+
+  const addAccount = () => {
+    if (!newAcc.username.trim()) return;
+    const updated = [...accounts, newAcc];
+    setAccounts(updated); ls.set("git_accounts", updated);
+    setNewAcc({ provider:"github", username:"", token:"" }); setShowAdd(false);
+  };
+
+  const removeAccount = (i) => {
+    const updated = accounts.filter((_,idx)=>idx!==i);
+    setAccounts(updated); ls.set("git_accounts", updated);
+  };
+
+  const exportSettings = async () => {
+    const keys = ["commit_templates","pinned_repos","auto_pull","git_accounts","slack_webhook","discord_webhook","gh_ci_token"];
+    const data = {};
+    keys.forEach(k => { try { data[k] = JSON.parse(localStorage.getItem(k)||"null"); } catch {} });
+    try { await invoke("export_logs", { path: ".", content: JSON.stringify(data, null, 2) }); }
+    catch (e) { console.error(e); }
+  };
+
+  const importSettings = async () => {
+    try {
+      const file = await open({ directory: false, multiple: false, filters: [{ name:"JSON", extensions:["json"] }] });
+      if (!file) return;
+      const content = await invoke("get_file_diff", { path: ".", filePath: file }).catch(()=>"");
+      const data = JSON.parse(content);
+      Object.entries(data).forEach(([k,v]) => { if (v!==null) ls.set(k,v); });
+      alert("Settings imported! Please reload.");
+    } catch (e) { console.error(e); }
+  };
+
+  const SHORTCUTS = [["Deploy","⌘P"],["Branches","⌘B"],["Console","⌘K"],["Tags","⌘T"],["Settings","⌘,"]];
+
+  return (
+    <div className="settings-view">
+      <div className="settings-header"><h2>Settings</h2><p>App preferences and configuration</p></div>
+      <div className="settings-body">
+
+        <div className="settings-section">
+          <div className="settings-section-title">Appearance</div>
+          <div className="setting-row">
+            <div className="setting-row-info">
+              <span className="setting-row-label">Theme</span>
+              <span className="setting-row-desc">{theme==="dark"?"Dark mode":"Light mode"}</span>
+            </div>
+            <button className="btn-sm" onClick={onThemeToggle}>{theme==="dark"?I.sun:I.moon} Toggle</button>
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-section-title">Repository</div>
+          <div className="setting-row">
+            <div className="setting-row-info">
+              <span className="setting-row-label">Auto-pull on open</span>
+              <span className="setting-row-desc">Automatically pull latest changes when opening a repo</span>
+            </div>
+            <label className="toggle-switch">
+              <input type="checkbox" checked={autoPull} onChange={e=>saveAutoPull(e.target.checked)} />
+              <span className="toggle-track"/>
+            </label>
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-section-title">Keyboard Shortcuts</div>
+          <div className="kbd-grid">
+            {SHORTCUTS.map(([label, combo]) => (
+              <div key={label} className="kbd-row">
+                <span className="kbd-label">{label}</span>
+                <span className="kbd-combo">{combo}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-section-title">
+            Git Accounts
+            <button className="btn-sm" style={{marginLeft:"auto"}} onClick={()=>setShowAdd(!showAdd)}>{I.plus} Add</button>
+          </div>
+          {showAdd && (
+            <div className="add-account-form">
+              <select value={newAcc.provider} onChange={e=>setNewAcc({...newAcc,provider:e.target.value})}>
+                <option value="github">GitHub</option>
+                <option value="gitlab">GitLab</option>
+                <option value="bitbucket">Bitbucket</option>
+              </select>
+              <input value={newAcc.username} onChange={e=>setNewAcc({...newAcc,username:e.target.value})} placeholder="Username" />
+              <input type="password" value={newAcc.token} onChange={e=>setNewAcc({...newAcc,token:e.target.value})} placeholder="Personal Access Token" />
+              <button className="btn-primary" onClick={addAccount}>Save Account</button>
+            </div>
+          )}
+          <div className="account-list-settings">
+            {accounts.length===0 && <div style={{fontSize:12,color:"var(--text-muted)"}}>No accounts configured.</div>}
+            {accounts.map((a,i)=>(
+              <div key={i} className="account-settings-item">
+                <div className="account-settings-info">
+                  <span className="account-settings-name">{a.username}</span>
+                  <span className="account-settings-sub">{a.provider}</span>
+                </div>
+                <button className="btn-icon danger" onClick={()=>removeAccount(i)}>{I.trash}</button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <div className="settings-section-title">Cloud Backup</div>
+          <div style={{fontSize:12,color:"var(--text-muted)",marginBottom:8}}>Export or import all app settings as JSON.</div>
+          <div className="backup-actions">
+            <button className="btn-sm" onClick={exportSettings}>{I.download} Export Settings</button>
+            <button className="btn-sm" onClick={importSettings}>{I.upload} Import Settings</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// ─── AboutView ────────────────────────────────────────────────────────────
 function AboutView() {
   return (
     <div className="about-view">
@@ -647,136 +1083,63 @@ function AboutView() {
         <p className="about-tagline">Professional Git Automation Platform</p>
         <span className="about-version">Version 1.0.0</span>
       </div>
-
       <div className="about-section">
         <h3>About</h3>
-        <p>Git Push Studio is a modern desktop application designed to streamline and automate Git repository workflows through an intuitive graphical interface. Built for developers, agencies, freelancers, and teams who value efficiency and reliability.</p>
+        <p>Git Push Studio is a modern desktop application that streamlines Git workflows through an intuitive interface. Built for developers, agencies, and teams who value efficiency.</p>
       </div>
-
       <div className="about-section">
         <h3>Features</h3>
         <ul>
-          <li>One-click deployment pipeline (add → commit → push)</li>
-          <li>Branch management (create, switch, rename, delete)</li>
-          <li>Multi-repository workspace</li>
-          <li>Remote authentication (PAT, SSH, system credentials)</li>
-          <li>Real-time activity console</li>
-          <li>Repository status monitoring</li>
+          <li>One-click deploy pipeline (add → commit → push)</li>
+          <li>Branch management, stash, tags, submodules</li>
+          <li>Commit history with search</li>
+          <li>Git hooks editor</li>
+          <li>Integrations: VS Code, Slack, Discord, GitHub CI</li>
+          <li>Multi-account support</li>
         </ul>
       </div>
-
       <div className="about-section">
         <h3>Technology Stack</h3>
         <div className="tech-grid">
-          <span className="tech-badge">React</span>
-          <span className="tech-badge">TypeScript</span>
-          <span className="tech-badge">Tauri</span>
-          <span className="tech-badge">Rust</span>
+          {["React","TypeScript","Tauri","Rust"].map(t=><span key={t} className="tech-badge">{t}</span>)}
         </div>
       </div>
-
       <div className="about-section">
         <h3>Developer</h3>
         <p><strong>Trendloom Studio</strong></p>
         <p>Lead Developer: Ajit Waghare</p>
         <p>© 2026 Trendloom Studio. All rights reserved.</p>
-      </div>
-
-      <div className="about-section">
-        <h3>License</h3>
-        <p>Proprietary Software</p>
-        <p className="about-legal">Unauthorized copying, modification, distribution, or commercial use is prohibited without written permission from Trendloom Studio.</p>
+        <p className="about-legal">Unauthorized copying, modification, or distribution is prohibited.</p>
       </div>
     </div>
   );
 }
 
-// ─── Contact View ─────────────────────────────────────────────────────────
+// ─── ContactView ──────────────────────────────────────────────────────────
 function ContactView() {
   return (
     <div className="contact-view">
-      <div className="contact-header">
-        <h2>Contact & Support</h2>
-        <p>Get in touch with Trendloom Studio</p>
-      </div>
-
+      <div className="contact-header"><h2>Contact & Support</h2><p>Get in touch with Trendloom Studio</p></div>
       <div className="contact-cards">
-        <div className="contact-card">
-          <div className="contact-icon">{Icon.mail}</div>
-          <h3>Email</h3>
-          <a href="mailto:ajit@trendloom.in">ajit@trendloom.in</a>
-        </div>
-
-        <div className="contact-card">
-          <div className="contact-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-            </svg>
+        {[
+          { icon: I.mail, title: "Email", href: "mailto:ajit@trendloom.in", label: "ajit@trendloom.in" },
+          { icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.21 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>, title: "Phone", href: "tel:+918108046050", label: "+91 8108046050" },
+          { icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>, title: "Website", href: "https://trendloom.in", label: "trendloom.in" },
+        ].map(c => (
+          <div key={c.title} className="contact-card">
+            <div className="contact-icon">{c.icon}</div>
+            <h3>{c.title}</h3>
+            <a href={c.href} target="_blank" rel="noopener noreferrer">{c.label}</a>
           </div>
-          <h3>Phone</h3>
-          <a href="tel:+918108046050">+91 8108046050</a>
-        </div>
-
-        <div className="contact-card">
-          <div className="contact-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
-          </div>
-          <h3>Website</h3>
-          <a href="https://trendloom.in" target="_blank" rel="noopener noreferrer">trendloom.in</a>
-        </div>
+        ))}
       </div>
-
       <div className="contact-section">
         <h3>Technical Support</h3>
-        <p>For technical assistance, bug reports, or feature requests, please contact us via email. Include details about your system, Git Push Studio version, and a description of the issue.</p>
+        <p>For bug reports or feature requests, email us with your system details and Git Push Studio version.</p>
       </div>
-
       <div className="contact-section">
         <h3>Business Inquiries</h3>
-        <p>For licensing, partnerships, or custom development inquiries, reach out to us directly. We're open to collaboration opportunities.</p>
-      </div>
-    </div>
-  );
-}
-
-// ─── Console View ─────────────────────────────────────────────────────────
-function ConsoleView({ logs, onClear }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
-  }, [logs]);
-
-  return (
-    <div className="console-view">
-      <div className="console-view-header">
-        <div>
-          <h2>Activity Console</h2>
-          <p>{logs.length} entries</p>
-        </div>
-        <button className="btn-sm danger" onClick={onClear}>Clear</button>
-      </div>
-      <div className="console-full" ref={ref}>
-        {logs.length === 0 && <span className="console-empty">No activity yet.</span>}
-        {logs.flatMap((log, i) => {
-          const lines = [];
-          if (log.step) lines.push(
-            <div key={`c-${i}`} className="log-line cmd">
-              <span className="log-ts">{new Date().toLocaleTimeString()}</span>
-              <span className="log-n">{(i + 1).toString().padStart(3, "0")}</span>
-              <span>$ {log.step}</span>
-            </div>
-          );
-          if (log.output?.trim()) log.output.split("\n").filter(Boolean).forEach((l, j) => lines.push(
-            <div key={`co-${i}-${j}`} className={`log-line ${log.success ? "ok" : "err"}`}>
-              <span className="log-ts">{new Date().toLocaleTimeString()}</span>
-              <span className="log-n">&nbsp;&nbsp;&nbsp;</span>
-              <span>{l}</span>
-            </div>
-          ));
-          return lines;
-        })}
+        <p>For licensing, partnerships, or custom development, reach out directly.</p>
       </div>
     </div>
   );
@@ -786,10 +1149,20 @@ function ConsoleView({ logs, onClear }) {
 export default function App() {
   const [activeTab, setActiveTab] = useState("deploy");
   const [repo, setRepo] = useState("");
-  const [recentRepos, setRecentRepos] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("recent_repos") || "[]"); } catch { return []; }
-  });
+  const [recentRepos, setRecentRepos] = useState(() => ls.get("recent_repos", []));
   const [logs, setLogs] = useState([]);
+  const [theme, setTheme] = useState(() => ls.get("theme", "dark"));
+  const [branches, setBranches] = useState([]);
+  const [currentBranch, setCurrentBranch] = useState("");
+  const activeAccount = ls.get("git_accounts", [])[0] || null;
+
+  // Apply theme
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "");
+    ls.set("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(t => t === "dark" ? "light" : "dark");
 
   const onLog = useCallback((entry) => setLogs(prev => [...prev, entry]), []);
 
@@ -802,25 +1175,40 @@ export default function App() {
     return () => { unlisten.then(fn => fn()); };
   }, []);
 
+  const loadBranches = useCallback(async (path) => {
+    if (!path) return;
+    try {
+      const list = await invoke("list_branches", { path });
+      setBranches(list);
+      setCurrentBranch(list.find(b => b.current)?.name || "");
+    } catch {}
+  }, []);
+
   const addToRecent = useCallback((path) => {
     setRecentRepos(prev => {
-      const updated = [path, ...prev.filter(p => p !== path)].slice(0, 10);
-      localStorage.setItem("recent_repos", JSON.stringify(updated));
+      const updated = [path, ...prev.filter(p => p !== path)].slice(0, 15);
+      ls.set("recent_repos", updated);
       return updated;
     });
   }, []);
 
-  const selectRepo = async (path) => {
+  const selectRepo = useCallback(async (path) => {
     try {
       await invoke("validate_git_repo", { path });
       setRepo(path);
       addToRecent(path);
       setLogs([]);
       setActiveTab("deploy");
+      await loadBranches(path);
+      // Auto-pull if enabled
+      if (ls.get("auto_pull", false)) {
+        try { await invoke("pull_branch", { path }); onLog({ step: "Auto-pull", output: "✓ Pulled latest changes", success: true }); }
+        catch (e) { onLog({ step: "Auto-pull", output: String(e), success: false }); }
+      }
     } catch (e) {
       onLog({ step: "Validation", output: String(e), success: false });
     }
-  };
+  }, [addToRecent, loadBranches, onLog]);
 
   const openFolder = async () => {
     const selected = await open({ directory: true, multiple: false });
@@ -830,83 +1218,124 @@ export default function App() {
   // Auto-load CWD on startup
   useEffect(() => {
     (async () => {
-      try {
-        const dir = await invoke("get_project_dir");
-        if (dir) await selectRepo(dir);
-      } catch (_) {}
+      try { const dir = await invoke("get_project_dir"); if (dir) await selectRepo(dir); } catch {}
     })();
+  }, []); // eslint-disable-line
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handler = (e) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod) return;
+      const map = { p:"deploy", b:"branches", k:"console", t:"tags", ",":"settings" };
+      const tab = map[e.key.toLowerCase()];
+      if (tab) { e.preventDefault(); setActiveTab(tab); }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
   }, []);
+
+  const switchBranch = async (name) => {
+    if (!repo || name === currentBranch) return;
+    try {
+      await invoke("switch_branch", { path: repo, name });
+      await loadBranches(repo);
+      onLog({ step: "Branch", output: `✓ Switched to: ${name}`, success: true });
+    } catch (e) { onLog({ step: "Branch", output: String(e), success: false }); }
+  };
 
   const folderName = getFolderName(repo);
 
-  const tabs = [
-    { id: "deploy", label: "Deploy", icon: Icon.deploy },
-    { id: "branches", label: "Branches", icon: Icon.branch },
-    { id: "repos", label: "Repositories", icon: Icon.repos },
-    { id: "console", label: "Console", icon: Icon.console },
-    { id: "about", label: "About", icon: Icon.info },
-    { id: "contact", label: "Contact", icon: Icon.mail },
+  const NAV = [
+    { id:"deploy",       label:"Deploy",       icon:I.deploy,  section:null },
+    { id:"history",      label:"History",      icon:I.history, section:null },
+    { id:"branches",     label:"Branches",     icon:I.branch,  section:null },
+    { id:"stash",        label:"Stash",        icon:I.layers,  section:null },
+    { id:"tags",         label:"Tags",         icon:I.tag,     section:null },
+    { id:"repos",        label:"Repos",        icon:I.repos,   section:"divider" },
+    { id:"hooks",        label:"Hooks",        icon:I.hook,    section:null },
+    { id:"submodules",   label:"Submodules",   icon:I.box,     section:null },
+    { id:"integrations", label:"Integrations", icon:I.link,    section:null },
+    { id:"console",      label:"Console",      icon:I.console, section:"divider" },
+    { id:"settings",     label:"Settings",     icon:I.settings,section:null },
+    { id:"about",        label:"About",        icon:I.info,    section:null },
+    { id:"contact",      label:"Contact",      icon:I.mail,    section:null },
   ];
 
   return (
     <div className="app">
-      {/* Sidebar */}
       <aside className="sidebar">
         <div className="sidebar-logo">
-          <div className="logo-mark">{Icon.logo}</div>
+          <div className="logo-mark">{I.logo}</div>
           <div className="logo-text">
             <span className="logo-name">Git Push Studio</span>
             <span className="logo-by">by Trendloom</span>
           </div>
         </div>
 
-        {/* Repo Selector */}
-        <div className="sidebar-repo" onClick={openFolder} title="Open repository">
-          <div className="sidebar-repo-icon">{Icon.folder}</div>
-          <div className="sidebar-repo-info">
-            <span className="sidebar-repo-name">{folderName || "Open Repository…"}</span>
-            {repo && <span className="sidebar-repo-path">{repo}</span>}
+        <div className="sidebar-repo-section">
+          <div className="sidebar-repo" onClick={openFolder} title="Open repository">
+            <div className="sidebar-repo-icon">{I.folder}</div>
+            <div className="sidebar-repo-info">
+              <span className="sidebar-repo-name">{folderName || "Open Repository…"}</span>
+              {repo && <span className="sidebar-repo-path">{repo}</span>}
+            </div>
           </div>
+          {repo && branches.length > 0 && (
+            <div className="sidebar-branch-select">
+              <select value={currentBranch} onChange={e => switchBranch(e.target.value)}>
+                {branches.filter(b=>!b.remote).map(b => (
+                  <option key={b.name} value={b.name}>{b.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          {activeAccount && (
+            <div className="sidebar-account-pill">
+              {I.user}<span>{activeAccount.username} ({activeAccount.provider})</span>
+            </div>
+          )}
         </div>
 
-        {/* Nav */}
         <nav className="sidebar-nav">
-          {tabs.map(tab => (
-            <button
-              key={tab.id}
-              className={`nav-item ${activeTab === tab.id ? "active" : ""}`}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.icon}
-              <span>{tab.label}</span>
-              {tab.id === "console" && logs.length > 0 && (
-                <span className="nav-badge">{logs.length}</span>
-              )}
-            </button>
+          {NAV.map((tab, idx) => (
+            <div key={tab.id}>
+              {tab.section === "divider" && <div style={{height:1,background:"var(--border)",margin:"4px 0"}}/>}
+              <button
+                className={`nav-item ${activeTab===tab.id?"active":""}`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+                {tab.id==="console" && logs.length>0 && <span className="nav-badge">{logs.length}</span>}
+              </button>
+            </div>
           ))}
         </nav>
 
         <div className="sidebar-footer">
-          <span>v1.0.0 · © 2026 Trendloom</span>
+          <button className="theme-toggle" onClick={toggleTheme}>
+            {theme==="dark"?I.sun:I.moon}
+            <span>{theme==="dark"?"Light Mode":"Dark Mode"}</span>
+          </button>
+          <div className="kbd-hint">⌘P Deploy · ⌘B Branches · ⌘K Console</div>
         </div>
       </aside>
 
-      {/* Main */}
       <main className="main">
-        {activeTab === "deploy" && (
-          <DeployView repo={repo} logs={logs} onLog={onLog} />
-        )}
-        {activeTab === "branches" && (
-          <BranchesView repo={repo} onLog={onLog} />
-        )}
-        {activeTab === "repos" && (
-          <ReposView repo={repo} recentRepos={recentRepos} onSelectRepo={selectRepo} onLog={onLog} />
-        )}
-        {activeTab === "console" && (
-          <ConsoleView logs={logs} onClear={() => setLogs([])} />
-        )}
-        {activeTab === "about" && <AboutView />}
-        {activeTab === "contact" && <ContactView />}
+        {activeTab==="deploy"       && <DeployView repo={repo} logs={logs} onLog={onLog} />}
+        {activeTab==="history"      && <HistoryView repo={repo} onLog={onLog} />}
+        {activeTab==="branches"     && <BranchesView repo={repo} onLog={onLog} />}
+        {activeTab==="stash"        && <StashView repo={repo} onLog={onLog} />}
+        {activeTab==="tags"         && <TagsView repo={repo} onLog={onLog} />}
+        {activeTab==="repos"        && <ReposView repo={repo} recentRepos={recentRepos} onSelectRepo={selectRepo} onLog={onLog} />}
+        {activeTab==="hooks"        && <HooksView repo={repo} onLog={onLog} />}
+        {activeTab==="submodules"   && <SubmodulesView repo={repo} onLog={onLog} />}
+        {activeTab==="integrations" && <IntegrationsView repo={repo} onLog={onLog} />}
+        {activeTab==="console"      && <ConsoleView repo={repo} logs={logs} onClear={()=>setLogs([])} />}
+        {activeTab==="settings"     && <SettingsView theme={theme} onThemeToggle={toggleTheme} />}
+        {activeTab==="about"        && <AboutView />}
+        {activeTab==="contact"      && <ContactView />}
       </main>
     </div>
   );

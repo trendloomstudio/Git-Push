@@ -52,6 +52,7 @@ pub struct CommitInfo {
     pub author: String,
     pub date: String,
     pub message: String,
+    pub parents: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -323,12 +324,13 @@ pub fn get_file_diff(path: String, file_path: String) -> Result<String, String> 
 pub fn get_commit_history(path: String, limit: Option<u32>) -> Result<Vec<CommitInfo>, String> {
     check_git_repo(&path)?;
     let lim = limit.unwrap_or(50).to_string();
-    let fmt = "--pretty=format:%H%x1f%h%x1f%an%x1f%ar%x1f%s";
+    let fmt = "--pretty=format:%H%x1f%h%x1f%an%x1f%ar%x1f%s%x1f%P";
     let out = run_git(&["log", &format!("-{}", lim), fmt], &path)?;
     Ok(out.lines().filter_map(|line| {
         let p: Vec<&str> = line.split('\x1f').collect();
-        if p.len() == 5 {
-            Some(CommitInfo { hash: p[0].into(), short_hash: p[1].into(), author: p[2].into(), date: p[3].into(), message: p[4].into() })
+        if p.len() == 6 {
+            let parents = p[5].split_whitespace().map(|s| s.to_string()).collect();
+            Some(CommitInfo { hash: p[0].into(), short_hash: p[1].into(), author: p[2].into(), date: p[3].into(), message: p[4].into(), parents })
         } else { None }
     }).collect())
 }
@@ -336,12 +338,13 @@ pub fn get_commit_history(path: String, limit: Option<u32>) -> Result<Vec<Commit
 #[tauri::command]
 pub fn search_commits(path: String, query: String) -> Result<Vec<CommitInfo>, String> {
     check_git_repo(&path)?;
-    let fmt = "--pretty=format:%H%x1f%h%x1f%an%x1f%ar%x1f%s";
+    let fmt = "--pretty=format:%H%x1f%h%x1f%an%x1f%ar%x1f%s%x1f%P";
     let out = run_git(&["log", "--grep", &query, "-i", "--all", fmt], &path)?;
     Ok(out.lines().filter_map(|line| {
         let p: Vec<&str> = line.split('\x1f').collect();
-        if p.len() == 5 {
-            Some(CommitInfo { hash: p[0].into(), short_hash: p[1].into(), author: p[2].into(), date: p[3].into(), message: p[4].into() })
+        if p.len() == 6 {
+            let parents = p[5].split_whitespace().map(|s| s.to_string()).collect();
+            Some(CommitInfo { hash: p[0].into(), short_hash: p[1].into(), author: p[2].into(), date: p[3].into(), message: p[4].into(), parents })
         } else { None }
     }).collect())
 }
@@ -535,6 +538,85 @@ pub fn export_logs(path: String, content: String) -> Result<(), String> {
 }
 
 // ─── Deploy ────────────────────────────────────────────────────────────────
+
+#[derive(Serialize, Deserialize)]
+pub struct CommitResult {
+    pub add_success: bool,
+    pub add_output: String,
+    pub commit_success: bool,
+    pub commit_output: String,
+    pub nothing_to_commit: bool,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct PushResult {
+    pub success: bool,
+    pub output: String,
+}
+
+/// Stage all changes and create a commit. Does NOT push.
+#[tauri::command]
+pub fn stage_and_commit(path: String, message: String) -> Result<CommitResult, String> {
+    let msg = sanitize_message(&message)?;
+    check_git_repo(&path)?;
+
+    let (add_ok, add_out) = exec(&["add", "."], &path);
+    if !add_ok {
+        return Ok(CommitResult {
+            add_success: false, add_output: add_out,
+            commit_success: false, commit_output: String::new(),
+            nothing_to_commit: false,
+        });
+    }
+
+    let (commit_ok, commit_out) = exec(&["commit", "-m", &msg], &path);
+    let nothing = !commit_ok && (
+        commit_out.contains("nothing to commit") ||
+        commit_out.contains("nothing added to commit")
+    );
+
+    Ok(CommitResult {
+        add_success: add_ok,
+        add_output: add_out,
+        commit_success: commit_ok || nothing,
+        commit_output: commit_out,
+        nothing_to_commit: nothing,
+    })
+}
+
+/// Push current branch to origin. Requires explicit user invocation.
+#[tauri::command]
+pub async fn push_only(
+    app: tauri::AppHandle,
+    path: String,
+    token: Option<String>,
+) -> Result<PushResult, String> {
+    check_git_repo(&path)?;
+
+    let remote_url = run_git(&["remote", "get-url", "origin"], &path)
+        .map(|u| u.trim().to_string())
+        .unwrap_or_default();
+
+    let push_target = if let Some(ref t) = token {
+        let t = t.trim();
+        if !t.is_empty() && remote_url.starts_with("https://") {
+            remote_url.replacen("https://", &format!("https://{}:x-oauth-basic@", t), 1)
+        } else { "origin".to_string() }
+    } else { "origin".to_string() };
+
+    let branch = run_git(&["rev-parse", "--abbrev-ref", "HEAD"], &path)
+        .map(|s| s.trim().to_string())
+        .unwrap_or_else(|_| "main".to_string());
+
+    let (push_ok, push_out) = if push_target == "origin" {
+        exec(&["push", "origin", &branch], &path)
+    } else {
+        exec(&["push", &push_target, &branch], &path)
+    };
+
+    emit(&app, "git push", &push_out, push_ok);
+    Ok(PushResult { success: push_ok, output: push_out })
+}
 
 #[tauri::command]
 pub async fn git_push(

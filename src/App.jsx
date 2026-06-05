@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { listen } from "@tauri-apps/api/event";
@@ -112,7 +112,8 @@ function FileChanges({ repo, onLog }) {
 // ─── DeployView ───────────────────────────────────────────────────────────
 function DeployView({ repo, logs, onLog }) {
   const [message, setMessage] = useState("");
-  const [status, setStatus] = useState("idle");
+  const [commitStatus, setCommitStatus] = useState("idle"); // idle | processing | done | failed
+  const [pushStatus, setPushStatus] = useState("idle");     // idle | processing | success | failed
   const [remoteUrl, setRemoteUrl] = useState("");
   const [token, setToken] = useState("");
   const [showToken, setShowToken] = useState(false);
@@ -122,20 +123,33 @@ function DeployView({ repo, logs, onLog }) {
   const [savedRemote, setSavedRemote] = useState("");
   const [repoStatus, setRepoStatus] = useState(null);
   const [templates, setTemplates] = useState(() => ls.get("commit_templates", []));
+  const [pendingCommits, setPendingCommits] = useState([]);
   const consoleRef = useRef(null);
+
+  const PROTECTED_BRANCHES = ["main", "master", "production", "prod", "release"];
 
   useEffect(() => { if (consoleRef.current) consoleRef.current.scrollTop = consoleRef.current.scrollHeight; }, [logs]);
 
+  const refreshStatus = useCallback(async () => {
+    if (!repo) return;
+    try {
+      const st = await invoke("get_repo_status", { path: repo });
+      setRepoStatus(st);
+      // fetch commits ahead of remote = pending pushes
+      const history = await invoke("get_commit_history", { path: repo, limit: 20 });
+      setPendingCommits(history.slice(0, st.ahead));
+    } catch (_) {}
+  }, [repo]);
+
   const loadRepo = useCallback(async () => {
     if (!repo) return;
-    setStatus("idle"); setIsVerified(false); setVerifyError("");
+    setCommitStatus("idle"); setPushStatus("idle"); setVerifyError("");
     try {
       await invoke("validate_git_repo", { path: repo });
       onLog({ step: "Validation", output: "✓ Valid Git repository", success: true });
       const remote = await invoke("get_git_remote", { path: repo });
       if (remote) { setRemoteUrl(remote); setSavedRemote(remote); }
-      const st = await invoke("get_repo_status", { path: repo });
-      setRepoStatus(st);
+      await refreshStatus();
       const savedTok = localStorage.getItem(`git_token_${repo}`) || "";
       if (savedTok) setToken(savedTok);
       if (remote) {
@@ -148,7 +162,7 @@ function DeployView({ repo, logs, onLog }) {
         finally { setIsVerifying(false); }
       }
     } catch (e) { onLog({ step: "Validation", output: `✗ ${e}`, success: false }); }
-  }, [repo, onLog]);
+  }, [repo, onLog, refreshStatus]);
 
   useEffect(() => { loadRepo(); }, [loadRepo]);
 
@@ -165,15 +179,60 @@ function DeployView({ repo, logs, onLog }) {
     finally { setIsVerifying(false); }
   };
 
-  const handlePush = async () => {
-    if (!repo || !isVerified || !message.trim()) return;
-    setStatus("processing");
+  // Step 1: Stage + Commit only (no push)
+  const handleCommit = async () => {
+    if (!repo || !message.trim()) return;
+    setCommitStatus("processing");
     try {
-      const results = await invoke("git_push", { path: repo, message, token: token || null });
-      const allOk = results.every(r => r.success);
-      setStatus(allOk ? "success" : "failed");
-      if (allOk) { const s = await invoke("get_repo_status", { path: repo }); setRepoStatus(s); }
-    } catch (e) { onLog({ step: "Error", output: String(e), success: false }); setStatus("failed"); }
+      // git add .
+      onLog({ step: "git add .", output: "Staging all changes…", success: true });
+      // We call git_push but it will stop at commit — but better to have dedicated commands
+      // Use undo trick: invoke git add + git commit separately via shell plugin isn't available
+      // Use git_push with a special flag — instead just call git_push and intercept
+      // Actually: invoke git_push runs add+commit+push atomically. We need separate calls.
+      // Since we don't have separate add/commit commands, we'll add them to Rust.
+      // For now: use git_push but only up to commit by handling the results array.
+      // The cleanest path: add stage_and_commit command. Let's call the existing git_push
+      // but rename the UX so commit = stage+commit only, push = explicit push.
+      // We'll invoke a new "stage_and_commit" command added to Rust.
+      const result = await invoke("stage_and_commit", { path: repo, message });
+      onLog({ step: "git add .", output: result.add_output, success: result.add_success });
+      onLog({ step: "git commit", output: result.commit_output, success: result.commit_success });
+      if (result.commit_success || result.nothing_to_commit) {
+        setCommitStatus("done");
+        setPushStatus("idle");
+        await refreshStatus();
+      } else {
+        setCommitStatus("failed");
+      }
+    } catch (e) {
+      onLog({ step: "Commit", output: String(e), success: false });
+      setCommitStatus("failed");
+    }
+  };
+
+  // Step 2: Explicit push with confirmation + protected branch warning
+  const handlePush = async () => {
+    if (!repo || !isVerified) return;
+    const branch = repoStatus?.branch || "";
+    const isProtected = PROTECTED_BRANCHES.includes(branch.toLowerCase());
+
+    let confirmMsg = `Push ${pendingCommits.length > 0 ? pendingCommits.length + " commit(s)" : "changes"} to remote origin/${branch}?`;
+    if (isProtected) {
+      confirmMsg = `⚠️ WARNING: You are pushing directly to the protected branch "${branch}".\n\nThis cannot be undone remotely.\n\n${confirmMsg}`;
+    }
+    if (!window.confirm(confirmMsg)) return;
+
+    setPushStatus("processing");
+    try {
+      const result = await invoke("push_only", { path: repo, token: token || null });
+      onLog({ step: "git push", output: result.output, success: result.success });
+      setPushStatus(result.success ? "success" : "failed");
+      if (result.success) await refreshStatus();
+    } catch (e) {
+      onLog({ step: "git push", output: String(e), success: false });
+      setPushStatus("failed");
+    }
   };
 
   const undoCommit = async () => {
@@ -181,6 +240,8 @@ function DeployView({ repo, logs, onLog }) {
     try {
       await invoke("undo_last_commit", { path: repo, keepChanges: true });
       onLog({ step: "Undo", output: "✓ Last commit undone (changes kept)", success: true });
+      await refreshStatus();
+      setCommitStatus("idle"); setPushStatus("idle");
     } catch (e) { onLog({ step: "Undo", output: String(e), success: false }); }
   };
 
@@ -190,34 +251,47 @@ function DeployView({ repo, logs, onLog }) {
     setTemplates(updated); ls.set("commit_templates", updated);
   };
 
-  const getStepStatus = (key) => {
-    if (key === "validate") { const l = logs.find(l => l.step === "Validation"); return l ? (l.success ? "completed" : "failed") : (repo ? "running" : "pending"); }
-    if (key === "authenticate") { if (isVerified) return "completed"; if (isVerifying) return "running"; if (verifyError) return "failed"; return "pending"; }
-    if (key === "add") { const l = logs.find(l => l.step === "git add ."); if (l) return l.success ? "completed" : "failed"; return status === "processing" ? "running" : "pending"; }
-    if (key === "commit") { const l = logs.find(l => l.step === "git commit"); if (l) return l.success ? "completed" : "failed"; return status === "processing" && logs.find(l => l.step === "git add ." && l.success) ? "running" : "pending"; }
-    if (key === "push") { const l = logs.find(l => l.step === "git push"); if (l) return l.success ? "completed" : "failed"; return "pending"; }
-    return "pending";
-  };
+  const isProtectedBranch = PROTECTED_BRANCHES.includes((repoStatus?.branch || "").toLowerCase());
+  const canCommit = repo && message.trim() && commitStatus !== "processing" && pushStatus !== "processing";
+  const canPush = repo && isVerified && commitStatus !== "processing" && pushStatus !== "processing";
 
   return (
     <div className="view-layout">
       <section className="panel">
         <div className="panel-header-row">
-          <div className="panel-header"><h2>Deploy</h2><p>Stage, commit, and push to remote</p></div>
+          <div className="panel-header"><h2>Deploy</h2><p>Commit and push to remote</p></div>
           {repo && <button className="btn-sm" onClick={() => invoke("open_in_vscode", { path: repo })} title="Open in VS Code">VS Code</button>}
         </div>
 
+        {/* Repo Status */}
         {repoStatus && (
           <div className="status-chips">
             <span className="chip chip-branch">{repoStatus.branch}</span>
-            {repoStatus.ahead > 0 && <span className="chip chip-info">↑ {repoStatus.ahead}</span>}
-            {repoStatus.behind > 0 && <span className="chip chip-warn">↓ {repoStatus.behind}</span>}
+            {isProtectedBranch && <span className="chip chip-danger">⚠ protected</span>}
+            {repoStatus.ahead > 0 && <span className="chip chip-warn">↑ {repoStatus.ahead} ahead</span>}
+            {repoStatus.behind > 0 && <span className="chip chip-info">↓ {repoStatus.behind} behind</span>}
             {repoStatus.staged > 0 && <span className="chip chip-info">{repoStatus.staged} staged</span>}
             {repoStatus.unstaged > 0 && <span className="chip chip-warn">{repoStatus.unstaged} modified</span>}
-            {repoStatus.clean && <span className="chip chip-ok">Clean</span>}
+            {repoStatus.untracked > 0 && <span className="chip chip-mute">{repoStatus.untracked} untracked</span>}
+            {repoStatus.clean && repoStatus.ahead === 0 && <span className="chip chip-ok">In sync</span>}
           </div>
         )}
 
+        {/* Pending commits */}
+        {pendingCommits.length > 0 && (
+          <div className="pending-commits">
+            <div className="pending-header">{I.clock} {pendingCommits.length} commit{pendingCommits.length > 1 ? "s" : ""} ready to push</div>
+            {pendingCommits.slice(0, 3).map(c => (
+              <div key={c.hash} className="pending-item">
+                <span className="pending-hash">{c.short_hash}</span>
+                <span className="pending-msg">{c.message}</span>
+              </div>
+            ))}
+            {pendingCommits.length > 3 && <span className="pending-more">+{pendingCommits.length - 3} more</span>}
+          </div>
+        )}
+
+        {/* Remote Auth */}
         {repo && (
           <div className="form-section">
             <label className="form-label">Remote & Auth</label>
@@ -245,6 +319,7 @@ function DeployView({ repo, logs, onLog }) {
           </div>
         )}
 
+        {/* Commit Message */}
         <div className="form-section">
           <div className="form-label-row">
             <label className="form-label">Commit Message</label>
@@ -257,35 +332,84 @@ function DeployView({ repo, logs, onLog }) {
             </select>
             <button className="btn-sm" onClick={saveTemplate} title="Save as template">{I.upload} Save</button>
           </div>
-          <textarea className="commit-textarea" value={message} onChange={e => setMessage(e.target.value)} placeholder="feat: describe your changes…" maxLength={500} disabled={status === "processing"} />
+          <textarea className="commit-textarea" value={message} onChange={e => setMessage(e.target.value)} placeholder="feat: describe your changes…" maxLength={500} disabled={commitStatus === "processing"} />
           <div className="quick-tags">
             {["feat","fix","docs","refactor","chore"].map(t => (
-              <button key={t} className="tag-btn" onClick={() => setMessage(`${t}: ${message.replace(/^\w+:\s*/,"")}`)} disabled={status === "processing"}>{t}</button>
+              <button key={t} className="tag-btn" onClick={() => setMessage(`${t}: ${message.replace(/^\w+:\s*/,"")}`)}>{t}</button>
             ))}
           </div>
         </div>
 
         {repo && <FileChanges repo={repo} onLog={onLog} />}
 
-        <button className={`btn-deploy ${status}`} onClick={handlePush} disabled={status === "processing" || !repo || !isVerified || !message.trim()}>
-          {status === "processing" && <><span className="spinner" /> Deploying…</>}
-          {status === "idle" && "Deploy → Push to Remote"}
-          {status === "success" && "✓ Deployed Successfully"}
-          {status === "failed" && "✗ Deploy Failed — Retry"}
-        </button>
+        {/* Two-step action area */}
+        <div className="deploy-actions">
+          {/* Step 1: Commit */}
+          <div className="deploy-step">
+            <div className="deploy-step-label">Step 1</div>
+            <button
+              className={`btn-commit ${commitStatus}`}
+              onClick={handleCommit}
+              disabled={!canCommit}
+            >
+              {commitStatus === "processing" && <><span className="spinner" /> Committing…</>}
+              {commitStatus === "idle" && "Create Commit"}
+              {commitStatus === "done" && "✓ Committed — Commit Again"}
+              {commitStatus === "failed" && "✗ Commit Failed — Retry"}
+            </button>
+          </div>
 
-        {repo && (
-          <button className="btn-sm" onClick={undoCommit} style={{ alignSelf: "flex-start" }}>
-            {I.undo} Undo Last Commit
+          <div className="deploy-divider">→</div>
+
+          {/* Step 2: Push */}
+          <div className="deploy-step">
+            <div className="deploy-step-label">Step 2</div>
+            <button
+              className={`btn-push-repo ${pushStatus} ${isProtectedBranch ? "protected" : ""}`}
+              onClick={handlePush}
+              disabled={!canPush}
+            >
+              {pushStatus === "processing" && <><span className="spinner" /> Pushing…</>}
+              {pushStatus === "idle" && (isProtectedBranch ? `⚠ Push Repository (${repoStatus?.branch})` : "Push Repository")}
+              {pushStatus === "success" && "✓ Push Successful"}
+              {pushStatus === "failed" && "✗ Push Failed — Retry"}
+            </button>
+          </div>
+        </div>
+
+        {/* Independent operations */}
+        <div className="repo-ops">
+          <button className="btn-sm" onClick={() => invoke("pull_branch", { path: repo }).then(o => onLog({ step: "git pull", output: o || "✓ Pulled", success: true })).catch(e => onLog({ step: "git pull", output: String(e), success: false })).then(refreshStatus)} disabled={!repo}>
+            {I.download} Pull
           </button>
-        )}
+          <button className="btn-sm" onClick={() => invoke("fetch_remote", { path: repo }).then(o => onLog({ step: "git fetch", output: o || "✓ Fetched", success: true })).catch(e => onLog({ step: "git fetch", output: String(e), success: false })).then(refreshStatus)} disabled={!repo}>
+            {I.refresh} Fetch
+          </button>
+          <button className="btn-sm" onClick={refreshStatus} disabled={!repo}>
+            {I.refresh} Sync Status
+          </button>
+          <button className="btn-sm" onClick={undoCommit} disabled={!repo}>
+            {I.undo} Undo Commit
+          </button>
+        </div>
       </section>
 
       <section className="panel">
         <div className="panel-header"><h2>Pipeline</h2><p>Execution monitor</p></div>
         <div className="pipeline-steps">
-          {[["validate","Validate Repository"],["authenticate","Verify Remote"],["add","Stage Changes"],["commit","Commit Changes"],["push","Push to Remote"]].map(([key, label], i) => {
-            const s = getStepStatus(key);
+          {[
+            ["validate",     "Validate Repository"],
+            ["authenticate", "Verify Remote"],
+            ["add",          "Stage Changes"],
+            ["commit",       "Create Commit"],
+            ["push",         "Push Repository"],
+          ].map(([key, label], i) => {
+            let s = "pending";
+            if (key === "validate")     { const l = logs.find(l => l.step === "Validation"); s = l ? (l.success ? "completed" : "failed") : (repo ? "completed" : "pending"); }
+            if (key === "authenticate") { s = isVerified ? "completed" : isVerifying ? "running" : verifyError ? "failed" : "pending"; }
+            if (key === "add")          { const l = logs.find(l => l.step === "git add ."); s = l ? (l.success ? "completed" : "failed") : commitStatus === "processing" ? "running" : "pending"; }
+            if (key === "commit")       { const l = logs.find(l => l.step === "git commit"); s = l ? (l.success ? "completed" : "failed") : commitStatus === "processing" ? "running" : "pending"; }
+            if (key === "push")         { const l = logs.find(l => l.step === "git push"); s = l ? (l.success ? "completed" : "failed") : pushStatus === "processing" ? "running" : "pending"; }
             return (
               <div key={key} className={`pipeline-step ${s}`}>
                 <div className="step-left"><span className="step-num">{i+1}</span><span className="step-label">{label}</span></div>
@@ -318,6 +442,78 @@ function DeployView({ repo, logs, onLog }) {
 }
 
 // ─── HistoryView ──────────────────────────────────────────────────────────
+const GRAPH_COLORS = [
+  "#388bfd", // Blue
+  "#56c288", // Green
+  "#f97316", // Orange
+  "#a855f7", // Purple
+  "#f43f5e", // Pink
+  "#eab308", // Yellow
+  "#22d3ee", // Cyan
+];
+
+function computeCommitGraph(commits) {
+  if (!commits || commits.length === 0) return { rows: [], maxCols: 0 };
+
+  const tracks = [];
+  const rows = [];
+
+  for (let r = 0; r < commits.length; r++) {
+    const commit = commits[r];
+    const hash = commit.hash;
+    const parents = commit.parents || [];
+
+    let nodeCol = tracks.indexOf(hash);
+    if (nodeCol === -1) {
+      nodeCol = tracks.findIndex(t => t === null);
+      if (nodeCol === -1) {
+        nodeCol = tracks.length;
+        tracks.push(hash);
+      } else {
+        tracks[nodeCol] = hash;
+      }
+    }
+
+    const tracksBefore = [...tracks];
+    tracks[nodeCol] = null;
+
+    const parentCols = [];
+    parents.forEach((parentHash, pIdx) => {
+      let pCol = tracks.indexOf(parentHash);
+      if (pCol === -1) {
+        if (pIdx === 0) {
+          tracks[nodeCol] = parentHash;
+          pCol = nodeCol;
+        } else {
+          pCol = tracks.findIndex(t => t === null);
+          if (pCol === -1) {
+            pCol = tracks.length;
+            tracks.push(parentHash);
+          } else {
+            tracks[pCol] = parentHash;
+          }
+        }
+      }
+      parentCols.push(pCol);
+    });
+
+    rows.push({
+      commit,
+      nodeCol,
+      tracksBefore,
+      tracksAfter: [...tracks],
+      parentCols,
+    });
+  }
+
+  let maxCols = 1;
+  rows.forEach(row => {
+    maxCols = Math.max(maxCols, row.tracksBefore.length, row.tracksAfter.length);
+  });
+
+  return { rows, maxCols };
+}
+
 function HistoryView({ repo, onLog }) {
   const [commits, setCommits] = useState([]);
   const [query, setQuery] = useState("");
@@ -356,6 +552,8 @@ function HistoryView({ repo, onLog }) {
     setTimeout(() => setCopied(""), 1500);
   };
 
+  const { rows: graphRows, maxCols } = useMemo(() => computeCommitGraph(commits), [commits]);
+
   if (!repo) return <div className="empty-state">Select a repository to view history.</div>;
 
   return (
@@ -372,17 +570,82 @@ function HistoryView({ repo, onLog }) {
       </div>
       <div className="commit-list">
         {commits.length === 0 && <div className="empty-state">No commits found.</div>}
-        {commits.map(c => (
-          <div key={c.hash} className="commit-item" onClick={() => copyHash(c.hash)}>
-            <span className="commit-hash">{c.short_hash}</span>
-            <div className="commit-info">
-              <div className="commit-msg">{c.message}</div>
-              <div className="commit-meta">{c.author} · {c.date}</div>
+        {commits.map((commit, r) => {
+          const row = graphRows[r];
+          return (
+            <div key={commit.hash} className="commit-item" onClick={() => copyHash(commit.hash)}>
+              {row && (
+                <svg className="commit-graph-svg" width={(maxCols || 1) * 14 + 10} height={48}>
+                  {row.tracksBefore.map((trackHash, c) => {
+                    if (!trackHash) return null;
+                    const x1 = c * 14 + 10;
+                    if (trackHash !== commit.hash) {
+                      // Passing branch line
+                      return (
+                        <line
+                          key={`pass-${c}`}
+                          x1={x1}
+                          y1={0}
+                          x2={x1}
+                          y2={48}
+                          stroke={GRAPH_COLORS[c % GRAPH_COLORS.length]}
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                        />
+                      );
+                    } else if (c !== row.nodeCol) {
+                      // Merge curve into current commit
+                      const x2 = row.nodeCol * 14 + 10;
+                      return (
+                        <path
+                          key={`merge-${c}`}
+                          d={`M ${x1} 0 C ${x1} 12, ${x2} 12, ${x2} 24`}
+                          fill="none"
+                          stroke={GRAPH_COLORS[c % GRAPH_COLORS.length]}
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                        />
+                      );
+                    }
+                    return null;
+                  })}
+                  
+                  {row.parentCols.map((pCol) => {
+                    const x1 = row.nodeCol * 14 + 10;
+                    const x2 = pCol * 14 + 10;
+                    return (
+                      <path
+                        key={`parent-${pCol}`}
+                        d={`M ${x1} 24 C ${x1} 36, ${x2} 36, ${x2} 48`}
+                        fill="none"
+                        stroke={GRAPH_COLORS[row.nodeCol % GRAPH_COLORS.length]}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                      />
+                    );
+                  })}
+
+                  <circle
+                    className="commit-graph-node"
+                    cx={row.nodeCol * 14 + 10}
+                    cy={24}
+                    r={4}
+                    fill={GRAPH_COLORS[row.nodeCol % GRAPH_COLORS.length]}
+                    stroke="var(--bg-panel)"
+                    strokeWidth={2}
+                  />
+                </svg>
+              )}
+              <span className="commit-hash">{commit.short_hash}</span>
+              <div className="commit-info">
+                <div className="commit-msg">{commit.message}</div>
+                <div className="commit-meta">{commit.author} · {commit.date}</div>
+              </div>
+              <span className="commit-branch-chip">{branch}</span>
+              <span className="copy-hint">{copied === commit.hash ? "✓ Copied" : I.copy}</span>
             </div>
-            <span className="commit-branch-chip">{branch}</span>
-            <span className="copy-hint">{copied === c.hash ? "✓ Copied" : I.copy}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

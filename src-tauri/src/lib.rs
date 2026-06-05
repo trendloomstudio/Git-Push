@@ -54,6 +54,8 @@ pub fn run() {
             commands::open_in_editor,
             commands::export_logs,
             // Deploy
+            commands::stage_and_commit,
+            commands::push_only,
             commands::git_push,
         ])
         .run(tauri::generate_context!())

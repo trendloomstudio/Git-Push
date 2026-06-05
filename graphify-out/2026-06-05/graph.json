@@ -1332,7 +1332,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core",
-      "community": 8,
+      "community": 54,
       "norm_label": "core"
     },
     {
@@ -1377,7 +1377,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_permissions",
-      "community": 8,
+      "community": 54,
       "norm_label": "permissions"
     },
     {
@@ -1386,7 +1386,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_permission_sets",
-      "community": 8,
+      "community": 54,
       "norm_label": "permission_sets"
     },
     {
@@ -1395,7 +1395,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_global_scope_schema",
-      "community": 8,
+      "community": 54,
       "norm_label": "global_scope_schema"
     },
     {
@@ -1404,7 +1404,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_app",
-      "community": 15,
+      "community": 8,
       "norm_label": "core:app"
     },
     {
@@ -1422,7 +1422,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_app_permissions",
-      "community": 15,
+      "community": 44,
       "norm_label": "permissions"
     },
     {
@@ -1431,7 +1431,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_app_hide",
-      "community": 12,
+      "community": 19,
       "norm_label": "allow-app-hide"
     },
     {
@@ -1440,7 +1440,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_app_hide_identifier",
-      "community": 12,
+      "community": 19,
       "norm_label": "identifier"
     },
     {
@@ -1449,7 +1449,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_app_hide_description",
-      "community": 12,
+      "community": 19,
       "norm_label": "description"
     },
     {
@@ -1458,7 +1458,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_app_hide_commands",
-      "community": 12,
+      "community": 19,
       "norm_label": "commands"
     },
     {
@@ -1476,7 +1476,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_commands_deny",
-      "community": 12,
+      "community": 19,
       "norm_label": "deny"
     },
     {
@@ -1557,7 +1557,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_default_window_icon",
-      "community": 3,
+      "community": 44,
       "norm_label": "allow-default-window-icon"
     },
     {
@@ -1566,7 +1566,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_default_window_icon_identifier",
-      "community": 3,
+      "community": 44,
       "norm_label": "identifier"
     },
     {
@@ -1575,7 +1575,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_default_window_icon_description",
-      "community": 3,
+      "community": 44,
       "norm_label": "description"
     },
     {
@@ -1584,7 +1584,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_default_window_icon_commands",
-      "community": 3,
+      "community": 44,
       "norm_label": "commands"
     },
     {
@@ -1593,7 +1593,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_fetch_data_store_identifiers",
-      "community": 63,
+      "community": 3,
       "norm_label": "allow-fetch-data-store-identifiers"
     },
     {
@@ -1602,7 +1602,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_fetch_data_store_identifiers_identifier",
-      "community": 63,
+      "community": 3,
       "norm_label": "identifier"
     },
     {
@@ -1611,7 +1611,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_fetch_data_store_identifiers_description",
-      "community": 63,
+      "community": 3,
       "norm_label": "description"
     },
     {
@@ -1620,7 +1620,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_fetch_data_store_identifiers_commands",
-      "community": 63,
+      "community": 3,
       "norm_label": "commands"
     },
     {
@@ -1665,7 +1665,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_name",
-      "community": 27,
+      "community": 44,
       "norm_label": "allow-name"
     },
     {
@@ -1674,7 +1674,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_name_identifier",
-      "community": 27,
+      "community": 44,
       "norm_label": "identifier"
     },
     {
@@ -1683,7 +1683,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_name_description",
-      "community": 27,
+      "community": 44,
       "norm_label": "description"
     },
     {
@@ -1692,7 +1692,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_name_commands",
-      "community": 27,
+      "community": 44,
       "norm_label": "commands"
     },
     {
@@ -1701,7 +1701,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_register_listener",
-      "community": 12,
+      "community": 35,
       "norm_label": "allow-register-listener"
     },
     {
@@ -1710,7 +1710,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_register_listener_identifier",
-      "community": 12,
+      "community": 35,
       "norm_label": "identifier"
     },
     {
@@ -1719,7 +1719,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_register_listener_description",
-      "community": 12,
+      "community": 35,
       "norm_label": "description"
     },
     {
@@ -1728,7 +1728,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_register_listener_commands",
-      "community": 12,
+      "community": 35,
       "norm_label": "commands"
     },
     {
@@ -1773,7 +1773,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_remove_listener",
-      "community": 15,
+      "community": 44,
       "norm_label": "allow-remove-listener"
     },
     {
@@ -1782,7 +1782,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_remove_listener_identifier",
-      "community": 15,
+      "community": 44,
       "norm_label": "identifier"
     },
     {
@@ -1791,7 +1791,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_remove_listener_description",
-      "community": 15,
+      "community": 44,
       "norm_label": "description"
     },
     {
@@ -1800,7 +1800,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_remove_listener_commands",
-      "community": 15,
+      "community": 44,
       "norm_label": "commands"
     },
     {
@@ -1881,7 +1881,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_supports_multiple_windows",
-      "community": 46,
+      "community": 19,
       "norm_label": "allow-supports-multiple-windows"
     },
     {
@@ -1890,7 +1890,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_supports_multiple_windows_identifier",
-      "community": 46,
+      "community": 19,
       "norm_label": "identifier"
     },
     {
@@ -1899,7 +1899,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_supports_multiple_windows_description",
-      "community": 46,
+      "community": 19,
       "norm_label": "description"
     },
     {
@@ -1908,7 +1908,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_supports_multiple_windows_commands",
-      "community": 46,
+      "community": 19,
       "norm_label": "commands"
     },
     {
@@ -1917,7 +1917,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_tauri_version",
-      "community": 42,
+      "community": 46,
       "norm_label": "allow-tauri-version"
     },
     {
@@ -1926,7 +1926,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_tauri_version_identifier",
-      "community": 42,
+      "community": 46,
       "norm_label": "identifier"
     },
     {
@@ -1935,7 +1935,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_tauri_version_description",
-      "community": 42,
+      "community": 46,
       "norm_label": "description"
     },
     {
@@ -1944,7 +1944,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_tauri_version_commands",
-      "community": 42,
+      "community": 46,
       "norm_label": "commands"
     },
     {
@@ -1953,7 +1953,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_version",
-      "community": 15,
+      "community": 50,
       "norm_label": "allow-version"
     },
     {
@@ -1962,7 +1962,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_version_identifier",
-      "community": 15,
+      "community": 50,
       "norm_label": "identifier"
     },
     {
@@ -1971,7 +1971,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_version_description",
-      "community": 15,
+      "community": 50,
       "norm_label": "description"
     },
     {
@@ -1980,7 +1980,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_version_commands",
-      "community": 15,
+      "community": 50,
       "norm_label": "commands"
     },
     {
@@ -1989,7 +1989,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_app_hide",
-      "community": 48,
+      "community": 109,
       "norm_label": "deny-app-hide"
     },
     {
@@ -1998,7 +1998,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_app_hide_identifier",
-      "community": 48,
+      "community": 109,
       "norm_label": "identifier"
     },
     {
@@ -2007,7 +2007,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_app_hide_description",
-      "community": 48,
+      "community": 109,
       "norm_label": "description"
     },
     {
@@ -2016,7 +2016,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_app_hide_commands",
-      "community": 48,
+      "community": 109,
       "norm_label": "commands"
     },
     {
@@ -2061,7 +2061,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_bundle_type",
-      "community": 15,
+      "community": 57,
       "norm_label": "deny-bundle-type"
     },
     {
@@ -2070,7 +2070,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_bundle_type_identifier",
-      "community": 15,
+      "community": 57,
       "norm_label": "identifier"
     },
     {
@@ -2079,7 +2079,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_bundle_type_description",
-      "community": 15,
+      "community": 57,
       "norm_label": "description"
     },
     {
@@ -2088,7 +2088,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_bundle_type_commands",
-      "community": 15,
+      "community": 57,
       "norm_label": "commands"
     },
     {
@@ -2169,7 +2169,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_identifier",
-      "community": 54,
+      "community": 113,
       "norm_label": "deny-identifier"
     },
     {
@@ -2178,7 +2178,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_identifier_identifier",
-      "community": 54,
+      "community": 113,
       "norm_label": "identifier"
     },
     {
@@ -2187,7 +2187,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_identifier_description",
-      "community": 54,
+      "community": 113,
       "norm_label": "description"
     },
     {
@@ -2196,7 +2196,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_identifier_commands",
-      "community": 54,
+      "community": 113,
       "norm_label": "commands"
     },
     {
@@ -2313,7 +2313,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_remove_listener",
-      "community": 57,
+      "community": 44,
       "norm_label": "deny-remove-listener"
     },
     {
@@ -2322,7 +2322,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_remove_listener_identifier",
-      "community": 57,
+      "community": 44,
       "norm_label": "identifier"
     },
     {
@@ -2331,7 +2331,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_remove_listener_description",
-      "community": 57,
+      "community": 44,
       "norm_label": "description"
     },
     {
@@ -2340,7 +2340,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_remove_listener_commands",
-      "community": 57,
+      "community": 44,
       "norm_label": "commands"
     },
     {
@@ -2349,7 +2349,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_set_app_theme",
-      "community": 12,
+      "community": 44,
       "norm_label": "deny-set-app-theme"
     },
     {
@@ -2358,7 +2358,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_set_app_theme_identifier",
-      "community": 12,
+      "community": 44,
       "norm_label": "identifier"
     },
     {
@@ -2367,7 +2367,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_set_app_theme_description",
-      "community": 12,
+      "community": 44,
       "norm_label": "description"
     },
     {
@@ -2376,7 +2376,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_set_app_theme_commands",
-      "community": 12,
+      "community": 44,
       "norm_label": "commands"
     },
     {
@@ -2385,7 +2385,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_set_dock_visibility",
-      "community": 15,
+      "community": 114,
       "norm_label": "deny-set-dock-visibility"
     },
     {
@@ -2394,7 +2394,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_set_dock_visibility_identifier",
-      "community": 15,
+      "community": 114,
       "norm_label": "identifier"
     },
     {
@@ -2403,7 +2403,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_set_dock_visibility_description",
-      "community": 15,
+      "community": 114,
       "norm_label": "description"
     },
     {
@@ -2412,7 +2412,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_set_dock_visibility_commands",
-      "community": 15,
+      "community": 114,
       "norm_label": "commands"
     },
     {
@@ -2529,7 +2529,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_app_permission_sets",
-      "community": 15,
+      "community": 8,
       "norm_label": "permission_sets"
     },
     {
@@ -2538,7 +2538,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_app_global_scope_schema",
-      "community": 15,
+      "community": 8,
       "norm_label": "global_scope_schema"
     },
     {
@@ -2547,7 +2547,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_event",
-      "community": 8,
+      "community": 116,
       "norm_label": "core:event"
     },
     {
@@ -2574,7 +2574,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_emit",
-      "community": 110,
+      "community": 30,
       "norm_label": "allow-emit"
     },
     {
@@ -2583,7 +2583,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_emit_identifier",
-      "community": 110,
+      "community": 30,
       "norm_label": "identifier"
     },
     {
@@ -2592,7 +2592,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_emit_description",
-      "community": 110,
+      "community": 30,
       "norm_label": "description"
     },
     {
@@ -2601,7 +2601,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_emit_commands",
-      "community": 110,
+      "community": 30,
       "norm_label": "commands"
     },
     {
@@ -2682,7 +2682,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_unlisten",
-      "community": 110,
+      "community": 48,
       "norm_label": "allow-unlisten"
     },
     {
@@ -2691,7 +2691,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_unlisten_identifier",
-      "community": 110,
+      "community": 48,
       "norm_label": "identifier"
     },
     {
@@ -2700,7 +2700,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_unlisten_description",
-      "community": 110,
+      "community": 48,
       "norm_label": "description"
     },
     {
@@ -2709,7 +2709,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_unlisten_commands",
-      "community": 110,
+      "community": 48,
       "norm_label": "commands"
     },
     {
@@ -2718,7 +2718,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_emit",
-      "community": 110,
+      "community": 63,
       "norm_label": "deny-emit"
     },
     {
@@ -2727,7 +2727,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_emit_identifier",
-      "community": 110,
+      "community": 63,
       "norm_label": "identifier"
     },
     {
@@ -2736,7 +2736,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_emit_description",
-      "community": 110,
+      "community": 63,
       "norm_label": "description"
     },
     {
@@ -2745,7 +2745,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_emit_commands",
-      "community": 110,
+      "community": 63,
       "norm_label": "commands"
     },
     {
@@ -2754,7 +2754,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_emit_to",
-      "community": 110,
+      "community": 64,
       "norm_label": "deny-emit-to"
     },
     {
@@ -2763,7 +2763,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_emit_to_identifier",
-      "community": 110,
+      "community": 64,
       "norm_label": "identifier"
     },
     {
@@ -2772,7 +2772,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_emit_to_description",
-      "community": 110,
+      "community": 64,
       "norm_label": "description"
     },
     {
@@ -2781,7 +2781,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_emit_to_commands",
-      "community": 110,
+      "community": 64,
       "norm_label": "commands"
     },
     {
@@ -2790,7 +2790,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_listen",
-      "community": 110,
+      "community": 112,
       "norm_label": "deny-listen"
     },
     {
@@ -2799,7 +2799,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_listen_identifier",
-      "community": 110,
+      "community": 112,
       "norm_label": "identifier"
     },
     {
@@ -2808,7 +2808,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_listen_description",
-      "community": 110,
+      "community": 112,
       "norm_label": "description"
     },
     {
@@ -2817,7 +2817,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_listen_commands",
-      "community": 110,
+      "community": 112,
       "norm_label": "commands"
     },
     {
@@ -2826,7 +2826,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_unlisten",
-      "community": 110,
+      "community": 115,
       "norm_label": "deny-unlisten"
     },
     {
@@ -2835,7 +2835,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_unlisten_identifier",
-      "community": 110,
+      "community": 115,
       "norm_label": "identifier"
     },
     {
@@ -2844,7 +2844,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_unlisten_description",
-      "community": 110,
+      "community": 115,
       "norm_label": "description"
     },
     {
@@ -2853,7 +2853,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_unlisten_commands",
-      "community": 110,
+      "community": 115,
       "norm_label": "commands"
     },
     {
@@ -2862,7 +2862,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_event_permission_sets",
-      "community": 8,
+      "community": 116,
       "norm_label": "permission_sets"
     },
     {
@@ -2871,7 +2871,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_event_global_scope_schema",
-      "community": 8,
+      "community": 116,
       "norm_label": "global_scope_schema"
     },
     {
@@ -3303,7 +3303,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_core_menu_permissions",
-      "community": 25,
+      "community": 29,
       "norm_label": "permissions"
     },
     {
@@ -3312,7 +3312,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_append",
-      "community": 25,
+      "community": 29,
       "norm_label": "allow-append"
     },
     {
@@ -3321,7 +3321,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_append_identifier",
-      "community": 25,
+      "community": 29,
       "norm_label": "identifier"
     },
     {
@@ -3330,7 +3330,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_append_description",
-      "community": 25,
+      "community": 29,
       "norm_label": "description"
     },
     {
@@ -3339,7 +3339,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_append_commands",
-      "community": 25,
+      "community": 29,
       "norm_label": "commands"
     },
     {
@@ -3456,7 +3456,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_is_checked",
-      "community": 25,
+      "community": 34,
       "norm_label": "allow-is-checked"
     },
     {
@@ -3465,7 +3465,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_is_checked_identifier",
-      "community": 25,
+      "community": 34,
       "norm_label": "identifier"
     },
     {
@@ -3474,7 +3474,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_is_checked_description",
-      "community": 25,
+      "community": 34,
       "norm_label": "description"
     },
     {
@@ -3483,7 +3483,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_is_checked_commands",
-      "community": 25,
+      "community": 34,
       "norm_label": "commands"
     },
     {
@@ -3564,7 +3564,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_popup",
-      "community": 30,
+      "community": 29,
       "norm_label": "allow-popup"
     },
     {
@@ -3573,7 +3573,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_popup_identifier",
-      "community": 30,
+      "community": 29,
       "norm_label": "identifier"
     },
     {
@@ -3582,7 +3582,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_popup_description",
-      "community": 30,
+      "community": 29,
       "norm_label": "description"
     },
     {
@@ -3591,7 +3591,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_popup_commands",
-      "community": 30,
+      "community": 29,
       "norm_label": "commands"
     },
     {
@@ -3636,7 +3636,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_remove",
-      "community": 29,
+      "community": 27,
       "norm_label": "allow-remove"
     },
     {
@@ -3645,7 +3645,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_remove_identifier",
-      "community": 29,
+      "community": 27,
       "norm_label": "identifier"
     },
     {
@@ -3654,7 +3654,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_remove_description",
-      "community": 29,
+      "community": 27,
       "norm_label": "description"
     },
     {
@@ -3663,7 +3663,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_remove_commands",
-      "community": 29,
+      "community": 27,
       "norm_label": "commands"
     },
     {
@@ -3708,7 +3708,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_set_accelerator",
-      "community": 25,
+      "community": 19,
       "norm_label": "allow-set-accelerator"
     },
     {
@@ -3717,7 +3717,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_accelerator_identifier",
-      "community": 25,
+      "community": 19,
       "norm_label": "identifier"
     },
     {
@@ -3726,7 +3726,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_accelerator_description",
-      "community": 25,
+      "community": 19,
       "norm_label": "description"
     },
     {
@@ -3735,7 +3735,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_accelerator_commands",
-      "community": 25,
+      "community": 19,
       "norm_label": "commands"
     },
     {
@@ -3744,7 +3744,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_set_as_app_menu",
-      "community": 34,
+      "community": 47,
       "norm_label": "allow-set-as-app-menu"
     },
     {
@@ -3753,7 +3753,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_app_menu_identifier",
-      "community": 34,
+      "community": 47,
       "norm_label": "identifier"
     },
     {
@@ -3762,7 +3762,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_app_menu_description",
-      "community": 34,
+      "community": 47,
       "norm_label": "description"
     },
     {
@@ -3771,7 +3771,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_app_menu_commands",
-      "community": 34,
+      "community": 47,
       "norm_label": "commands"
     },
     {
@@ -3780,7 +3780,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_set_as_help_menu_for_nsapp",
-      "community": 35,
+      "community": 67,
       "norm_label": "allow-set-as-help-menu-for-nsapp"
     },
     {
@@ -3789,7 +3789,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_help_menu_for_nsapp_identifier",
-      "community": 35,
+      "community": 67,
       "norm_label": "identifier"
     },
     {
@@ -3798,7 +3798,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_help_menu_for_nsapp_description",
-      "community": 35,
+      "community": 67,
       "norm_label": "description"
     },
     {
@@ -3807,7 +3807,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_help_menu_for_nsapp_commands",
-      "community": 35,
+      "community": 67,
       "norm_label": "commands"
     },
     {
@@ -3816,7 +3816,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_set_as_window_menu",
-      "community": 36,
+      "community": 12,
       "norm_label": "allow-set-as-window-menu"
     },
     {
@@ -3825,7 +3825,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_window_menu_identifier",
-      "community": 36,
+      "community": 12,
       "norm_label": "identifier"
     },
     {
@@ -3834,7 +3834,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_window_menu_description",
-      "community": 36,
+      "community": 12,
       "norm_label": "description"
     },
     {
@@ -3843,7 +3843,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_as_window_menu_commands",
-      "community": 36,
+      "community": 12,
       "norm_label": "commands"
     },
     {
@@ -3924,7 +3924,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_set_enabled",
-      "community": 25,
+      "community": 36,
       "norm_label": "allow-set-enabled"
     },
     {
@@ -3933,7 +3933,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_enabled_identifier",
-      "community": 25,
+      "community": 36,
       "norm_label": "identifier"
     },
     {
@@ -3942,7 +3942,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_enabled_description",
-      "community": 25,
+      "community": 36,
       "norm_label": "description"
     },
     {
@@ -3951,7 +3951,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_set_enabled_commands",
-      "community": 25,
+      "community": 36,
       "norm_label": "commands"
     },
     {
@@ -4032,7 +4032,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_allow_text",
-      "community": 47,
+      "community": 29,
       "norm_label": "allow-text"
     },
     {
@@ -4041,7 +4041,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_text_identifier",
-      "community": 47,
+      "community": 29,
       "norm_label": "identifier"
     },
     {
@@ -4050,7 +4050,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_text_description",
-      "community": 47,
+      "community": 29,
       "norm_label": "description"
     },
     {
@@ -4059,7 +4059,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_allow_text_commands",
-      "community": 47,
+      "community": 29,
       "norm_label": "commands"
     },
     {
@@ -4068,7 +4068,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_append",
-      "community": 19,
+      "community": 111,
       "norm_label": "deny-append"
     },
     {
@@ -4077,7 +4077,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_append_identifier",
-      "community": 19,
+      "community": 111,
       "norm_label": "identifier"
     },
     {
@@ -4086,7 +4086,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_append_description",
-      "community": 19,
+      "community": 111,
       "norm_label": "description"
     },
     {
@@ -4095,7 +4095,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_append_commands",
-      "community": 19,
+      "community": 111,
       "norm_label": "commands"
     },
     {
@@ -4104,7 +4104,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_create_default",
-      "community": 50,
+      "community": 29,
       "norm_label": "deny-create-default"
     },
     {
@@ -4113,7 +4113,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_create_default_identifier",
-      "community": 50,
+      "community": 29,
       "norm_label": "identifier"
     },
     {
@@ -4122,7 +4122,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_create_default_description",
-      "community": 50,
+      "community": 29,
       "norm_label": "description"
     },
     {
@@ -4131,7 +4131,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_create_default_commands",
-      "community": 50,
+      "community": 29,
       "norm_label": "commands"
     },
     {
@@ -4140,7 +4140,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_get",
-      "community": 64,
+      "community": 42,
       "norm_label": "deny-get"
     },
     {
@@ -4149,7 +4149,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_get_identifier",
-      "community": 64,
+      "community": 42,
       "norm_label": "identifier"
     },
     {
@@ -4158,7 +4158,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_get_description",
-      "community": 64,
+      "community": 42,
       "norm_label": "description"
     },
     {
@@ -4167,7 +4167,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_get_commands",
-      "community": 64,
+      "community": 42,
       "norm_label": "commands"
     },
     {
@@ -4176,7 +4176,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_insert",
-      "community": 111,
+      "community": 29,
       "norm_label": "deny-insert"
     },
     {
@@ -4185,7 +4185,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_insert_identifier",
-      "community": 111,
+      "community": 29,
       "norm_label": "identifier"
     },
     {
@@ -4194,7 +4194,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_insert_description",
-      "community": 111,
+      "community": 29,
       "norm_label": "description"
     },
     {
@@ -4203,7 +4203,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_insert_commands",
-      "community": 111,
+      "community": 29,
       "norm_label": "commands"
     },
     {
@@ -4212,7 +4212,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_permissions_deny_is_checked",
-      "community": 25,
+      "community": 29,
       "norm_label": "deny-is-checked"
     },
     {
@@ -4221,7 +4221,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_is_checked_identifier",
-      "community": 25,
+      "community": 29,
       "norm_label": "identifier"
     },
     {
@@ -4230,7 +4230,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_is_checked_description",
-      "community": 25,
+      "community": 29,
       "norm_label": "description"
     },
     {
@@ -4239,7 +4239,7 @@
       "source_file": "src-tauri/gen/schemas/acl-manifests.json",
       "source_location": "L1",
       "id": "schemas_acl_manifests_deny_is_checked_commands",
-      "community": 25,
+      "community": 29,
       "norm_label": "commands"
     },
     {
@@ -5103,7 +5103,7 @@
       "source_file": "src-tauri/gen/schemas/macOS-schema.json",
       "source_location": "L39",
       "id": "schemas_macos_schema_definitions_capability",
-      "community": 67,
+      "community": 2,
       "norm_label": "capability"
     },
     {
@@ -5112,7 +5112,7 @@
       "source_file": "src-tauri/gen/schemas/macOS-schema.json",
       "source_location": "L40",
       "id": "schemas_macos_schema_capability_description",
-      "community": 67,
+      "community": 2,
       "norm_label": "description"
     },
     {
@@ -5121,7 +5121,7 @@
       "source_file": "src-tauri/gen/schemas/macOS-schema.json",
       "source_location": "L41",
       "id": "schemas_macos_schema_capability_type",
-      "community": 67,
+      "community": 2,
       "norm_label": "type"
     },
     {
@@ -5130,7 +5130,7 @@
       "source_file": "src-tauri/gen/schemas/macOS-schema.json",
       "source_location": "L42",
       "id": "schemas_macos_schema_capability_required",
-      "community": 67,
+      "community": 2,
       "norm_label": "required"
     },
     {
@@ -5157,7 +5157,7 @@
       "source_file": "src-tauri/gen/schemas/macOS-schema.json",
       "source_location": "L48",
       "id": "schemas_macos_schema_identifier_description",
-      "community": 2,
+      "community": 4,
       "norm_label": "description"
     },
     {
@@ -5571,7 +5571,7 @@
       "source_file": "src-tauri/gen/schemas/macOS-schema.json",
       "source_location": "L2539",
       "id": "schemas_macos_schema_definitions_value",
-      "community": 4,
+      "community": 117,
       "norm_label": "value"
     },
     {
@@ -5580,7 +5580,7 @@
       "source_file": "src-tauri/gen/schemas/macOS-schema.json",
       "source_location": "L2540",
       "id": "schemas_macos_schema_value_description",
-      "community": 4,
+      "community": 117,
       "norm_label": "description"
     },
     {
@@ -5589,7 +5589,7 @@
       "source_file": "src-tauri/gen/schemas/macOS-schema.json",
       "source_location": "L2541",
       "id": "schemas_macos_schema_value_anyof",
-      "community": 4,
+      "community": 117,
       "norm_label": "anyof"
     },
     {
@@ -5710,28 +5710,55 @@
       "norm_label": "commands.rs"
     },
     {
-      "label": "GitResult",
+      "label": "AppUser",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
       "source_location": "L11",
-      "id": "src_commands_gitresult",
+      "id": "src_commands_appuser",
       "community": 9,
-      "norm_label": "gitresult"
+      "norm_label": "appuser"
     },
     {
       "label": "String",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L13",
+      "source_location": "L12",
       "id": "src_tauri_src_commands_rs_string",
       "community": 9,
       "norm_label": "string"
     },
     {
-      "label": "BranchInfo",
+      "label": "Option",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L14",
+      "id": "src_tauri_src_commands_rs_option",
+      "community": 9,
+      "norm_label": "option"
+    },
+    {
+      "label": "CurrentSession",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
       "source_location": "L18",
+      "id": "src_commands_currentsession",
+      "community": 9,
+      "norm_label": "currentsession"
+    },
+    {
+      "label": "GitResult",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L23",
+      "id": "src_commands_gitresult",
+      "community": 9,
+      "norm_label": "gitresult"
+    },
+    {
+      "label": "BranchInfo",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L30",
       "id": "src_commands_branchinfo",
       "community": 9,
       "norm_label": "branchinfo"
@@ -5740,7 +5767,7 @@
       "label": "RepoStatus",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L25",
+      "source_location": "L37",
       "id": "src_commands_repostatus",
       "community": 9,
       "norm_label": "repostatus"
@@ -5749,7 +5776,7 @@
       "label": "RepoInfo",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L36",
+      "source_location": "L48",
       "id": "src_commands_repoinfo",
       "community": 9,
       "norm_label": "repoinfo"
@@ -5758,7 +5785,7 @@
       "label": "FileChange",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L44",
+      "source_location": "L56",
       "id": "src_commands_filechange",
       "community": 9,
       "norm_label": "filechange"
@@ -5767,7 +5794,7 @@
       "label": "CommitInfo",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L51",
+      "source_location": "L63",
       "id": "src_commands_commitinfo",
       "community": 9,
       "norm_label": "commitinfo"
@@ -5776,7 +5803,7 @@
       "label": "Vec",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L57",
+      "source_location": "L69",
       "id": "src_tauri_src_commands_rs_vec",
       "community": 9,
       "norm_label": "vec"
@@ -5785,7 +5812,7 @@
       "label": "StashEntry",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L61",
+      "source_location": "L73",
       "id": "src_commands_stashentry",
       "community": 9,
       "norm_label": "stashentry"
@@ -5794,7 +5821,7 @@
       "label": "TagInfo",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L67",
+      "source_location": "L79",
       "id": "src_commands_taginfo",
       "community": 9,
       "norm_label": "taginfo"
@@ -5803,7 +5830,7 @@
       "label": "SubmoduleInfo",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L73",
+      "source_location": "L85",
       "id": "src_commands_submoduleinfo",
       "community": 9,
       "norm_label": "submoduleinfo"
@@ -5812,7 +5839,7 @@
       "label": "HookInfo",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L80",
+      "source_location": "L92",
       "id": "src_commands_hookinfo",
       "community": 9,
       "norm_label": "hookinfo"
@@ -5821,7 +5848,7 @@
       "label": "run_git()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L88",
+      "source_location": "L100",
       "id": "src_commands_run_git",
       "community": 9,
       "norm_label": "run_git()"
@@ -5830,7 +5857,7 @@
       "label": "Result",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L88",
+      "source_location": "L100",
       "id": "src_tauri_src_commands_rs_result",
       "community": 9,
       "norm_label": "result"
@@ -5839,7 +5866,7 @@
       "label": "check_git_repo()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L103",
+      "source_location": "L115",
       "id": "src_commands_check_git_repo",
       "community": 9,
       "norm_label": "check_git_repo()"
@@ -5848,7 +5875,7 @@
       "label": "sanitize_message()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L111",
+      "source_location": "L123",
       "id": "src_commands_sanitize_message",
       "community": 9,
       "norm_label": "sanitize_message()"
@@ -5857,7 +5884,7 @@
       "label": "exec()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L118",
+      "source_location": "L130",
       "id": "src_commands_exec",
       "community": 9,
       "norm_label": "exec()"
@@ -5866,7 +5893,7 @@
       "label": "emit()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L125",
+      "source_location": "L137",
       "id": "src_commands_emit",
       "community": 9,
       "norm_label": "emit()"
@@ -5875,7 +5902,7 @@
       "label": "AppHandle",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L125",
+      "source_location": "L137",
       "id": "src_tauri_src_commands_rs_apphandle",
       "community": 9,
       "norm_label": "apphandle"
@@ -5884,7 +5911,7 @@
       "label": "validate_git_repo()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L132",
+      "source_location": "L144",
       "id": "src_commands_validate_git_repo",
       "community": 9,
       "norm_label": "validate_git_repo()"
@@ -5893,7 +5920,7 @@
       "label": "get_project_dir()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L137",
+      "source_location": "L149",
       "id": "src_commands_get_project_dir",
       "community": 9,
       "norm_label": "get_project_dir()"
@@ -5902,7 +5929,7 @@
       "label": "get_repo_info()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L144",
+      "source_location": "L156",
       "id": "src_commands_get_repo_info",
       "community": 9,
       "norm_label": "get_repo_info()"
@@ -5911,7 +5938,7 @@
       "label": "get_repo_status()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L157",
+      "source_location": "L169",
       "id": "src_commands_get_repo_status",
       "community": 9,
       "norm_label": "get_repo_status()"
@@ -5920,7 +5947,7 @@
       "label": "get_git_remote()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L185",
+      "source_location": "L197",
       "id": "src_commands_get_git_remote",
       "community": 9,
       "norm_label": "get_git_remote()"
@@ -5929,34 +5956,52 @@
       "label": "set_git_remote()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L194",
+      "source_location": "L206",
       "id": "src_commands_set_git_remote",
       "community": 9,
       "norm_label": "set_git_remote()"
     },
     {
+      "label": "get_token_for_url()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L217",
+      "id": "src_commands_get_token_for_url",
+      "community": 9,
+      "norm_label": "get_token_for_url()"
+    },
+    {
+      "label": "DbState",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L217",
+      "id": "dbstate",
+      "community": 9,
+      "norm_label": "dbstate"
+    },
+    {
       "label": "verify_remote_access()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L206",
+      "source_location": "L244",
       "id": "src_commands_verify_remote_access",
       "community": 9,
       "norm_label": "verify_remote_access()"
     },
     {
-      "label": "Option",
+      "label": "State",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L206",
-      "id": "src_tauri_src_commands_rs_option",
+      "source_location": "L244",
+      "id": "state",
       "community": 9,
-      "norm_label": "option"
+      "norm_label": "state"
     },
     {
       "label": "list_branches()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L227",
+      "source_location": "L276",
       "id": "src_commands_list_branches",
       "community": 9,
       "norm_label": "list_branches()"
@@ -5965,7 +6010,7 @@
       "label": "create_branch()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L247",
+      "source_location": "L296",
       "id": "src_commands_create_branch",
       "community": 9,
       "norm_label": "create_branch()"
@@ -5974,7 +6019,7 @@
       "label": "switch_branch()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L255",
+      "source_location": "L304",
       "id": "src_commands_switch_branch",
       "community": 9,
       "norm_label": "switch_branch()"
@@ -5983,7 +6028,7 @@
       "label": "rename_branch()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L261",
+      "source_location": "L310",
       "id": "src_commands_rename_branch",
       "community": 9,
       "norm_label": "rename_branch()"
@@ -5992,7 +6037,7 @@
       "label": "delete_branch()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L269",
+      "source_location": "L318",
       "id": "src_commands_delete_branch",
       "community": 9,
       "norm_label": "delete_branch()"
@@ -6001,7 +6046,7 @@
       "label": "fetch_remote()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L276",
+      "source_location": "L325",
       "id": "src_commands_fetch_remote",
       "community": 9,
       "norm_label": "fetch_remote()"
@@ -6010,7 +6055,7 @@
       "label": "pull_branch()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L282",
+      "source_location": "L331",
       "id": "src_commands_pull_branch",
       "community": 9,
       "norm_label": "pull_branch()"
@@ -6019,7 +6064,7 @@
       "label": "get_file_changes()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L290",
+      "source_location": "L339",
       "id": "src_commands_get_file_changes",
       "community": 9,
       "norm_label": "get_file_changes()"
@@ -6028,7 +6073,7 @@
       "label": "get_file_diff()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L315",
+      "source_location": "L364",
       "id": "src_commands_get_file_diff",
       "community": 9,
       "norm_label": "get_file_diff()"
@@ -6037,7 +6082,7 @@
       "label": "get_commit_history()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L326",
+      "source_location": "L375",
       "id": "src_commands_get_commit_history",
       "community": 9,
       "norm_label": "get_commit_history()"
@@ -6046,7 +6091,7 @@
       "label": "search_commits()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L341",
+      "source_location": "L390",
       "id": "src_commands_search_commits",
       "community": 9,
       "norm_label": "search_commits()"
@@ -6055,7 +6100,7 @@
       "label": "undo_last_commit()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L357",
+      "source_location": "L406",
       "id": "src_commands_undo_last_commit",
       "community": 9,
       "norm_label": "undo_last_commit()"
@@ -6064,7 +6109,7 @@
       "label": "list_stashes()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L364",
+      "source_location": "L413",
       "id": "src_commands_list_stashes",
       "community": 9,
       "norm_label": "list_stashes()"
@@ -6073,7 +6118,7 @@
       "label": "create_stash()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L376",
+      "source_location": "L425",
       "id": "src_commands_create_stash",
       "community": 9,
       "norm_label": "create_stash()"
@@ -6082,7 +6127,7 @@
       "label": "apply_stash()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L386",
+      "source_location": "L435",
       "id": "src_commands_apply_stash",
       "community": 9,
       "norm_label": "apply_stash()"
@@ -6091,7 +6136,7 @@
       "label": "drop_stash()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L392",
+      "source_location": "L441",
       "id": "src_commands_drop_stash",
       "community": 9,
       "norm_label": "drop_stash()"
@@ -6100,7 +6145,7 @@
       "label": "pop_stash()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L398",
+      "source_location": "L447",
       "id": "src_commands_pop_stash",
       "community": 9,
       "norm_label": "pop_stash()"
@@ -6109,7 +6154,7 @@
       "label": "list_tags()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L406",
+      "source_location": "L455",
       "id": "src_commands_list_tags",
       "community": 9,
       "norm_label": "list_tags()"
@@ -6118,7 +6163,7 @@
       "label": "create_tag()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L418",
+      "source_location": "L467",
       "id": "src_commands_create_tag",
       "community": 9,
       "norm_label": "create_tag()"
@@ -6127,7 +6172,7 @@
       "label": "delete_tag()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L428",
+      "source_location": "L477",
       "id": "src_commands_delete_tag",
       "community": 9,
       "norm_label": "delete_tag()"
@@ -6136,7 +6181,7 @@
       "label": "push_tag()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L434",
+      "source_location": "L483",
       "id": "src_commands_push_tag",
       "community": 9,
       "norm_label": "push_tag()"
@@ -6145,7 +6190,7 @@
       "label": "list_submodules()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L442",
+      "source_location": "L491",
       "id": "src_commands_list_submodules",
       "community": 9,
       "norm_label": "list_submodules()"
@@ -6154,7 +6199,7 @@
       "label": "init_submodules()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L461",
+      "source_location": "L510",
       "id": "src_commands_init_submodules",
       "community": 9,
       "norm_label": "init_submodules()"
@@ -6163,7 +6208,7 @@
       "label": "update_submodules()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L467",
+      "source_location": "L516",
       "id": "src_commands_update_submodules",
       "community": 9,
       "norm_label": "update_submodules()"
@@ -6172,7 +6217,7 @@
       "label": "list_hooks()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L475",
+      "source_location": "L524",
       "id": "src_commands_list_hooks",
       "community": 9,
       "norm_label": "list_hooks()"
@@ -6181,7 +6226,7 @@
       "label": "save_hook()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L490",
+      "source_location": "L539",
       "id": "src_commands_save_hook",
       "community": 9,
       "norm_label": "save_hook()"
@@ -6190,7 +6235,7 @@
       "label": "delete_hook()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L503",
+      "source_location": "L552",
       "id": "src_commands_delete_hook",
       "community": 9,
       "norm_label": "delete_hook()"
@@ -6199,7 +6244,7 @@
       "label": "open_in_vscode()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L515",
+      "source_location": "L564",
       "id": "src_commands_open_in_vscode",
       "community": 9,
       "norm_label": "open_in_vscode()"
@@ -6208,7 +6253,7 @@
       "label": "open_in_editor()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L522",
+      "source_location": "L571",
       "id": "src_commands_open_in_editor",
       "community": 9,
       "norm_label": "open_in_editor()"
@@ -6217,7 +6262,7 @@
       "label": "export_logs()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L538",
+      "source_location": "L587",
       "id": "src_commands_export_logs",
       "community": 9,
       "norm_label": "export_logs()"
@@ -6226,7 +6271,7 @@
       "label": "CommitResult",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L545",
+      "source_location": "L594",
       "id": "src_commands_commitresult",
       "community": 9,
       "norm_label": "commitresult"
@@ -6235,7 +6280,7 @@
       "label": "PushResult",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L554",
+      "source_location": "L603",
       "id": "src_commands_pushresult",
       "community": 9,
       "norm_label": "pushresult"
@@ -6244,7 +6289,7 @@
       "label": "stage_and_commit()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L561",
+      "source_location": "L610",
       "id": "src_commands_stage_and_commit",
       "community": 9,
       "norm_label": "stage_and_commit()"
@@ -6253,7 +6298,7 @@
       "label": "push_only()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L591",
+      "source_location": "L640",
       "id": "src_commands_push_only",
       "community": 9,
       "norm_label": "push_only()"
@@ -6262,7 +6307,7 @@
       "label": "git_push()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L624",
+      "source_location": "L679",
       "id": "src_commands_git_push",
       "community": 9,
       "norm_label": "git_push()"
@@ -6271,7 +6316,7 @@
       "label": "authenticate_git_provider()",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L672",
+      "source_location": "L734",
       "id": "src_commands_authenticate_git_provider",
       "community": 9,
       "norm_label": "authenticate_git_provider()"
@@ -6280,10 +6325,145 @@
       "label": "UserProfile",
       "file_type": "code",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L672",
+      "source_location": "L734",
       "id": "src_tauri_src_commands_rs_userprofile",
       "community": 9,
       "norm_label": "userprofile"
+    },
+    {
+      "label": "CachedRepo",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L745",
+      "id": "src_commands_cachedrepo",
+      "community": 9,
+      "norm_label": "cachedrepo"
+    },
+    {
+      "label": "register_user()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L772",
+      "id": "src_commands_register_user",
+      "community": 9,
+      "norm_label": "register_user()"
+    },
+    {
+      "label": "login_user()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L809",
+      "id": "src_commands_login_user",
+      "community": 9,
+      "norm_label": "login_user()"
+    },
+    {
+      "label": "logout_user()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L848",
+      "id": "src_commands_logout_user",
+      "community": 9,
+      "norm_label": "logout_user()"
+    },
+    {
+      "label": "get_current_user()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L857",
+      "id": "src_commands_get_current_user",
+      "community": 9,
+      "norm_label": "get_current_user()"
+    },
+    {
+      "label": "save_auth_account()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L885",
+      "id": "src_commands_save_auth_account",
+      "community": 9,
+      "norm_label": "save_auth_account()"
+    },
+    {
+      "label": "sync_repositories()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L935",
+      "id": "src_commands_sync_repositories",
+      "community": 9,
+      "norm_label": "sync_repositories()"
+    },
+    {
+      "label": "get_cached_repositories()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1044",
+      "id": "src_commands_get_cached_repositories",
+      "community": 9,
+      "norm_label": "get_cached_repositories()"
+    },
+    {
+      "label": "toggle_repo_favorite()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1143",
+      "id": "src_commands_toggle_repo_favorite",
+      "community": 9,
+      "norm_label": "toggle_repo_favorite()"
+    },
+    {
+      "label": "update_repo_group()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1157",
+      "id": "src_commands_update_repo_group",
+      "community": 9,
+      "norm_label": "update_repo_group()"
+    },
+    {
+      "label": "CachedAccount",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1171",
+      "id": "src_commands_cachedaccount",
+      "community": 9,
+      "norm_label": "cachedaccount"
+    },
+    {
+      "label": "get_accounts()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1181",
+      "id": "src_commands_get_accounts",
+      "community": 9,
+      "norm_label": "get_accounts()"
+    },
+    {
+      "label": "disconnect_account()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1213",
+      "id": "src_commands_disconnect_account",
+      "community": 9,
+      "norm_label": "disconnect_account()"
+    },
+    {
+      "label": "validate_account()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1236",
+      "id": "src_commands_validate_account",
+      "community": 9,
+      "norm_label": "validate_account()"
+    },
+    {
+      "label": "clone_repository()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1257",
+      "id": "src_commands_clone_repository",
+      "community": 9,
+      "norm_label": "clone_repository()"
     },
     {
       "label": "db.rs",
@@ -6347,6 +6527,15 @@
       "id": "src_tauri_src_db_rs_string",
       "community": 77,
       "norm_label": "string"
+    },
+    {
+      "label": "migrate_schema()",
+      "file_type": "code",
+      "source_file": "src-tauri/src/db.rs",
+      "source_location": "L115",
+      "id": "src_db_migrate_schema",
+      "community": 77,
+      "norm_label": "migrate_schema()"
     },
     {
       "label": "mod.rs",
@@ -6469,7 +6658,7 @@
       "label": "save_token()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/auth.rs",
-      "source_location": "L1",
+      "source_location": "L3",
       "id": "integrations_auth_save_token",
       "community": 97,
       "norm_label": "save_token()"
@@ -6478,7 +6667,7 @@
       "label": "Result",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/auth.rs",
-      "source_location": "L1",
+      "source_location": "L3",
       "id": "src_tauri_src_integrations_auth_rs_result",
       "community": 97,
       "norm_label": "result"
@@ -6487,7 +6676,7 @@
       "label": "String",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/auth.rs",
-      "source_location": "L1",
+      "source_location": "L3",
       "id": "src_tauri_src_integrations_auth_rs_string",
       "community": 97,
       "norm_label": "string"
@@ -6496,7 +6685,7 @@
       "label": "get_token()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/auth.rs",
-      "source_location": "L7",
+      "source_location": "L10",
       "id": "integrations_auth_get_token",
       "community": 97,
       "norm_label": "get_token()"
@@ -6505,7 +6694,7 @@
       "label": "delete_token()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/auth.rs",
-      "source_location": "L11",
+      "source_location": "L16",
       "id": "integrations_auth_delete_token",
       "community": 97,
       "norm_label": "delete_token()"
@@ -6784,25 +6973,43 @@
       "label": "GithubRepoOwner",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L20",
+      "source_location": "L21",
       "id": "githubrepoowner",
       "community": 37,
       "norm_label": "githubrepoowner"
     },
     {
+      "label": "GithubPermissions",
+      "file_type": "code",
+      "source_file": "src-tauri/src/integrations/git/github.rs",
+      "source_location": "L31",
+      "id": "githubpermissions",
+      "community": 37,
+      "norm_label": "githubpermissions"
+    },
+    {
       "label": "GithubRepoOwner",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L30",
+      "source_location": "L36",
       "id": "git_github_githubrepoowner",
       "community": 37,
       "norm_label": "githubrepoowner"
     },
     {
+      "label": "GithubPermissions",
+      "file_type": "code",
+      "source_file": "src-tauri/src/integrations/git/github.rs",
+      "source_location": "L41",
+      "id": "git_github_githubpermissions",
+      "community": 37,
+      "norm_label": "githubpermissions"
+    },
+    {
       "label": "GitProvider",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L35",
+      "source_location": "L48",
       "id": "src_tauri_src_integrations_git_github_rs_gitprovider",
       "community": 37,
       "norm_label": "gitprovider"
@@ -6811,7 +7018,7 @@
       "label": ".id()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L36",
+      "source_location": "L49",
       "id": "git_github_githubprovider_id",
       "community": 37,
       "norm_label": ".id()"
@@ -6820,7 +7027,7 @@
       "label": ".name()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L37",
+      "source_location": "L50",
       "id": "git_github_githubprovider_name",
       "community": 37,
       "norm_label": ".name()"
@@ -6829,7 +7036,7 @@
       "label": ".authenticate_pat()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L39",
+      "source_location": "L52",
       "id": "git_github_githubprovider_authenticate_pat",
       "community": 37,
       "norm_label": ".authenticate_pat()"
@@ -6838,7 +7045,7 @@
       "label": "Result",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L39",
+      "source_location": "L52",
       "id": "src_tauri_src_integrations_git_github_rs_result",
       "community": 37,
       "norm_label": "result"
@@ -6847,7 +7054,7 @@
       "label": "UserProfile",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L39",
+      "source_location": "L52",
       "id": "src_tauri_src_integrations_git_github_rs_userprofile",
       "community": 37,
       "norm_label": "userprofile"
@@ -6856,7 +7063,7 @@
       "label": ".fetch_repositories()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L66",
+      "source_location": "L79",
       "id": "git_github_githubprovider_fetch_repositories",
       "community": 37,
       "norm_label": ".fetch_repositories()"
@@ -6865,7 +7072,7 @@
       "label": "Vec",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L66",
+      "source_location": "L79",
       "id": "src_tauri_src_integrations_git_github_rs_vec",
       "community": 37,
       "norm_label": "vec"
@@ -6874,7 +7081,7 @@
       "label": "RepoMetadata",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/github.rs",
-      "source_location": "L66",
+      "source_location": "L79",
       "id": "src_tauri_src_integrations_git_github_rs_repometadata",
       "community": 37,
       "norm_label": "repometadata"
@@ -6934,10 +7141,64 @@
       "norm_label": "gitlabrepo"
     },
     {
+      "label": "GitlabStats",
+      "file_type": "code",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L28",
+      "id": "gitlabstats",
+      "community": 43,
+      "norm_label": "gitlabstats"
+    },
+    {
+      "label": "GitlabPermissions",
+      "file_type": "code",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L29",
+      "id": "gitlabpermissions",
+      "community": 43,
+      "norm_label": "gitlabpermissions"
+    },
+    {
+      "label": "GitlabStats",
+      "file_type": "code",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L33",
+      "id": "git_gitlab_gitlabstats",
+      "community": 43,
+      "norm_label": "gitlabstats"
+    },
+    {
+      "label": "GitlabPermissions",
+      "file_type": "code",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L38",
+      "id": "git_gitlab_gitlabpermissions",
+      "community": 43,
+      "norm_label": "gitlabpermissions"
+    },
+    {
+      "label": "GitlabAccess",
+      "file_type": "code",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L39",
+      "id": "gitlabaccess",
+      "community": 43,
+      "norm_label": "gitlabaccess"
+    },
+    {
+      "label": "GitlabAccess",
+      "file_type": "code",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L44",
+      "id": "git_gitlab_gitlabaccess",
+      "community": 43,
+      "norm_label": "gitlabaccess"
+    },
+    {
       "label": "GitProvider",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L30",
+      "source_location": "L49",
       "id": "src_tauri_src_integrations_git_gitlab_rs_gitprovider",
       "community": 43,
       "norm_label": "gitprovider"
@@ -6946,7 +7207,7 @@
       "label": ".id()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L31",
+      "source_location": "L50",
       "id": "git_gitlab_gitlabprovider_id",
       "community": 43,
       "norm_label": ".id()"
@@ -6955,7 +7216,7 @@
       "label": ".name()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L32",
+      "source_location": "L51",
       "id": "git_gitlab_gitlabprovider_name",
       "community": 43,
       "norm_label": ".name()"
@@ -6964,7 +7225,7 @@
       "label": ".authenticate_pat()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L34",
+      "source_location": "L53",
       "id": "git_gitlab_gitlabprovider_authenticate_pat",
       "community": 43,
       "norm_label": ".authenticate_pat()"
@@ -6973,7 +7234,7 @@
       "label": "Result",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L34",
+      "source_location": "L53",
       "id": "src_tauri_src_integrations_git_gitlab_rs_result",
       "community": 43,
       "norm_label": "result"
@@ -6982,7 +7243,7 @@
       "label": "UserProfile",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L34",
+      "source_location": "L53",
       "id": "src_tauri_src_integrations_git_gitlab_rs_userprofile",
       "community": 43,
       "norm_label": "userprofile"
@@ -6991,7 +7252,7 @@
       "label": ".fetch_repositories()",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L61",
+      "source_location": "L80",
       "id": "git_gitlab_gitlabprovider_fetch_repositories",
       "community": 43,
       "norm_label": ".fetch_repositories()"
@@ -7000,7 +7261,7 @@
       "label": "Vec",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L61",
+      "source_location": "L80",
       "id": "src_tauri_src_integrations_git_gitlab_rs_vec",
       "community": 43,
       "norm_label": "vec"
@@ -7009,7 +7270,7 @@
       "label": "RepoMetadata",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
-      "source_location": "L61",
+      "source_location": "L80",
       "id": "src_tauri_src_integrations_git_gitlab_rs_repometadata",
       "community": 43,
       "norm_label": "repometadata"
@@ -7081,7 +7342,7 @@
       "label": "Option",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/mod.rs",
-      "source_location": "L15",
+      "source_location": "L16",
       "id": "src_tauri_src_integrations_mod_rs_option",
       "community": 101,
       "norm_label": "option"
@@ -7090,7 +7351,7 @@
       "label": "UserProfile",
       "file_type": "code",
       "source_file": "src-tauri/src/integrations/mod.rs",
-      "source_location": "L24",
+      "source_location": "L31",
       "id": "integrations_mod_userprofile",
       "community": 101,
       "norm_label": "userprofile"
@@ -7144,7 +7405,7 @@
       "label": "run()",
       "file_type": "code",
       "source_file": "src-tauri/src/lib.rs",
-      "source_location": "L5",
+      "source_location": "L8",
       "id": "src_lib_run",
       "community": 70,
       "norm_label": "run()"
@@ -7366,10 +7627,19 @@
       "norm_label": "ls"
     },
     {
+      "label": "parsePermissions()",
+      "file_type": "code",
+      "source_file": "src/App.jsx",
+      "source_location": "L52",
+      "id": "src_app_parsepermissions",
+      "community": 17,
+      "norm_label": "parsepermissions()"
+    },
+    {
       "label": "DiffModal()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L49",
+      "source_location": "L79",
       "id": "src_app_diffmodal",
       "community": 17,
       "norm_label": "diffmodal()"
@@ -7378,16 +7648,25 @@
       "label": "FileChanges()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L74",
+      "source_location": "L104",
       "id": "src_app_filechanges",
       "community": 17,
       "norm_label": "filechanges()"
     },
     {
+      "label": "DEFAULT_TEMPLATES",
+      "file_type": "code",
+      "source_file": "src/App.jsx",
+      "source_location": "L146",
+      "id": "src_app_default_templates",
+      "community": 17,
+      "norm_label": "default_templates"
+    },
+    {
       "label": "DeployView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L115",
+      "source_location": "L160",
       "id": "src_app_deployview",
       "community": 17,
       "norm_label": "deployview()"
@@ -7396,7 +7675,7 @@
       "label": "GRAPH_COLORS",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L447",
+      "source_location": "L532",
       "id": "src_app_graph_colors",
       "community": 17,
       "norm_label": "graph_colors"
@@ -7405,7 +7684,7 @@
       "label": "computeCommitGraph()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L457",
+      "source_location": "L542",
       "id": "src_app_computecommitgraph",
       "community": 17,
       "norm_label": "computecommitgraph()"
@@ -7414,7 +7693,7 @@
       "label": "HistoryView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L519",
+      "source_location": "L604",
       "id": "src_app_historyview",
       "community": 17,
       "norm_label": "historyview()"
@@ -7423,7 +7702,7 @@
       "label": "BranchesView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L657",
+      "source_location": "L742",
       "id": "src_app_branchesview",
       "community": 17,
       "norm_label": "branchesview()"
@@ -7432,7 +7711,7 @@
       "label": "StashView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L761",
+      "source_location": "L846",
       "id": "src_app_stashview",
       "community": 17,
       "norm_label": "stashview()"
@@ -7441,7 +7720,7 @@
       "label": "TagsView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L809",
+      "source_location": "L894",
       "id": "src_app_tagsview",
       "community": 17,
       "norm_label": "tagsview()"
@@ -7450,7 +7729,7 @@
       "label": "ReposView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L868",
+      "source_location": "L953",
       "id": "src_app_reposview",
       "community": 17,
       "norm_label": "reposview()"
@@ -7459,7 +7738,7 @@
       "label": "HOOK_NAMES",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L944",
+      "source_location": "L1298",
       "id": "src_app_hook_names",
       "community": 17,
       "norm_label": "hook_names"
@@ -7468,7 +7747,7 @@
       "label": "HooksView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L946",
+      "source_location": "L1300",
       "id": "src_app_hooksview",
       "community": 17,
       "norm_label": "hooksview()"
@@ -7477,7 +7756,7 @@
       "label": "SubmodulesView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1003",
+      "source_location": "L1357",
       "id": "src_app_submodulesview",
       "community": 17,
       "norm_label": "submodulesview()"
@@ -7486,7 +7765,7 @@
       "label": "IntegrationsView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1048",
+      "source_location": "L1402",
       "id": "src_app_integrationsview",
       "community": 17,
       "norm_label": "integrationsview()"
@@ -7495,7 +7774,7 @@
       "label": "ConsoleView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1175",
+      "source_location": "L1529",
       "id": "src_app_consoleview",
       "community": 17,
       "norm_label": "consoleview()"
@@ -7504,7 +7783,7 @@
       "label": "SettingsView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1214",
+      "source_location": "L1568",
       "id": "src_app_settingsview",
       "community": 17,
       "norm_label": "settingsview()"
@@ -7513,7 +7792,7 @@
       "label": "AboutView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1343",
+      "source_location": "L1763",
       "id": "src_app_aboutview",
       "community": 17,
       "norm_label": "aboutview()"
@@ -7522,25 +7801,34 @@
       "label": "ContactView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1384",
+      "source_location": "L1804",
       "id": "src_app_contactview",
       "community": 17,
       "norm_label": "contactview()"
     },
     {
-      "label": "LoginView()",
+      "label": "AuthView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1414",
-      "id": "src_app_loginview",
+      "source_location": "L1835",
+      "id": "src_app_authview",
       "community": 17,
-      "norm_label": "loginview()"
+      "norm_label": "authview()"
+    },
+    {
+      "label": "OnboardingView()",
+      "file_type": "code",
+      "source_file": "src/App.jsx",
+      "source_location": "L1912",
+      "id": "src_app_onboardingview",
+      "community": 17,
+      "norm_label": "onboardingview()"
     },
     {
       "label": "DashboardView()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1581",
+      "source_location": "L2204",
       "id": "src_app_dashboardview",
       "community": 17,
       "norm_label": "dashboardview()"
@@ -7549,7 +7837,7 @@
       "label": "App()",
       "file_type": "code",
       "source_file": "src/App.jsx",
-      "source_location": "L1761",
+      "source_location": "L2424",
       "id": "src_app_app",
       "community": 17,
       "norm_label": "app()"
@@ -8903,6 +9191,15 @@
       "id": "gitpushstudio_in_readme_deploy_on_vercel",
       "community": 103,
       "norm_label": "deploy on vercel"
+    },
+    {
+      "label": "LoginView()",
+      "file_type": "code",
+      "source_file": "src/App.jsx",
+      "source_location": "L1729",
+      "community": 17,
+      "norm_label": "loginview()",
+      "id": "src_app_loginview"
     },
     {
       "label": "String",
@@ -17138,6 +17435,17 @@
       "target": "schemas_macos_schema_shellscopeentryallowedargs_description"
     },
     {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "context": "import",
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "dbstate"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
@@ -17151,11 +17459,21 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L672",
+      "source_location": "L11",
       "weight": 1.0,
       "source": "src_commands",
-      "target": "src_commands_authenticate_git_provider",
+      "target": "src_commands_appuser",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L672",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_authenticate_git_provider"
     },
     {
       "relation": "contains",
@@ -17171,11 +17489,41 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1008",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_cachedaccount"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L735",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_cachedrepo"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L30",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "src_commands",
       "target": "src_commands_check_git_repo"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1065",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_clone_repository"
     },
     {
       "relation": "contains",
@@ -17231,6 +17579,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_currentsession",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L257",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -17256,6 +17614,16 @@
       "confidence_score": 1.0,
       "source": "src_commands",
       "target": "src_commands_delete_tag"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1042",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_disconnect_account"
     },
     {
       "relation": "contains",
@@ -17321,11 +17689,41 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1018",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_get_accounts"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L887",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_get_cached_repositories"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L324",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "src_commands",
       "target": "src_commands_get_commit_history"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L857",
+      "weight": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_get_current_user",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -17386,6 +17784,16 @@
       "confidence_score": 1.0,
       "source": "src_commands",
       "target": "src_commands_get_repo_status"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L207",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_get_token_for_url"
     },
     {
       "relation": "contains",
@@ -17501,6 +17909,26 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L809",
+      "weight": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_login_user",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L848",
+      "weight": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_logout_user",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L520",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -17571,6 +17999,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L772",
+      "weight": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_register_user",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L249",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -17616,6 +18054,16 @@
       "confidence_score": 1.0,
       "source": "src_commands",
       "target": "src_commands_sanitize_message"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L758",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_save_auth_account"
     },
     {
       "relation": "contains",
@@ -17691,11 +18139,31 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L792",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_sync_repositories"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L65",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "src_commands",
       "target": "src_commands_taginfo"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L980",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_toggle_repo_favorite"
     },
     {
       "relation": "contains",
@@ -17711,11 +18179,31 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L994",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_update_repo_group"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L465",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "src_commands",
       "target": "src_commands_update_submodules"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1236",
+      "weight": 1.0,
+      "source": "src_commands",
+      "target": "src_commands_validate_account",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -17744,42 +18232,64 @@
       "source_location": "L6",
       "weight": 1.0,
       "context": "import",
+      "confidence_score": 1.0,
       "source": "src_commands",
-      "target": "src_tauri_src_commands_rs_userprofile",
+      "target": "src_tauri_src_commands_rs_userprofile"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L15",
+      "weight": 1.0,
+      "context": "field",
+      "source": "src_commands_appuser",
+      "target": "src_tauri_src_commands_rs_option",
       "confidence_score": 1.0
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L59",
+      "source_location": "L15",
       "weight": 1.0,
       "context": "generic_arg",
-      "confidence_score": 1.0,
-      "source": "src_commands_git_push",
-      "target": "src_commands_gitresult"
+      "source": "src_commands_appuser",
+      "target": "src_tauri_src_commands_rs_string",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L12",
+      "source_location": "L857",
       "weight": 1.0,
-      "context": "field",
-      "confidence_score": 1.0,
-      "source": "src_commands_gitresult",
-      "target": "src_tauri_src_commands_rs_string"
+      "context": "generic_arg",
+      "source": "src_commands_get_current_user",
+      "target": "src_commands_appuser",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L10",
+      "source_location": "L809",
       "weight": 1.0,
-      "context": "field",
-      "confidence_score": 1.0,
-      "source": "src_commands_gitresult",
-      "target": "string"
+      "context": "generic_arg",
+      "source": "src_commands_login_user",
+      "target": "src_commands_appuser",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L772",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_register_user",
+      "target": "src_commands_appuser",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -17799,9 +18309,9 @@
       "source_location": "L672",
       "weight": 1.0,
       "context": "generic_arg",
+      "confidence_score": 1.0,
       "source": "src_commands_authenticate_git_provider",
-      "target": "src_tauri_src_commands_rs_string",
-      "confidence_score": 1.0
+      "target": "src_tauri_src_commands_rs_string"
     },
     {
       "relation": "references",
@@ -17818,11 +18328,44 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1014",
+      "weight": 1.0,
+      "context": "field",
+      "confidence_score": 1.0,
+      "source": "src_commands_cachedaccount",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L754",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_cachedrepo",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L101",
       "weight": 1.0,
       "context": "generic_arg",
       "confidence_score": 1.0,
       "source": "src_commands_check_git_repo",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1065",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_clone_repository",
       "target": "src_tauri_src_commands_rs_string"
     },
     {
@@ -17917,6 +18460,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1042",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_disconnect_account",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L390",
       "weight": 1.0,
       "context": "generic_arg",
@@ -17972,12 +18526,45 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1018",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_accounts",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L887",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_cached_repositories",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L324",
       "weight": 1.0,
       "context": "generic_arg",
       "confidence_score": 1.0,
       "source": "src_commands_get_commit_history",
       "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L857",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_get_current_user",
+      "target": "src_tauri_src_commands_rs_string",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -18049,11 +18636,33 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L207",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_token_for_url",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L622",
       "weight": 1.0,
       "context": "generic_arg",
       "confidence_score": 1.0,
       "source": "src_commands_git_push",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L12",
+      "weight": 1.0,
+      "context": "field",
+      "confidence_score": 1.0,
+      "source": "src_commands_gitresult",
       "target": "src_tauri_src_commands_rs_string"
     },
     {
@@ -18137,6 +18746,28 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L809",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_login_user",
+      "target": "src_tauri_src_commands_rs_string",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L848",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_logout_user",
+      "target": "src_tauri_src_commands_rs_string",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L520",
       "weight": 1.0,
       "context": "generic_arg",
@@ -18214,6 +18845,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L772",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_register_user",
+      "target": "src_tauri_src_commands_rs_string",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L259",
       "weight": 1.0,
       "context": "generic_arg",
@@ -18263,6 +18905,17 @@
       "context": "generic_arg",
       "confidence_score": 1.0,
       "source": "src_commands_sanitize_message",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L758",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_save_auth_account",
       "target": "src_tauri_src_commands_rs_string"
     },
     {
@@ -18346,11 +18999,33 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L792",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_sync_repositories",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L67",
       "weight": 1.0,
       "context": "field",
       "confidence_score": 1.0,
       "source": "src_commands_taginfo",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L980",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_toggle_repo_favorite",
       "target": "src_tauri_src_commands_rs_string"
     },
     {
@@ -18368,12 +19043,34 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L994",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_update_repo_group",
+      "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L465",
       "weight": 1.0,
       "context": "generic_arg",
       "confidence_score": 1.0,
       "source": "src_commands_update_submodules",
       "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1236",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_validate_account",
+      "target": "src_tauri_src_commands_rs_string",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -18396,6 +19093,237 @@
       "confidence_score": 1.0,
       "source": "src_commands_verify_remote_access",
       "target": "src_tauri_src_commands_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1013",
+      "weight": 1.0,
+      "context": "field",
+      "confidence_score": 1.0,
+      "source": "src_commands_cachedaccount",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L754",
+      "weight": 1.0,
+      "context": "field",
+      "confidence_score": 1.0,
+      "source": "src_commands_cachedrepo",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L374",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_create_stash",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L416",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_create_tag",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L887",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_cached_repositories",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L324",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_commit_history",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L857",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_get_current_user",
+      "target": "src_tauri_src_commands_rs_option",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L207",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_token_for_url",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L622",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_git_push",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L589",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_push_only",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L994",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_update_repo_group",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L204",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_verify_remote_access",
+      "target": "src_tauri_src_commands_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1181",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_get_accounts",
+      "target": "src_commands_currentsession",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1044",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_get_cached_repositories",
+      "target": "src_commands_currentsession",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L857",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_get_current_user",
+      "target": "src_commands_currentsession",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L809",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_login_user",
+      "target": "src_commands_currentsession",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L848",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_logout_user",
+      "target": "src_commands_currentsession",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L772",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_register_user",
+      "target": "src_commands_currentsession",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L885",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_save_auth_account",
+      "target": "src_commands_currentsession",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L59",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_git_push",
+      "target": "src_commands_gitresult"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L10",
+      "weight": 1.0,
+      "context": "field",
+      "confidence_score": 1.0,
+      "source": "src_commands_gitresult",
+      "target": "string"
     },
     {
       "relation": "references",
@@ -18506,6 +19434,28 @@
       "confidence_score": 1.0,
       "source": "src_commands_search_commits",
       "target": "src_commands_commitinfo"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1018",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_accounts",
+      "target": "src_tauri_src_commands_rs_vec"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L887",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_cached_repositories",
+      "target": "src_tauri_src_commands_rs_vec"
     },
     {
       "relation": "references",
@@ -19086,9 +20036,9 @@
       "source_location": "L672",
       "weight": 1.0,
       "context": "return_type",
+      "confidence_score": 1.0,
       "source": "src_commands_authenticate_git_provider",
-      "target": "src_tauri_src_commands_rs_result",
-      "confidence_score": 1.0
+      "target": "src_tauri_src_commands_rs_result"
     },
     {
       "relation": "references",
@@ -19099,6 +20049,17 @@
       "context": "return_type",
       "confidence_score": 1.0,
       "source": "src_commands_check_git_repo",
+      "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1065",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_clone_repository",
       "target": "src_tauri_src_commands_rs_result"
     },
     {
@@ -19171,6 +20132,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1042",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_disconnect_account",
+      "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L390",
       "weight": 1.0,
       "context": "return_type",
@@ -19204,12 +20176,45 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1018",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_accounts",
+      "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L887",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_cached_repositories",
+      "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L324",
       "weight": 1.0,
       "context": "return_type",
       "confidence_score": 1.0,
       "source": "src_commands_get_commit_history",
       "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L857",
+      "weight": 1.0,
+      "context": "return_type",
+      "source": "src_commands_get_current_user",
+      "target": "src_tauri_src_commands_rs_result",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -19358,6 +20363,28 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L809",
+      "weight": 1.0,
+      "context": "return_type",
+      "source": "src_commands_login_user",
+      "target": "src_tauri_src_commands_rs_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L848",
+      "weight": 1.0,
+      "context": "return_type",
+      "source": "src_commands_logout_user",
+      "target": "src_tauri_src_commands_rs_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L520",
       "weight": 1.0,
       "context": "return_type",
@@ -19424,6 +20451,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L772",
+      "weight": 1.0,
+      "context": "return_type",
+      "source": "src_commands_register_user",
+      "target": "src_tauri_src_commands_rs_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L259",
       "weight": 1.0,
       "context": "return_type",
@@ -19440,6 +20478,17 @@
       "context": "return_type",
       "confidence_score": 1.0,
       "source": "src_commands_sanitize_message",
+      "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L758",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_save_auth_account",
       "target": "src_tauri_src_commands_rs_result"
     },
     {
@@ -19501,11 +20550,44 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L792",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_sync_repositories",
+      "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L980",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_toggle_repo_favorite",
+      "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L355",
       "weight": 1.0,
       "context": "return_type",
       "confidence_score": 1.0,
       "source": "src_commands_undo_last_commit",
+      "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L994",
+      "weight": 1.0,
+      "context": "return_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_update_repo_group",
       "target": "src_tauri_src_commands_rs_result"
     },
     {
@@ -19518,6 +20600,17 @@
       "confidence_score": 1.0,
       "source": "src_commands_update_submodules",
       "target": "src_tauri_src_commands_rs_result"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1236",
+      "weight": 1.0,
+      "context": "return_type",
+      "source": "src_commands_validate_account",
+      "target": "src_tauri_src_commands_rs_result",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -20260,6 +21353,215 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L207",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_token_for_url",
+      "target": "dbstate"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L683",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands_git_push",
+      "target": "src_commands_get_token_for_url"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L644",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands_push_only",
+      "target": "src_commands_get_token_for_url"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L246",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands_verify_remote_access",
+      "target": "src_commands_get_token_for_url"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1065",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_clone_repository",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1042",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_disconnect_account",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1018",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_accounts",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L887",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_cached_repositories",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L857",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_get_current_user",
+      "target": "dbstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L669",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_git_push",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L809",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_login_user",
+      "target": "dbstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L630",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_push_only",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L772",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_register_user",
+      "target": "dbstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L758",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_save_auth_account",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L792",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_sync_repositories",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L980",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_toggle_repo_favorite",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L994",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_update_repo_group",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1236",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_validate_account",
+      "target": "dbstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L234",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_verify_remote_access",
+      "target": "dbstate"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
       "source_location": "L88",
       "weight": 1.0,
       "context": "parameter_type",
@@ -20282,12 +21584,12 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L204",
+      "source_location": "L234",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "src_commands_verify_remote_access",
-      "target": "src_tauri_src_commands_rs_option"
+      "target": "state"
     },
     {
       "relation": "references",
@@ -20304,56 +21606,166 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L374",
+      "source_location": "L1065",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
-      "source": "src_commands_create_stash",
-      "target": "src_tauri_src_commands_rs_option"
+      "source": "src_commands_clone_repository",
+      "target": "state"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L416",
+      "source_location": "L1042",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
-      "source": "src_commands_create_tag",
-      "target": "src_tauri_src_commands_rs_option"
+      "source": "src_commands_disconnect_account",
+      "target": "state"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L324",
+      "source_location": "L1018",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
-      "source": "src_commands_get_commit_history",
-      "target": "src_tauri_src_commands_rs_option"
+      "source": "src_commands_get_accounts",
+      "target": "state"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L622",
+      "source_location": "L887",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_cached_repositories",
+      "target": "state"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L857",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "src_commands_get_current_user",
+      "target": "state",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L669",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "src_commands_git_push",
-      "target": "src_tauri_src_commands_rs_option"
+      "target": "state"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/commands.rs",
-      "source_location": "L589",
+      "source_location": "L809",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "src_commands_login_user",
+      "target": "state",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L848",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "src_commands_logout_user",
+      "target": "state",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L630",
       "weight": 1.0,
       "context": "parameter_type",
       "confidence_score": 1.0,
       "source": "src_commands_push_only",
-      "target": "src_tauri_src_commands_rs_option"
+      "target": "state"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L772",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "src_commands_register_user",
+      "target": "state",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L758",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_save_auth_account",
+      "target": "state"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L792",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_sync_repositories",
+      "target": "state"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L980",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_toggle_repo_favorite",
+      "target": "state"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L994",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "confidence_score": 1.0,
+      "source": "src_commands_update_repo_group",
+      "target": "state"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1236",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "src_commands_validate_account",
+      "target": "state",
+      "confidence_score": 1.0
     },
     {
       "relation": "references",
@@ -20604,9 +22016,86 @@
       "source_location": "L672",
       "weight": 1.0,
       "context": "generic_arg",
+      "confidence_score": 1.0,
       "source": "src_commands_authenticate_git_provider",
+      "target": "src_tauri_src_commands_rs_userprofile"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L763",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands_save_auth_account",
+      "target": "src_commands_authenticate_git_provider"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1253",
+      "weight": 1.0,
+      "source": "src_commands_validate_account",
+      "target": "src_commands_authenticate_git_provider",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L758",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_save_auth_account",
+      "target": "src_tauri_src_commands_rs_userprofile"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1236",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_commands_validate_account",
       "target": "src_tauri_src_commands_rs_userprofile",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L887",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_cached_repositories",
+      "target": "src_commands_cachedrepo"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L786",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "src_commands_save_auth_account",
+      "target": "src_commands_sync_repositories"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/commands.rs",
+      "source_location": "L1018",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "src_commands_get_accounts",
+      "target": "src_commands_cachedaccount"
     },
     {
       "relation": "imports_from",
@@ -20640,6 +22129,16 @@
       "target": "src_db_init_db"
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/db.rs",
+      "source_location": "L115",
+      "weight": 1.0,
+      "source": "src_db",
+      "target": "src_db_migrate_schema",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/db.rs",
@@ -20662,6 +22161,17 @@
       "target": "pathbuf"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/db.rs",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "src_db_init_db",
+      "target": "src_db_migrate_schema",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/db.rs",
@@ -20682,6 +22192,39 @@
       "confidence_score": 1.0,
       "source": "src_db_init_db",
       "target": "src_tauri_src_db_rs_string"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/db.rs",
+      "source_location": "L115",
+      "weight": 1.0,
+      "context": "return_type",
+      "source": "src_db_migrate_schema",
+      "target": "src_tauri_src_db_rs_result",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/db.rs",
+      "source_location": "L115",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "source": "src_db_migrate_schema",
+      "target": "connection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/db.rs",
+      "source_location": "L115",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "source": "src_db_migrate_schema",
+      "target": "src_tauri_src_db_rs_string",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -21186,6 +22729,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/integrations/git/github.rs",
+      "source_location": "L41",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "git_github",
+      "target": "git_github_githubpermissions"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/github.rs",
       "source_location": "L6",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -21353,6 +22906,17 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/integrations/git/github.rs",
+      "source_location": "L31",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "git_github_githubrepo",
+      "target": "githubpermissions"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/github.rs",
       "source_location": "L20",
       "weight": 1.0,
       "context": "field",
@@ -21419,6 +22983,26 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "git_gitlab",
+      "target": "git_gitlab_gitlabaccess"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L38",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "git_gitlab",
+      "target": "git_gitlab_gitlabpermissions"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
       "source_location": "L6",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -21434,6 +23018,16 @@
       "confidence_score": 1.0,
       "source": "git_gitlab",
       "target": "git_gitlab_gitlabrepo"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L33",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "git_gitlab",
+      "target": "git_gitlab_gitlabstats"
     },
     {
       "relation": "contains",
@@ -21554,12 +23148,56 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L40",
+      "weight": 1.0,
+      "context": "field",
+      "confidence_score": 1.0,
+      "source": "git_gitlab_gitlabpermissions",
+      "target": "src_tauri_src_integrations_git_gitlab_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
       "source_location": "L25",
       "weight": 1.0,
       "context": "field",
       "confidence_score": 1.0,
       "source": "git_gitlab_gitlabrepo",
       "target": "src_tauri_src_integrations_git_gitlab_rs_option"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L29",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "git_gitlab_gitlabrepo",
+      "target": "gitlabpermissions"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L28",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "git_gitlab_gitlabrepo",
+      "target": "gitlabstats"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "src-tauri/src/integrations/git/gitlab.rs",
+      "source_location": "L40",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "confidence_score": 1.0,
+      "source": "git_gitlab_gitlabpermissions",
+      "target": "gitlabaccess"
     },
     {
       "relation": "references",
@@ -21966,6 +23604,16 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/App.jsx",
+      "source_location": "L1835",
+      "weight": 1.0,
+      "source": "src_app",
+      "target": "src_app_authview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/App.jsx",
       "source_location": "L383",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -22011,6 +23659,16 @@
       "confidence_score": 1.0,
       "source": "src_app",
       "target": "src_app_dashboardview"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/App.jsx",
+      "source_location": "L146",
+      "weight": 1.0,
+      "source": "src_app",
+      "target": "src_app_default_templates",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -22128,9 +23786,9 @@
       "source_file": "src/App.jsx",
       "source_location": "L1414",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "src_app",
-      "target": "src_app_loginview",
-      "confidence_score": 1.0
+      "target": "src_app_loginview"
     },
     {
       "relation": "contains",
@@ -22141,6 +23799,26 @@
       "confidence_score": 1.0,
       "source": "src_app",
       "target": "src_app_ls"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/App.jsx",
+      "source_location": "L1912",
+      "weight": 1.0,
+      "source": "src_app",
+      "target": "src_app_onboardingview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/App.jsx",
+      "source_location": "L52",
+      "weight": 1.0,
+      "source": "src_app",
+      "target": "src_app_parsepermissions",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -22224,6 +23902,28 @@
       "confidence_score": 1.0,
       "source": "src_app_dashboardview",
       "target": "src_app_getfoldername"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/App.jsx",
+      "source_location": "L2275",
+      "weight": 1.0,
+      "source": "src_app_dashboardview",
+      "target": "src_app_parsepermissions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/App.jsx",
+      "source_location": "L318",
+      "weight": 1.0,
+      "source": "src_app_deployview",
+      "target": "src_app_parsepermissions",
+      "confidence_score": 1.0
     },
     {
       "type": "references",
@@ -23758,5 +25458,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "b70ede13d0ea5a608444db0543e624421d083f1f"
+  "built_at_commit": "041a6dd4c4ff3256a9a215ea2732dfea848680fc"
 }

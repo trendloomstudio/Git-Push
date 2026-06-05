@@ -2,6 +2,7 @@ mod commands;
 pub mod integrations;
 pub mod db;
 use tauri::Manager;
+use std::sync::Mutex;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -15,10 +16,18 @@ pub fn run() {
 
             let app_data_dir = app.path().app_data_dir().unwrap_or_else(|_| std::path::PathBuf::from("./data"));
             let conn = db::init_db(app_data_dir).expect("failed to initialize SQLite database");
-            app.manage(db::DbState(std::sync::Mutex::new(conn)));
+            
+            app.manage(db::DbState(Mutex::new(conn)));
+            app.manage(commands::CurrentSession(Mutex::new(None)));
+            
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            // Application Auth
+            commands::register_user,
+            commands::login_user,
+            commands::logout_user,
+            commands::get_current_user,
             // Repository
             commands::validate_git_repo,
             commands::get_project_dir,

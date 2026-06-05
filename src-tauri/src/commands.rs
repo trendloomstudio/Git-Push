@@ -7,6 +7,16 @@ use crate::integrations::UserProfile;
 use crate::db::DbState;
 use rusqlite::params;
 
+#[derive(Serialize, Deserialize, Clone)]
+pub struct AppUser {
+    pub id: String,
+    pub email: String,
+    pub display_name: Option<String>,
+    pub avatar_url: Option<String>,
+}
+
+pub struct CurrentSession(pub Mutex<Option<String>>); // Stores current user_id
+
 // ─── Types ─────────────────────────────────────────────────────────────────
 
 #[derive(Serialize, Deserialize)]
@@ -754,12 +764,162 @@ pub struct CachedRepo {
     pub last_synced_at: Option<String>,
 }
 
+use std::sync::Mutex;
+use bcrypt::{hash, verify, DEFAULT_COST};
+use uuid::Uuid;
+
+#[tauri::command]
+pub async fn register_user(
+    db_state: tauri::State<'_, DbState>,
+    session: tauri::State<'_, CurrentSession>,
+    email: String,
+    password: String,
+) -> Result<AppUser, String> {
+    let email = email.trim().to_lowercase();
+    let id = Uuid::new_v4().to_string();
+    let password_hash = hash(password, DEFAULT_COST).map_err(|e| e.to_string())?;
+
+    {
+        let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+        conn.execute(
+            "INSERT INTO users (id, email, password_hash) VALUES (?1, ?2, ?3)",
+            params![id, email, password_hash],
+        ).map_err(|e| e.to_string())?;
+
+        // Check if there are legacy workspaces with NULL user_id
+        let has_legacy_workspace: bool = conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM workspaces WHERE user_id IS NULL)",
+            [],
+            |row| row.get(0)
+        ).unwrap_or(false);
+
+        if has_legacy_workspace {
+            // Claim existing legacy workspaces and accounts for this user
+            conn.execute(
+                "UPDATE workspaces SET user_id = ?1 WHERE user_id IS NULL",
+                params![id],
+            ).map_err(|e| e.to_string())?;
+
+            conn.execute(
+                "UPDATE accounts SET user_id = ?1 WHERE user_id IS NULL",
+                params![id],
+            ).map_err(|e| e.to_string())?;
+
+            let _ = conn.execute(
+                "UPDATE activity_log SET user_id = ?1 WHERE user_id IS NULL",
+                params![id],
+            );
+        } else {
+            // Create initial workspace
+            conn.execute(
+                "INSERT INTO workspaces (id, user_id, name) VALUES (?1, ?2, ?3)",
+                params![Uuid::new_v4().to_string(), id, "Default Workspace"],
+            ).map_err(|e| e.to_string())?;
+        }
+    }
+
+    let user = AppUser {
+        id: id.clone(),
+        email,
+        display_name: None,
+        avatar_url: None,
+    };
+
+    let mut session_id = session.0.lock().map_err(|e| e.to_string())?;
+    *session_id = Some(id);
+
+    Ok(user)
+}
+
+#[tauri::command]
+pub async fn login_user(
+    db_state: tauri::State<'_, DbState>,
+    session: tauri::State<'_, CurrentSession>,
+    email: String,
+    password: String,
+) -> Result<AppUser, String> {
+    let email = email.trim().to_lowercase();
+    let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+    let mut stmt = conn.prepare("SELECT id, email, password_hash, display_name, avatar_url FROM users WHERE email = ?1 COLLATE NOCASE")
+        .map_err(|e| e.to_string())?;
+
+    let (id, user_email, hash, display_name, avatar_url) = stmt.query_row(
+        params![email],
+        |row| Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, String>(2)?,
+            row.get::<_, Option<String>>(3)?,
+            row.get::<_, Option<String>>(4)?
+        ))
+    ).map_err(|_| "Invalid email or password".to_string())?;
+
+    if !verify(password, &hash).map_err(|e| e.to_string())? {
+        return Err("Invalid email or password".to_string());
+    }
+
+    let user = AppUser {
+        id: id.clone(),
+        email: user_email,
+        display_name,
+        avatar_url,
+    };
+
+    let mut session_id = session.0.lock().map_err(|e| e.to_string())?;
+    *session_id = Some(id);
+
+    Ok(user)
+}
+
+#[tauri::command]
+pub async fn logout_user(
+    session: tauri::State<'_, CurrentSession>,
+) -> Result<(), String> {
+    let mut session_id = session.0.lock().map_err(|e| e.to_string())?;
+    *session_id = None;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn get_current_user(
+    db_state: tauri::State<'_, DbState>,
+    session: tauri::State<'_, CurrentSession>,
+) -> Result<Option<AppUser>, String> {
+    let session_id = session.0.lock().map_err(|e| e.to_string())?;
+    let user_id = match &*session_id {
+        Some(id) => id,
+        None => return Ok(None),
+    };
+
+    let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+    let mut stmt = conn.prepare("SELECT id, email, display_name, avatar_url FROM users WHERE id = ?1")
+        .map_err(|e| e.to_string())?;
+
+    let user = stmt.query_row(
+        params![user_id],
+        |row| Ok(AppUser {
+            id: row.get(0)?,
+            email: row.get(1)?,
+            display_name: row.get(2)?,
+            avatar_url: row.get(3)?,
+        })
+    ).map_err(|e| e.to_string())?;
+
+    Ok(Some(user))
+}
+
 #[tauri::command]
 pub async fn save_auth_account(
     db_state: tauri::State<'_, DbState>,
+    session: tauri::State<'_, CurrentSession>,
     provider: String,
     token: String,
 ) -> Result<UserProfile, String> {
+    let user_id = {
+        let session_id = session.0.lock().map_err(|e| e.to_string())?;
+        session_id.clone().ok_or("No active application session")?
+    };
+
     let profile = authenticate_git_provider(provider.clone(), token.clone()).await?;
 
     crate::integrations::auth::save_token(&provider, &profile.username, &token)?;
@@ -767,21 +927,24 @@ pub async fn save_auth_account(
     {
         let conn = db_state.0.lock().map_err(|e| e.to_string())?;
         
-        // Ensure at least one workspace exists
-        conn.execute(
-            "INSERT INTO workspaces (id, name) VALUES (?1, ?2) ON CONFLICT(id) DO NOTHING",
-            params!["default", "Main Workspace"],
-        ).map_err(|e| e.to_string())?;
+        // Find default workspace for this user
+        let _workspace_id: String = conn.query_row(
+            "SELECT id FROM workspaces WHERE user_id = ?1 LIMIT 1",
+            params![user_id],
+            |row| row.get(0)
+        ).map_err(|_| "No workspace found for user".to_string())?;
 
         conn.execute(
-            "INSERT INTO accounts (id, provider, username, display_name, avatar_url)
-             VALUES (?1, ?2, ?3, ?4, ?5)
+            "INSERT INTO accounts (id, user_id, provider, username, display_name, avatar_url)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
              ON CONFLICT(provider, username) DO UPDATE SET
+                user_id = excluded.user_id,
                 display_name = excluded.display_name,
                 avatar_url = excluded.avatar_url,
                 authenticated_at = CURRENT_TIMESTAMP",
             params![
                 profile.id,
+                user_id,
                 profile.provider,
                 profile.username,
                 profile.display_name,
@@ -800,16 +963,27 @@ pub async fn sync_repositories(
     db_state: tauri::State<'_, DbState>,
     account_id: String,
 ) -> Result<(), String> {
-    let (provider, username) = {
+    let (provider, username, workspace_id) = {
         let conn = db_state.0.lock().map_err(|e| e.to_string())?;
-        let mut stmt = conn.prepare("SELECT provider, username FROM accounts WHERE id = ?1")
+        let mut stmt = conn.prepare("SELECT provider, username, user_id FROM accounts WHERE id = ?1")
             .map_err(|e| e.to_string())?;
         
-        let res: (String, String) = stmt.query_row(
+        let (provider, username, user_id): (String, String, Option<String>) = stmt.query_row(
             params![account_id],
-            |row| Ok((row.get(0)?, row.get(1)?))
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?))
         ).map_err(|_| "Account not found in local cache".to_string())?;
-        res
+
+        let workspace_id = if let Some(ref uid) = user_id {
+            conn.query_row(
+                "SELECT id FROM workspaces WHERE user_id = ?1 LIMIT 1",
+                params![uid],
+                |row| row.get::<_, String>(0)
+            ).unwrap_or_else(|_| "default".to_string())
+        } else {
+            "default".to_string()
+        };
+
+        (provider, username, workspace_id)
     };
 
     let token = crate::integrations::auth::get_token(&provider, &username)?;
@@ -829,7 +1003,7 @@ pub async fn sync_repositories(
             id, account_id, workspace_id, name, full_name, owner, description, visibility, is_private,
             default_branch, clone_url, html_url, ssh_url, size, language,
             organization, permissions, is_favorite, repo_group, last_updated_at
-         ) VALUES (?1, ?2, 'default', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, 0, NULL, ?17)
+         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 0, NULL, ?18)
          ON CONFLICT(id) DO UPDATE SET
             name = excluded.name,
             full_name = excluded.full_name,
@@ -855,6 +1029,7 @@ pub async fn sync_repositories(
         stmt_insert.execute(params![
             r.id,
             account_id,
+            workspace_id,
             r.name,
             r.full_name,
             r.owner,
@@ -895,12 +1070,18 @@ pub async fn sync_repositories(
 #[tauri::command]
 pub async fn get_cached_repositories(
     db_state: tauri::State<'_, DbState>,
+    session: tauri::State<'_, CurrentSession>,
     search: Option<String>,
     provider: Option<String>,
     visibility: Option<String>,
     group: Option<String>,
     favorites_only: Option<bool>,
 ) -> Result<Vec<CachedRepo>, String> {
+    let user_id = {
+        let session_id = session.0.lock().map_err(|e| e.to_string())?;
+        session_id.clone().ok_or("No active application session")?
+    };
+
     let conn = db_state.0.lock().map_err(|e| e.to_string())?;
     
     let mut sql = "
@@ -910,10 +1091,10 @@ pub async fn get_cached_repositories(
                r.repo_group, r.last_updated_at, r.last_synced_at
         FROM repositories r
         JOIN accounts a ON r.account_id = a.id
-        WHERE 1=1
+        WHERE a.user_id = ?
     ".to_string();
 
-    let mut query_params: Vec<String> = Vec::new();
+    let mut query_params: Vec<String> = vec![user_id];
 
     if let Some(ref s) = search {
         if !s.trim().is_empty() {
@@ -1024,12 +1205,20 @@ pub struct CachedAccount {
 }
 
 #[tauri::command]
-pub fn get_accounts(db_state: tauri::State<'_, DbState>) -> Result<Vec<CachedAccount>, String> {
+pub fn get_accounts(
+    db_state: tauri::State<'_, DbState>,
+    session: tauri::State<'_, CurrentSession>,
+) -> Result<Vec<CachedAccount>, String> {
+    let user_id = {
+        let session_id = session.0.lock().map_err(|e| e.to_string())?;
+        session_id.clone().ok_or("No active application session")?
+    };
+
     let conn = db_state.0.lock().map_err(|e| e.to_string())?;
-    let mut stmt = conn.prepare("SELECT id, provider, username, display_name, avatar_url, authenticated_at FROM accounts ORDER BY authenticated_at DESC")
+    let mut stmt = conn.prepare("SELECT id, provider, username, display_name, avatar_url, authenticated_at FROM accounts WHERE user_id = ?1 ORDER BY authenticated_at DESC")
         .map_err(|e| e.to_string())?;
     
-    let rows = stmt.query_map([], |row| {
+    let rows = stmt.query_map(params![user_id], |row| {
         Ok(CachedAccount {
             id: row.get(0)?,
             provider: row.get(1)?,
@@ -1139,6 +1328,144 @@ pub async fn clone_repository(
         Err(err)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::init_db;
+    use std::sync::Mutex;
+    use std::path::PathBuf;
+    use tauri::Manager;
+
+    #[test]
+    fn test_register_and_login() {
+        tauri::async_runtime::block_on(async {
+            let test_dir = PathBuf::from("./test_data_dir");
+            let _ = std::fs::remove_dir_all(&test_dir);
+            let conn = init_db(test_dir.clone()).unwrap();
+            let db_state = DbState(Mutex::new(conn));
+            let session = CurrentSession(Mutex::new(None));
+
+            let app = tauri::test::mock_app();
+            app.manage(db_state);
+            app.manage(session);
+
+            let state = app.state::<DbState>();
+            let sess_state = app.state::<CurrentSession>();
+
+            let email = "Test@Example.com".to_string();
+            let password = "my_secure_password".to_string();
+
+            // Register
+            let user = register_user(state.clone(), sess_state.clone(), email.clone(), password.clone()).await.unwrap();
+            assert_eq!(user.email, email.to_lowercase());
+
+            // Login with exact casing
+            let logged_in = login_user(state.clone(), sess_state.clone(), email.clone(), password.clone()).await.unwrap();
+            assert_eq!(logged_in.email, email.to_lowercase());
+
+            // Login with lowercase casing
+            let login_lower = login_user(state.clone(), sess_state.clone(), "test@example.com".to_string(), password.clone()).await;
+            assert!(login_lower.is_ok(), "Login with lowercase email should succeed");
+
+            // Clean up
+            let _ = std::fs::remove_dir_all(&test_dir);
+        });
+    }
+
+    #[test]
+    fn test_legacy_data_migration() {
+        tauri::async_runtime::block_on(async {
+            let test_dir = PathBuf::from("./test_data_dir_legacy");
+            let _ = std::fs::remove_dir_all(&test_dir);
+            std::fs::create_dir_all(&test_dir).unwrap();
+            
+            let db_path = test_dir.join("platform_state.db");
+            let conn = rusqlite::Connection::open(&db_path).unwrap();
+            
+            // Create legacy tables (before authentication was added)
+            conn.execute(
+                "CREATE TABLE workspaces (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )",
+                [],
+            ).unwrap();
+            conn.execute(
+                "CREATE TABLE accounts (
+                    id TEXT PRIMARY KEY,
+                    provider TEXT NOT NULL,
+                    username TEXT NOT NULL,
+                    authenticated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )",
+                [],
+            ).unwrap();
+            conn.execute(
+                "CREATE TABLE repositories (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    clone_url TEXT NOT NULL,
+                    html_url TEXT NOT NULL,
+                    ssh_url TEXT NOT NULL,
+                    default_branch TEXT NOT NULL,
+                    visibility TEXT NOT NULL,
+                    size INTEGER NOT NULL
+                )",
+                [],
+            ).unwrap();
+
+            // Run the app's db initialization which runs migrate_schema
+            drop(conn);
+            let conn = init_db(test_dir.clone()).unwrap();
+
+            // Now tables have been migrated, and workspaces / accounts columns exist and are nullable!
+            // Let's insert legacy data (where user_id is NULL)
+            conn.execute(
+                "INSERT INTO workspaces (id, name) VALUES ('legacy-ws', 'Legacy Workspace')",
+                [],
+            ).unwrap();
+            conn.execute(
+                "INSERT INTO accounts (id, provider, username) VALUES ('legacy-acc', 'github', 'legacy-user')",
+                [],
+            ).unwrap();
+
+            let db_state = DbState(Mutex::new(conn));
+            let session = CurrentSession(Mutex::new(None));
+
+            let app = tauri::test::mock_app();
+            app.manage(db_state);
+            app.manage(session);
+
+            let state = app.state::<DbState>();
+            let sess_state = app.state::<CurrentSession>();
+
+            // Register
+            let user = register_user(state.clone(), sess_state.clone(), "migration@example.com".to_string(), "password123".to_string()).await.unwrap();
+
+            // Verify they were migrated
+            let conn_ref = state.0.lock().unwrap();
+            let ws_user_id: Option<String> = conn_ref.query_row(
+                "SELECT user_id FROM workspaces WHERE id = 'legacy-ws'",
+                [],
+                |row| row.get(0)
+            ).unwrap();
+            let acc_user_id: Option<String> = conn_ref.query_row(
+                "SELECT user_id FROM accounts WHERE id = 'legacy-acc'",
+                [],
+                |row| row.get(0)
+            ).unwrap();
+
+            assert_eq!(ws_user_id, Some(user.id.clone()));
+            assert_eq!(acc_user_id, Some(user.id.clone()));
+
+            // Clean up
+            let _ = std::fs::remove_dir_all(&test_dir);
+        });
+    }
+}
+
+
 
 
 

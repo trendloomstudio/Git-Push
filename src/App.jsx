@@ -45,6 +45,36 @@ const I = {
 const getFolderName = (p) => { if (!p) return ""; const parts = p.split(/[/\\]/); return parts[parts.length - 1] || p; };
 const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
 
+/**
+ * Parses a provider-specific permission string into a standardized object.
+ * Format: "admin:true,push:true,pull:true" or "access_level:40"
+ */
+const parsePermissions = (permStr) => {
+  const p = { admin: false, write: false, read: true, owner: false, label: "Read Only" };
+  if (!permStr) return p;
+
+  if (permStr.includes("admin:")) {
+    // GitHub format
+    p.admin = permStr.includes("admin:true");
+    p.write = permStr.includes("push:true");
+    p.read = permStr.includes("pull:true");
+    if (p.admin) p.label = "Administrator";
+    else if (p.write) p.label = "Read & Write";
+  } else if (permStr.includes("access_level:")) {
+    // GitLab format (20=reporter/read, 30=developer/write, 40=maintainer, 50=owner)
+    const level = parseInt(permStr.split(":")[1] || "0", 10);
+    p.read = level >= 20;
+    p.write = level >= 30;
+    p.admin = level >= 40;
+    p.owner = level >= 50;
+    if (p.owner) p.label = "Owner";
+    else if (p.admin) p.label = "Maintainer";
+    else if (p.write) p.label = "Developer";
+    else if (p.read) p.label = "Reporter";
+  }
+  return p;
+};
+
 // ─── DiffModal ────────────────────────────────────────────────────────────
 function DiffModal({ repo, filePath, onClose }) {
   const [diff, setDiff] = useState("");
@@ -112,7 +142,22 @@ function FileChanges({ repo, onLog }) {
 }
 
 // ─── DeployView ───────────────────────────────────────────────────────────
-function DeployView({ repo, logs, onLog }) {
+// ─── Constants ──────────────────────────────────────────────────────────
+const DEFAULT_TEMPLATES = [
+  "feat: ",
+  "fix: ",
+  "docs: ",
+  "refactor: ",
+  "chore: ",
+  "test: ",
+  "style: ",
+  "perf: ",
+  "ci: ",
+  "build: "
+];
+
+// ─── DeployView ───────────────────────────────────────────────────────────
+function DeployView({ repo, activeAccount, logs, onLog }) {
   const [message, setMessage] = useState("");
   const [commitStatus, setCommitStatus] = useState("idle"); // idle | processing | done | failed
   const [pushStatus, setPushStatus] = useState("idle");     // idle | processing | success | failed
@@ -124,8 +169,14 @@ function DeployView({ repo, logs, onLog }) {
   const [verifyError, setVerifyError] = useState("");
   const [savedRemote, setSavedRemote] = useState("");
   const [repoStatus, setRepoStatus] = useState(null);
-  const [templates, setTemplates] = useState(() => ls.get("commit_templates", []));
+  const [templates, setTemplates] = useState(() => {
+    const saved = ls.get("commit_templates", []);
+    const sanitized = Array.isArray(saved) ? saved.filter(t => typeof t === "string") : [];
+    // Combine defaults and custom, ensuring uniqueness
+    return [...new Set([...sanitized, ...DEFAULT_TEMPLATES])];
+  });
   const [pendingCommits, setPendingCommits] = useState([]);
+  const [cachedRepo, setCachedRepo] = useState(null);
   const consoleRef = useRef(null);
 
   const PROTECTED_BRANCHES = ["main", "master", "production", "prod", "release"];
@@ -140,6 +191,14 @@ function DeployView({ repo, logs, onLog }) {
       // fetch commits ahead of remote = pending pushes
       const history = await invoke("get_commit_history", { path: repo, limit: 20 });
       setPendingCommits(history.slice(0, st.ahead));
+
+      // Fetch cached metadata for permissions
+      const allCached = await invoke("get_cached_repositories", {});
+      const matched = allCached.find(r => {
+        // Simple heuristic: match by name or remote
+        return repo.toLowerCase().endsWith(r.name.toLowerCase()) || (st.remote && st.remote.includes(r.full_name));
+      });
+      setCachedRepo(matched);
     } catch (_) {}
   }, [repo]);
 
@@ -186,17 +245,7 @@ function DeployView({ repo, logs, onLog }) {
     if (!repo || !message.trim()) return;
     setCommitStatus("processing");
     try {
-      // git add .
       onLog({ step: "git add .", output: "Staging all changes…", success: true });
-      // We call git_push but it will stop at commit — but better to have dedicated commands
-      // Use undo trick: invoke git add + git commit separately via shell plugin isn't available
-      // Use git_push with a special flag — instead just call git_push and intercept
-      // Actually: invoke git_push runs add+commit+push atomically. We need separate calls.
-      // Since we don't have separate add/commit commands, we'll add them to Rust.
-      // For now: use git_push but only up to commit by handling the results array.
-      // The cleanest path: add stage_and_commit command. Let's call the existing git_push
-      // but rename the UX so commit = stage+commit only, push = explicit push.
-      // We'll invoke a new "stage_and_commit" command added to Rust.
       const result = await invoke("stage_and_commit", { path: repo, message });
       onLog({ step: "git add .", output: result.add_output, success: result.add_success });
       onLog({ step: "git commit", output: result.commit_output, success: result.commit_success });
@@ -204,6 +253,7 @@ function DeployView({ repo, logs, onLog }) {
         setCommitStatus("done");
         setPushStatus("idle");
         await refreshStatus();
+        setMessage(""); // Clear message after successful commit
       } else {
         setCommitStatus("failed");
       }
@@ -249,19 +299,39 @@ function DeployView({ repo, logs, onLog }) {
 
   const saveTemplate = () => {
     if (!message.trim()) return;
-    const updated = [...templates, message.trim()].slice(-10);
-    setTemplates(updated); ls.set("commit_templates", updated);
+    setTemplates(prev => {
+      const updated = [message.trim(), ...prev.filter(t => t !== message.trim())].slice(0, 20);
+      ls.set("commit_templates", updated.filter(t => !DEFAULT_TEMPLATES.includes(t)));
+      return updated;
+    });
+    alert("Template saved!");
   };
 
+  const clearTemplates = () => {
+    if (!window.confirm("Clear all custom templates? Default templates will remain.")) return;
+    ls.set("commit_templates", []);
+    setTemplates(DEFAULT_TEMPLATES);
+  };
+
+
   const isProtectedBranch = PROTECTED_BRANCHES.includes((repoStatus?.branch || "").toLowerCase());
-  const canCommit = repo && message.trim() && commitStatus !== "processing" && pushStatus !== "processing";
-  const canPush = repo && isVerified && commitStatus !== "processing" && pushStatus !== "processing";
+  const perms = parsePermissions(cachedRepo?.permissions);
+  const canCommit = repo && message.trim() && commitStatus !== "processing" && pushStatus !== "processing" && perms.write;
+  const canPush = repo && isVerified && commitStatus !== "processing" && pushStatus !== "processing" && perms.write;
 
   return (
     <div className="view-layout">
       <section className="panel">
         <div className="panel-header-row">
-          <div className="panel-header"><h2>Deploy</h2><p>Commit and push to remote</p></div>
+          <div className="panel-header">
+            <h2>Deploy</h2>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <p>Commit and push to remote</p>
+              {cachedRepo && (
+                <span className={`chip ${perms.write ? "chip-ok" : "chip-mute"}`} style={{ fontSize: 9 }}>{perms.label}</span>
+              )}
+            </div>
+          </div>
           {repo && <button className="btn-sm" onClick={() => invoke("open_in_vscode", { path: repo })} title="Open in VS Code">VS Code</button>}
         </div>
 
@@ -328,9 +398,22 @@ function DeployView({ repo, logs, onLog }) {
             <span className={`char-count ${message.length > 400 ? "warn" : ""}`}>{message.length}/500</span>
           </div>
           <div className="commit-toolbar">
-            <select value="" onChange={e => { if (e.target.value) setMessage(e.target.value); }} style={{ flex: 1 }}>
+            <select value="" onChange={e => { 
+              if (e.target.value === "CLEAR_ALL") { clearTemplates(); }
+              else if (e.target.value) setMessage(e.target.value); 
+            }} style={{ flex: 1 }}>
               <option value="">Load template…</option>
-              {templates.map((t, i) => <option key={i} value={t}>{t.slice(0, 50)}</option>)}
+              <optgroup label="System Defaults">
+                {DEFAULT_TEMPLATES.map(t => <option key={t} value={t}>{t}</option>)}
+              </optgroup>
+              {templates.some(t => !DEFAULT_TEMPLATES.includes(t)) && (
+                <optgroup label="Custom Templates">
+                  {templates.filter(t => !DEFAULT_TEMPLATES.includes(t)).map((t, i) => (
+                    <option key={i} value={t}>{t.slice(0, 50)}{t.length > 50 ? "…" : ""}</option>
+                  ))}
+                </optgroup>
+              )}
+              <option value="CLEAR_ALL">⚠ Clear custom templates…</option>
             </select>
             <button className="btn-sm" onClick={saveTemplate} title="Save as template">{I.upload} Save</button>
           </div>
@@ -353,9 +436,10 @@ function DeployView({ repo, logs, onLog }) {
               className={`btn-commit ${commitStatus}`}
               onClick={handleCommit}
               disabled={!canCommit}
+              title={!perms.write ? "You do not have write permissions for this repository." : ""}
             >
               {commitStatus === "processing" && <><span className="spinner" /> Committing…</>}
-              {commitStatus === "idle" && "Create Commit"}
+              {commitStatus === "idle" && (perms.write ? "Create Commit" : "Read Only Mode")}
               {commitStatus === "done" && "✓ Committed — Commit Again"}
               {commitStatus === "failed" && "✗ Commit Failed — Retry"}
             </button>
@@ -370,9 +454,10 @@ function DeployView({ repo, logs, onLog }) {
               className={`btn-push-repo ${pushStatus} ${isProtectedBranch ? "protected" : ""}`}
               onClick={handlePush}
               disabled={!canPush}
+              title={!perms.write ? "You do not have write permissions for this repository." : ""}
             >
               {pushStatus === "processing" && <><span className="spinner" /> Pushing…</>}
-              {pushStatus === "idle" && (isProtectedBranch ? `⚠ Push Repository (${repoStatus?.branch})` : "Push Repository")}
+              {pushStatus === "idle" && (perms.write ? (isProtectedBranch ? `⚠ Push Repository (${repoStatus?.branch})` : "Push Repository") : "Push Disabled")}
               {pushStatus === "success" && "✓ Push Successful"}
               {pushStatus === "failed" && "✗ Push Failed — Retry"}
             </button>
@@ -876,6 +961,7 @@ function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
   const [search, setSearch] = useState("");
   const [providerFilter, setProviderFilter] = useState("");
   const [visibilityFilter, setVisibilityFilter] = useState("");
+  const [permissionFilter, setPermissionFilter] = useState("");
   const [groupFilter, setGroupFilter] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -917,11 +1003,21 @@ function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
       if (groupFilter === "__none__") {
         filtered = res.filter(r => !r.repo_group);
       }
+      if (permissionFilter) {
+        filtered = filtered.filter(r => {
+          const p = parsePermissions(r.permissions);
+          if (permissionFilter === "admin") return p.admin || p.owner;
+          if (permissionFilter === "owner") return p.owner;
+          if (permissionFilter === "write") return p.write || p.admin || p.owner;
+          if (permissionFilter === "read") return p.read && !p.write;
+          return true;
+        });
+      }
       setCloudRepos(filtered);
     } catch (e) {
       console.error(e);
     }
-  }, [search, providerFilter, visibilityFilter, groupFilter, favoritesOnly]);
+  }, [search, providerFilter, visibilityFilter, permissionFilter, groupFilter, favoritesOnly]);
 
   const loadGroups = useCallback(async () => {
     try {
@@ -1038,6 +1134,14 @@ function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
           <option value="private">Private</option>
         </select>
 
+        <select value={permissionFilter} onChange={e=>setPermissionFilter(e.target.value)} style={{ flex: "1 1 100px", padding: "6px", borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 12 }}>
+          <option value="">All Access Levels</option>
+          <option value="read">Read Only</option>
+          <option value="write">Writable</option>
+          <option value="admin">Administrator</option>
+          <option value="owner">Owned</option>
+        </select>
+
         <select value={groupFilter} onChange={e=>setGroupFilter(e.target.value)} style={{ flex: "1 1 100px", padding: "6px", borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 12 }}>
           <option value="">All Groups</option>
           <option value="__none__">Ungrouped</option>
@@ -1127,7 +1231,8 @@ function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                           <span style={{ fontWeight: 600, fontSize: 13, textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>{r.name}</span>
                           <span className="chip" style={{ fontSize: 9, textTransform: "uppercase" }}>{r.visibility}</span>
-                          {r.repo_group && <span className="chip chip-info" style={{ fontSize: 9, background: "rgba(168, 85, 247, 0.15)", color: "#c084fc" }}>{r.repo_group}</span>}
+                          <span className={`chip ${parsePermissions(r.permissions).write ? "chip-ok" : "chip-mute"}`} style={{ fontSize: 9 }}>{parsePermissions(r.permissions).label}</span>
+                          {r.repo_group && <span className="chip chip-info" style={{ fontSize: 9, background: "rgba(168,85,247,0.15)", color: "#c084fc" }}>{r.repo_group}</span>}
                         </div>
                         <div style={{ fontSize: 10, color: "var(--text-muted)" }}>{r.full_name}</div>
                       </div>
@@ -1726,6 +1831,83 @@ function ContactView() {
 }
 
 // ─── LoginView ────────────────────────────────────────────────────────────
+// ─── AuthView (Application Level) ──────────────────────────────────────────
+function AuthView({ onAuthSuccess }) {
+  const [isLogin, setIsLogin] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const command = isLogin ? "login_user" : "register_user";
+      const user = await invoke(command, { email, password });
+      onAuthSuccess(user);
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="login-screen">
+      <div className="login-glow-left" />
+      <div className="login-glow-right" />
+      
+      <div className="login-card" style={{ maxWidth: 400 }}>
+        <div className="login-logo-row" style={{ marginBottom: 30 }}>
+          <div className="login-logo-mark" style={{ background: "var(--primary-gradient)", color: "#fff" }}>{I.logo}</div>
+          <div>
+            <h1 className="login-logo-name" style={{ fontSize: 22 }}>Git Push Studio</h1>
+            <p className="login-logo-tagline">Primary Application Account</p>
+          </div>
+        </div>
+
+        <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", marginBottom: 8 }}>
+          {isLogin ? "Sign In" : "Create Account"}
+        </h2>
+        <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 24 }}>
+          {isLogin ? "Access your studio workspace and connected providers." : "Start your local-first Git automation journey."}
+        </p>
+
+        {error && <div className="login-error-banner" style={{ marginBottom: 16 }}>{error}</div>}
+
+        <form className="login-form" onSubmit={handleSubmit}>
+          <div className="login-field">
+            <label>Email Address</label>
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" required autoFocus />
+          </div>
+          <div className="login-field">
+            <label>Password</label>
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
+          </div>
+
+          <button className="login-btn-primary" type="submit" disabled={loading}>
+            {loading ? <div className="spinner-sm" style={{ marginRight: 8 }} /> : null}
+            {isLogin ? "Login" : "Register"}
+          </button>
+        </form>
+
+        <div style={{ marginTop: 20, textAlign: "center", fontSize: 13, color: "var(--text-dim)" }}>
+          {isLogin ? "New to the Studio?" : "Already have an account?"}
+          <button 
+            onClick={() => { setIsLogin(!isLogin); setError(""); }}
+            style={{ background: "none", border: "none", color: "var(--primary)", fontWeight: 600, marginLeft: 6, cursor: "pointer" }}
+          >
+            {isLogin ? "Create Account" : "Login Instead"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── OnboardingView ───────────────────────────────────────────────────────
 function OnboardingView({ onLogin }) {
   const [step, setStep] = useState("welcome"); // welcome, auth, sync, done
@@ -2019,10 +2201,11 @@ function OnboardingView({ onLogin }) {
 
 
 // ─── DashboardView ────────────────────────────────────────────────────────
-function DashboardView({ repo, recentRepos, onSelectRepo, logs, onLog }) {
+function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, onLog }) {
   const [recentCommits, setRecentCommits] = useState([]);
   const [branch, setBranch] = useState("");
   const [repoStatus, setRepoStatus] = useState(null);
+  const [cachedRepo, setCachedRepo] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const refreshDashboard = useCallback(async () => {
@@ -2035,6 +2218,13 @@ function DashboardView({ repo, recentRepos, onSelectRepo, logs, onLog }) {
       setRecentCommits(history);
       const bs = await invoke("list_branches", { path: repo });
       setBranch(bs.find(b=>b.current)?.name || "");
+
+      // Fetch cached metadata for permissions
+      const allCached = await invoke("get_cached_repositories", {});
+      const matched = allCached.find(r => {
+        return repo.toLowerCase().endsWith(r.name.toLowerCase()) || (st.remote && st.remote.includes(r.full_name));
+      });
+      setCachedRepo(matched);
     } catch (e) {
       console.error(e);
     } finally {
@@ -2079,6 +2269,14 @@ function DashboardView({ repo, recentRepos, onSelectRepo, logs, onLog }) {
               <span className="stat-label">Active Branch</span>
               <span className="stat-val branch-name">{branch || "None"}</span>
             </div>
+            {cachedRepo && (
+              <div className="stat-item">
+                <span className="stat-label">Access Level</span>
+                <span className={`stat-val ${parsePermissions(cachedRepo.permissions).write ? "chip-ok" : ""}`} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: "var(--bg-hover)" }}>
+                  {parsePermissions(cachedRepo.permissions).label}
+                </span>
+              </div>
+            )}
             {repoStatus && (
               <>
                 <div className="stat-item">
@@ -2132,6 +2330,30 @@ function DashboardView({ repo, recentRepos, onSelectRepo, logs, onLog }) {
               )
             ) : (
               <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Loading repository status…</span>
+            )}
+          </div>
+        </div>
+
+        {/* Connected Accounts Card */}
+        <div className="dashboard-card">
+          <h3 className="card-title">Connected Identity</h3>
+          <div className="account-summary-card">
+            {activeAccount ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                {activeAccount.avatar_url ? (
+                  <img src={activeAccount.avatar_url} alt="" style={{ width: 40, height: 40, borderRadius: "50%" }} />
+                ) : (
+                  <div style={{ width: 40, height: 40, borderRadius: "50%", background: "var(--primary-gradient)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700 }}>
+                    {activeAccount.username[0].toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 700 }}>{activeAccount.display_name || activeAccount.username}</div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{activeAccount.provider} · {activeAccount.username}</div>
+                </div>
+              </div>
+            ) : (
+              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>No accounts connected</span>
             )}
           </div>
         </div>
@@ -2200,8 +2422,9 @@ function DashboardView({ repo, recentRepos, onSelectRepo, logs, onLog }) {
 
 // ─── App Shell ────────────────────────────────────────────────────────────
 export default function App() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(null); // Application User
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [repo, setRepo] = useState("");
   const [recentRepos, setRecentRepos] = useState(() => ls.get("recent_repos", []));
@@ -2219,12 +2442,12 @@ export default function App() {
       const list = await invoke("get_accounts");
       if (list && list.length > 0) {
         setActiveAccount(list[0]);
+        setNeedsOnboarding(false);
       } else {
         setActiveAccount(null);
-        setUser(null);
-        ls.set("auth_user", null);
+        setNeedsOnboarding(true);
       }
-    } catch {}
+    } catch (e) { console.error(e); }
   }, []);
 
   const loadBranches = useCallback(async (path) => {
@@ -2257,21 +2480,12 @@ export default function App() {
       }
 
       try {
-        const accountsList = await invoke("get_accounts");
-        if (accountsList && accountsList.length > 0) {
-          const githubAcc = accountsList.find(a => a.provider === "github") || accountsList[0];
-          try {
-            const profile = await invoke("validate_account", { accountId: githubAcc.id });
-            setUser(profile);
-            ls.set("auth_user", profile);
-          } catch (err) {
-            console.warn("Session validation failed:", err);
-            setUser(null);
-            ls.set("auth_user", null);
-          }
+        const currentUser = await invoke("get_current_user");
+        if (currentUser) {
+          setUser(currentUser);
+          await loadActiveAccount();
         } else {
           setUser(null);
-          ls.set("auth_user", null);
         }
       } catch (e) {
         console.error("Startup auth check failed:", e);
@@ -2279,7 +2493,7 @@ export default function App() {
         setCheckingAuth(false);
       }
     })();
-  }, []);
+  }, [loadActiveAccount]);
 
   // Apply theme
   useEffect(() => {
@@ -2386,16 +2600,14 @@ export default function App() {
 
   const handleSignOut = useCallback(async () => {
     try {
-      const accountsList = await invoke("get_accounts");
-      for (const acc of accountsList) {
-        await invoke("disconnect_account", { accountId: acc.id });
-      }
+      await invoke("logout_user");
       ls.set("auth_user", null);
       ls.set("recent_repos", []);
       setUser(null);
       setActiveAccount(null);
       setRepo("");
       setRecentRepos([]);
+      setNeedsOnboarding(false);
     } catch (e) {
       console.error("Sign out failed:", e);
     }
@@ -2434,7 +2646,11 @@ export default function App() {
   }
 
   if (!user) {
-    return <OnboardingView onLogin={(usr) => setUser(usr)} />;
+    return <AuthView onAuthSuccess={(usr) => { setUser(usr); loadActiveAccount(); }} />;
+  }
+
+  if (needsOnboarding) {
+    return <OnboardingView onLogin={() => loadActiveAccount()} />;
   }
 
   return (
@@ -2502,8 +2718,8 @@ export default function App() {
       </aside>
 
       <main className="main">
-        {activeTab==="dashboard"    && <DashboardView repo={repo} recentRepos={recentRepos} onSelectRepo={selectRepo} logs={logs} onLog={onLog} />}
-        {activeTab==="deploy"       && <DeployView repo={repo} logs={logs} onLog={onLog} />}
+        {activeTab==="dashboard"    && <DashboardView repo={repo} recentRepos={recentRepos} onSelectRepo={selectRepo} activeAccount={activeAccount} logs={logs} onLog={onLog} />}
+        {activeTab==="deploy"       && <DeployView repo={repo} activeAccount={activeAccount} logs={logs} onLog={onLog} />}
         {activeTab==="history"      && <HistoryView repo={repo} onLog={onLog} />}
         {activeTab==="branches"     && <BranchesView repo={repo} onLog={onLog} />}
         {activeTab==="stash"        && <StashView repo={repo} onLog={onLog} />}

@@ -55,9 +55,6 @@ export default function HowItWorks() {
         </div>
 
         <div className="relative">
-          {/* Connector Line (Desktop) */}
-          <div className="absolute top-1/2 left-0 right-0 hidden h-0.5 -translate-y-1/2 bg-zinc-200 dark:bg-zinc-800 lg:block" />
-          
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             {steps.map((step, index) => (
               <motion.div
@@ -68,6 +65,15 @@ export default function HowItWorks() {
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="relative flex flex-col items-center text-center group"
               >
+                {/* Connector Line (Desktop / Tablet) */}
+                {index < steps.length - 1 && (
+                  <div
+                    className={`absolute top-8 -translate-y-1/2 left-1/2 w-[calc(100%+2rem)] h-0.5 bg-zinc-200 dark:bg-zinc-800 z-0 hidden ${
+                      index === 2 ? "lg:hidden xl:block" : "lg:block"
+                    }`}
+                  />
+                )}
+
                 <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full border-4 border-zinc-50 bg-black text-white dark:border-zinc-900 dark:bg-white dark:text-black transition-transform group-hover:scale-110">
                   <step.icon size={24} />
                   <div className="absolute -top-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-black dark:bg-zinc-700 dark:text-white">

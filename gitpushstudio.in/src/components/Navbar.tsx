@@ -6,10 +6,10 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
-  { name: "Features", href: "#features" },
-  { name: "Integrations", href: "#integrations" },
-  { name: "Roadmap", href: "#roadmap" },
-  { name: "FAQ", href: "#faq" },
+  { name: "Features", href: "/features" },
+  { name: "Integrations", href: "/integrations" },
+  { name: "Roadmap", href: "/roadmap" },
+  { name: "FAQ", href: "/faq" },
 ];
 
 export default function Navbar() {
@@ -21,9 +21,7 @@ export default function Navbar() {
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center">
             <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white dark:bg-white dark:text-black">
-                <span className="font-bold">GP</span>
-              </div>
+              <img src="/logo.svg" alt="Git Push Studio Logo" className="h-8 w-8 rounded-lg" />
               <span className="text-xl font-bold tracking-tight">Git Push Studio</span>
             </Link>
           </div>
@@ -47,7 +45,7 @@ export default function Navbar() {
                   <Terminal size={20} />
                 </Link>
                 <Link
-                  href="#download"
+                  href="/download"
                   className="inline-flex items-center justify-center rounded-full bg-black px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
                 >
                   Download
@@ -88,7 +86,7 @@ export default function Navbar() {
               ))}
               <div className="mt-4 flex flex-col gap-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
                 <Link
-                  href="#download"
+                  href="/download"
                   onClick={() => setIsOpen(false)}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3 font-medium text-white dark:bg-white dark:text-black"
                 >

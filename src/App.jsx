@@ -37,6 +37,8 @@ const I = {
   user: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
   upload: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>,
   x: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  clock: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+  dashboard: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>,
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -1408,9 +1410,189 @@ function ContactView() {
   );
 }
 
+// ─── DashboardView ────────────────────────────────────────────────────────
+function DashboardView({ repo, recentRepos, onSelectRepo, logs, onLog }) {
+  const [recentCommits, setRecentCommits] = useState([]);
+  const [branch, setBranch] = useState("");
+  const [repoStatus, setRepoStatus] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const refreshDashboard = useCallback(async () => {
+    if (!repo) return;
+    setLoading(true);
+    try {
+      const st = await invoke("get_repo_status", { path: repo });
+      setRepoStatus(st);
+      const history = await invoke("get_commit_history", { path: repo, limit: 5 });
+      setRecentCommits(history);
+      const bs = await invoke("list_branches", { path: repo });
+      setBranch(bs.find(b=>b.current)?.name || "");
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [repo]);
+
+  useEffect(() => {
+    refreshDashboard();
+  }, [refreshDashboard]);
+
+  if (!repo) {
+    return (
+      <div className="dashboard-empty select-repo-prompt">
+        <div className="glow-effect" />
+        <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8 }}>Welcome to Git Push Studio</h2>
+        <p style={{ fontSize: 13, color: "var(--text-muted)", maxWidth: 400, margin: "0 auto 20px" }}>
+          Select or open a Git repository from the sidebar to view your repository overview and status.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="dashboard-view">
+      <div className="dashboard-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border)", paddingBottom: 14 }}>
+        <div>
+          <h2>Dashboard</h2>
+          <p className="setting-row-desc">Workspace overview for {getFolderName(repo)}</p>
+        </div>
+        <button className="btn-sm" onClick={refreshDashboard} disabled={loading}>
+          {I.refresh} Sync Overview
+        </button>
+      </div>
+      
+      <div className="dashboard-grid">
+        {/* Repo Status Card */}
+        <div className="dashboard-card">
+          <h3 className="card-title">Repository Status</h3>
+          <div className="stats-list">
+            <div className="stat-item">
+              <span className="stat-label">Active Branch</span>
+              <span className="stat-val branch-name">{branch || "None"}</span>
+            </div>
+            {repoStatus && (
+              <>
+                <div className="stat-item">
+                  <span className="stat-label">Modified files</span>
+                  <span className="stat-val" style={{ color: repoStatus.unstaged > 0 ? "var(--yellow)" : "var(--text)" }}>
+                    {repoStatus.unstaged}
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Staged changes</span>
+                  <span className="stat-val" style={{ color: repoStatus.staged > 0 ? "var(--blue)" : "var(--text)" }}>
+                    {repoStatus.staged}
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Commits Ahead (Local Only)</span>
+                  <span className="stat-val" style={{ color: repoStatus.ahead > 0 ? "var(--purple)" : "var(--text)" }}>
+                    {repoStatus.ahead}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Health Card */}
+        <div className="dashboard-card">
+          <h3 className="card-title">Repository Health</h3>
+          <div className="health-status">
+            {repoStatus ? (
+              repoStatus.clean && repoStatus.ahead === 0 ? (
+                <div className="health-ok">
+                  <div className="status-indicator success" />
+                  <div>
+                    <strong style={{ display: "block", marginBottom: 2 }}>In Sync</strong>
+                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Your repository is clean and perfectly matching the remote branch.</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="health-warn">
+                  <div className="status-indicator warning" />
+                  <div>
+                    <strong style={{ display: "block", marginBottom: 2 }}>Attention Needed</strong>
+                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                      {repoStatus.ahead > 0 
+                        ? `You have ${repoStatus.ahead} pending commits that need to be pushed.` 
+                        : "You have uncommitted modifications in your workspace."}
+                    </span>
+                  </div>
+                </div>
+              )
+            ) : (
+              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Loading repository status…</span>
+            )}
+          </div>
+        </div>
+
+        {/* Deployment Status Card */}
+        <div className="dashboard-card">
+          <h3 className="card-title">Deployment Status</h3>
+          <div className="deployment-status-card">
+            <div className="deployment-status-row">
+              <span className="stat-label">Pipeline Environment</span>
+              <span className="stat-val">Production</span>
+            </div>
+            <div className="deployment-status-row">
+              <span className="stat-label">Trigger Rule</span>
+              <span className="stat-val" style={{ color: "var(--text-muted)", fontSize: "12px" }}>Manual Push Only</span>
+            </div>
+            <div className="deployment-status-row">
+              <span className="stat-label">Last Run Status</span>
+              <span className="stat-val" style={{ color: "var(--green)", display: "flex", alignItems: "center", gap: "5px", fontWeight: 700 }}>
+                ● Active
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Repositories Card */}
+        <div className="dashboard-card">
+          <h3 className="card-title">Recent Repositories</h3>
+          <div className="recent-repos-list">
+            {recentRepos && recentRepos.filter(p => p !== repo).length > 0 ? (
+              recentRepos.filter(p => p !== repo).slice(0, 3).map((p, idx) => (
+                <div key={idx} className="recent-repo-item" onClick={() => onSelectRepo(p)}>
+                  <span className="recent-repo-item-name">{getFolderName(p)}</span>
+                  <span className="recent-repo-item-path" title={p}>{p}</span>
+                </div>
+              ))
+            ) : (
+              <span style={{ fontSize: 12, color: "var(--text-muted)" }}>No other recent repositories</span>
+            )}
+          </div>
+        </div>
+
+        {/* Activity Card */}
+        <div className="dashboard-card" style={{ gridColumn: "1 / -1" }}>
+          <h3 className="card-title">Recent Activity</h3>
+          <div className="activity-list">
+            {recentCommits.length === 0 ? (
+              <p style={{ fontSize: 12, color: "var(--text-muted)" }}>No recent commits found.</p>
+            ) : (
+              recentCommits.map(c => (
+                <div key={c.hash} className="activity-item" style={{ borderBottom: "1px solid var(--border)", paddingBottom: 8 }}>
+                  <span className="activity-hash">{c.short_hash}</span>
+                  <div className="activity-details">
+                    <span className="activity-msg">{c.message}</span>
+                    <span className="activity-meta">{c.author} · {c.date}</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── App Shell ────────────────────────────────────────────────────────────
 export default function App() {
-  const [activeTab, setActiveTab] = useState("deploy");
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [repo, setRepo] = useState("");
   const [recentRepos, setRecentRepos] = useState(() => ls.get("recent_repos", []));
   const [logs, setLogs] = useState([]);
@@ -1461,7 +1643,7 @@ export default function App() {
       setRepo(path);
       addToRecent(path);
       setLogs([]);
-      setActiveTab("deploy");
+      setActiveTab("dashboard");
       await loadBranches(path);
       // Auto-pull if enabled
       if (ls.get("auto_pull", false)) {
@@ -1510,6 +1692,7 @@ export default function App() {
   const folderName = getFolderName(repo);
 
   const NAV = [
+    { id:"dashboard",    label:"Dashboard",    icon:I.dashboard,section:null },
     { id:"deploy",       label:"Deploy",       icon:I.deploy,  section:null },
     { id:"history",      label:"History",      icon:I.history, section:null },
     { id:"branches",     label:"Branches",     icon:I.branch,  section:null },
@@ -1586,6 +1769,7 @@ export default function App() {
       </aside>
 
       <main className="main">
+        {activeTab==="dashboard"    && <DashboardView repo={repo} recentRepos={recentRepos} onSelectRepo={selectRepo} logs={logs} onLog={onLog} />}
         {activeTab==="deploy"       && <DeployView repo={repo} logs={logs} onLog={onLog} />}
         {activeTab==="history"      && <HistoryView repo={repo} onLog={onLog} />}
         {activeTab==="branches"     && <BranchesView repo={repo} onLog={onLog} />}

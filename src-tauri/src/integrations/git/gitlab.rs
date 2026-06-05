@@ -21,9 +21,28 @@ struct GitlabRepo {
     description: Option<String>,
     web_url: String,
     http_url_to_repo: String,
+    ssh_url_to_repo: Option<String>,
     visibility: String,
     default_branch: Option<String>,
     last_activity_at: String,
+    statistics: Option<GitlabStats>,
+    permissions: Option<GitlabPermissions>,
+}
+
+#[derive(Deserialize)]
+struct GitlabStats {
+    repository_size: u64,
+}
+
+#[derive(Deserialize)]
+struct GitlabPermissions {
+    project_access: Option<GitlabAccess>,
+    group_access: Option<GitlabAccess>,
+}
+
+#[derive(Deserialize)]
+struct GitlabAccess {
+    access_level: i32,
 }
 
 #[async_trait]
@@ -64,7 +83,7 @@ impl GitProvider for GitlabProvider {
         headers.insert(USER_AGENT, HeaderValue::from_static("GitPushStudio"));
         headers.insert(AUTHORIZATION, HeaderValue::from_str(&format!("Bearer {}", token)).map_err(|e| e.to_string())?);
 
-        let res = client.get("https://gitlab.com/api/v4/projects?membership=true&simple=true&order_by=last_activity_at&per_page=100")
+        let res = client.get("https://gitlab.com/api/v4/projects?membership=true&simple=false&statistics=true&order_by=last_activity_at&per_page=100")
             .headers(headers)
             .send()
             .await
@@ -76,16 +95,32 @@ impl GitProvider for GitlabProvider {
 
         let repos: Vec<GitlabRepo> = res.json().await.map_err(|e| e.to_string())?;
         
-        Ok(repos.into_iter().map(|r| RepoMetadata {
-            name: r.name,
-            full_name: r.path_with_namespace.clone(),
-            owner: r.path_with_namespace.split('/').next().unwrap_or("").to_string(),
-            description: r.description,
-            html_url: r.web_url,
-            clone_url: r.http_url_to_repo,
-            is_private: r.visibility != "public",
-            default_branch: r.default_branch.unwrap_or_else(|| "main".into()),
-            updated_at: r.last_activity_at,
+        Ok(repos.into_iter().map(|r| {
+            let perms_val = match r.permissions {
+                Some(p) => {
+                    let level = p.project_access.or(p.group_access).map(|a| a.access_level).unwrap_or(0);
+                    format!("access_level:{}", level)
+                }
+                None => "access_level:0".to_string(),
+            };
+            RepoMetadata {
+                id: r.id.to_string(),
+                name: r.name,
+                full_name: r.path_with_namespace.clone(),
+                owner: r.path_with_namespace.split('/').next().unwrap_or("").to_string(),
+                description: r.description,
+                html_url: r.web_url,
+                clone_url: r.http_url_to_repo,
+                ssh_url: r.ssh_url_to_repo.unwrap_or_default(),
+                is_private: r.visibility != "public",
+                visibility: r.visibility,
+                default_branch: r.default_branch.unwrap_or_else(|| "main".into()),
+                size: r.statistics.map(|s| s.repository_size / 1024).unwrap_or(0) as i64, // convert bytes to KB to match GitHub
+                language: None,
+                organization: r.path_with_namespace.split('/').next().map(|s| s.to_string()),
+                permissions: Some(perms_val),
+                updated_at: r.last_activity_at,
+            }
         }).collect())
     }
 }

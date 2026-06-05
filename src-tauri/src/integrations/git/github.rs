@@ -15,20 +15,33 @@ struct GithubUser {
 
 #[derive(Deserialize)]
 struct GithubRepo {
+    id: i64,
     name: String,
     full_name: String,
     owner: GithubRepoOwner,
     description: Option<String>,
     html_url: String,
     clone_url: String,
+    ssh_url: String,
     private: bool,
+    visibility: Option<String>,
     default_branch: String,
+    size: u64,
+    language: Option<String>,
+    permissions: Option<GithubPermissions>,
     updated_at: String,
 }
 
 #[derive(Deserialize)]
 struct GithubRepoOwner {
     login: String,
+}
+
+#[derive(Deserialize)]
+struct GithubPermissions {
+    admin: bool,
+    push: bool,
+    pull: bool,
 }
 
 #[async_trait]
@@ -81,16 +94,28 @@ impl GitProvider for GithubProvider {
 
         let repos: Vec<GithubRepo> = res.json().await.map_err(|e| e.to_string())?;
         
-        Ok(repos.into_iter().map(|r| RepoMetadata {
-            name: r.name,
-            full_name: r.full_name,
-            owner: r.owner.login,
-            description: r.description,
-            html_url: r.html_url,
-            clone_url: r.clone_url,
-            is_private: r.private,
-            default_branch: r.default_branch,
-            updated_at: r.updated_at,
+        Ok(repos.into_iter().map(|r| {
+            let perms_str = r.permissions.map(|p| {
+                format!("admin:{},push:{},pull:{}", p.admin, p.push, p.pull)
+            });
+            RepoMetadata {
+                id: r.id.to_string(),
+                name: r.name,
+                full_name: r.full_name,
+                owner: r.owner.login.clone(),
+                description: r.description,
+                html_url: r.html_url,
+                clone_url: r.clone_url,
+                ssh_url: r.ssh_url,
+                is_private: r.private,
+                visibility: r.visibility.unwrap_or_else(|| if r.private { "private" } else { "public" }.to_string()),
+                default_branch: r.default_branch,
+                size: r.size as i64,
+                language: r.language,
+                organization: Some(r.owner.login),
+                permissions: perms_str,
+                updated_at: r.updated_at,
+            }
         }).collect())
     }
 }

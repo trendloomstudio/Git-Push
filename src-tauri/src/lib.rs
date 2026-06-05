@@ -1,10 +1,23 @@
 mod commands;
+pub mod integrations;
+pub mod db;
+use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
+        .setup(|app| {
+            // Configure macOS native Keychain as the default credential store
+            let store = apple_native_keyring_store::keychain::Store::new().expect("failed to open Keychain store");
+            keyring_core::set_default_store(store);
+
+            let app_data_dir = app.path().app_data_dir().unwrap_or_else(|_| std::path::PathBuf::from("./data"));
+            let conn = db::init_db(app_data_dir).expect("failed to initialize SQLite database");
+            app.manage(db::DbState(std::sync::Mutex::new(conn)));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             // Repository
             commands::validate_git_repo,
@@ -15,6 +28,7 @@ pub fn run() {
             commands::get_git_remote,
             commands::set_git_remote,
             commands::verify_remote_access,
+            commands::authenticate_git_provider,
             // Branches
             commands::list_branches,
             commands::create_branch,
@@ -57,6 +71,16 @@ pub fn run() {
             commands::stage_and_commit,
             commands::push_only,
             commands::git_push,
+            // Sync & Auth Caching
+            commands::save_auth_account,
+            commands::sync_repositories,
+            commands::get_cached_repositories,
+            commands::toggle_repo_favorite,
+            commands::update_repo_group,
+            commands::disconnect_account,
+            commands::get_accounts,
+            commands::validate_account,
+            commands::clone_repository,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

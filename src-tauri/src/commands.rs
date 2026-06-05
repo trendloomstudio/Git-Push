@@ -2,6 +2,10 @@ use std::path::Path;
 use std::process::Command;
 use serde::{Deserialize, Serialize};
 use tauri::Emitter;
+use crate::integrations::git::{github::GithubProvider, gitlab::GitlabProvider, bitbucket::BitbucketProvider, GitProvider};
+use crate::integrations::UserProfile;
+use crate::db::DbState;
+use rusqlite::params;
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -200,12 +204,49 @@ pub fn set_git_remote(path: String, url: String) -> Result<(), String> {
     Ok(())
 }
 
+fn get_token_for_url(db_state: &DbState, url: &str) -> Option<String> {
+    let conn = db_state.0.lock().ok()?;
+    let provider = if url.contains("github.com") {
+        "github"
+    } else if url.contains("gitlab.com") {
+        "gitlab"
+    } else if url.contains("bitbucket.org") {
+        "bitbucket"
+    } else {
+        return None;
+    };
+
+    let mut stmt = conn.prepare("SELECT username FROM accounts WHERE provider = ?1").ok()?;
+    let usernames: Vec<String> = stmt.query_map(params![provider], |row| row.get(0))
+        .ok()?
+        .filter_map(|r| r.ok())
+        .collect();
+
+    for username in usernames {
+        if let Ok(token) = crate::integrations::auth::get_token(provider, &username) {
+            return Some(token);
+        }
+    }
+    None
+}
+
 #[tauri::command]
-pub async fn verify_remote_access(path: String, url: String, token: Option<String>) -> Result<(), String> {
+pub async fn verify_remote_access(
+    db_state: tauri::State<'_, DbState>,
+    path: String,
+    url: String,
+    token: Option<String>
+) -> Result<(), String> {
     check_git_repo(&path)?;
     let u = url.trim();
     if u.is_empty() { return Err("Remote URL is empty".to_string()); }
-    let test_url = if let Some(ref t) = token {
+    
+    let resolved_token = match token {
+        Some(ref t) if !t.trim().is_empty() => Some(t.clone()),
+        _ => get_token_for_url(&db_state, u),
+    };
+
+    let test_url = if let Some(ref t) = resolved_token {
         let t = t.trim();
         if !t.is_empty() && u.starts_with("https://") {
             u.replacen("https://", &format!("https://{}:x-oauth-basic@", t), 1)
@@ -587,6 +628,7 @@ pub fn stage_and_commit(path: String, message: String) -> Result<CommitResult, S
 /// Push current branch to origin. Requires explicit user invocation.
 #[tauri::command]
 pub async fn push_only(
+    db_state: tauri::State<'_, DbState>,
     app: tauri::AppHandle,
     path: String,
     token: Option<String>,
@@ -597,7 +639,12 @@ pub async fn push_only(
         .map(|u| u.trim().to_string())
         .unwrap_or_default();
 
-    let push_target = if let Some(ref t) = token {
+    let resolved_token = match token {
+        Some(ref t) if !t.trim().is_empty() => Some(t.clone()),
+        _ => get_token_for_url(&db_state, &remote_url),
+    };
+
+    let push_target = if let Some(ref t) = resolved_token {
         let t = t.trim();
         if !t.is_empty() && remote_url.starts_with("https://") {
             remote_url.replacen("https://", &format!("https://{}:x-oauth-basic@", t), 1)
@@ -620,6 +667,7 @@ pub async fn push_only(
 
 #[tauri::command]
 pub async fn git_push(
+    db_state: tauri::State<'_, DbState>,
     app: tauri::AppHandle,
     path: String,
     message: String,
@@ -629,7 +677,13 @@ pub async fn git_push(
     check_git_repo(&path)?;
     let remote_url = run_git(&["remote", "get-url", "origin"], &path)
         .map(|u| u.trim().to_string()).unwrap_or_default();
-    let push_target = if let Some(ref t) = token {
+
+    let resolved_token = match token {
+        Some(ref t) if !t.trim().is_empty() => Some(t.clone()),
+        _ => get_token_for_url(&db_state, &remote_url),
+    };
+
+    let push_target = if let Some(ref t) = resolved_token {
         let t = t.trim();
         if !t.is_empty() && remote_url.starts_with("https://") {
             remote_url.replacen("https://", &format!("https://{}:x-oauth-basic@", t), 1)
@@ -665,3 +719,427 @@ pub async fn git_push(
 
     Ok(results)
 }
+
+#[tauri::command]
+pub async fn authenticate_git_provider(provider: String, token: String) -> Result<UserProfile, String> {
+    let prov: Box<dyn GitProvider> = match provider.to_lowercase().as_str() {
+        "github" => Box::new(GithubProvider),
+        "gitlab" => Box::new(GitlabProvider),
+        "bitbucket" => Box::new(BitbucketProvider),
+        _ => return Err(format!("Unsupported Git provider: {}", provider)),
+    };
+    prov.authenticate_pat(&token).await
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct CachedRepo {
+    pub id: String,
+    pub account_id: String,
+    pub name: String,
+    pub full_name: String,
+    pub owner: String,
+    pub description: Option<String>,
+    pub html_url: String,
+    pub clone_url: String,
+    pub ssh_url: String,
+    pub visibility: String,
+    pub default_branch: String,
+    pub size: i64,
+    pub language: Option<String>,
+    pub organization: Option<String>,
+    pub permissions: Option<String>,
+    pub is_favorite: bool,
+    pub repo_group: Option<String>,
+    pub last_updated_at: Option<String>,
+    pub last_synced_at: Option<String>,
+}
+
+#[tauri::command]
+pub async fn save_auth_account(
+    db_state: tauri::State<'_, DbState>,
+    provider: String,
+    token: String,
+) -> Result<UserProfile, String> {
+    let profile = authenticate_git_provider(provider.clone(), token.clone()).await?;
+
+    crate::integrations::auth::save_token(&provider, &profile.username, &token)?;
+
+    {
+        let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+        
+        // Ensure at least one workspace exists
+        conn.execute(
+            "INSERT INTO workspaces (id, name) VALUES (?1, ?2) ON CONFLICT(id) DO NOTHING",
+            params!["default", "Main Workspace"],
+        ).map_err(|e| e.to_string())?;
+
+        conn.execute(
+            "INSERT INTO accounts (id, provider, username, display_name, avatar_url)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(provider, username) DO UPDATE SET
+                display_name = excluded.display_name,
+                avatar_url = excluded.avatar_url,
+                authenticated_at = CURRENT_TIMESTAMP",
+            params![
+                profile.id,
+                profile.provider,
+                profile.username,
+                profile.display_name,
+                profile.avatar_url
+            ],
+        ).map_err(|e| e.to_string())?;
+    }
+
+    sync_repositories(db_state, profile.id.clone()).await?;
+
+    Ok(profile)
+}
+
+#[tauri::command]
+pub async fn sync_repositories(
+    db_state: tauri::State<'_, DbState>,
+    account_id: String,
+) -> Result<(), String> {
+    let (provider, username) = {
+        let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn.prepare("SELECT provider, username FROM accounts WHERE id = ?1")
+            .map_err(|e| e.to_string())?;
+        
+        let res: (String, String) = stmt.query_row(
+            params![account_id],
+            |row| Ok((row.get(0)?, row.get(1)?))
+        ).map_err(|_| "Account not found in local cache".to_string())?;
+        res
+    };
+
+    let token = crate::integrations::auth::get_token(&provider, &username)?;
+
+    let prov: Box<dyn GitProvider> = match provider.to_lowercase().as_str() {
+        "github" => Box::new(GithubProvider),
+        "gitlab" => Box::new(GitlabProvider),
+        "bitbucket" => Box::new(BitbucketProvider),
+        _ => return Err(format!("Unsupported provider: {}", provider)),
+    };
+    
+    let repos = prov.fetch_repositories(&token).await?;
+
+    let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+    let mut stmt_insert = conn.prepare(
+        "INSERT INTO repositories (
+            id, account_id, workspace_id, name, full_name, owner, description, visibility, is_private,
+            default_branch, clone_url, html_url, ssh_url, size, language,
+            organization, permissions, is_favorite, repo_group, last_updated_at
+         ) VALUES (?1, ?2, 'default', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, 0, NULL, ?17)
+         ON CONFLICT(id) DO UPDATE SET
+            name = excluded.name,
+            full_name = excluded.full_name,
+            owner = excluded.owner,
+            description = excluded.description,
+            visibility = excluded.visibility,
+            is_private = excluded.is_private,
+            default_branch = excluded.default_branch,
+            clone_url = excluded.clone_url,
+            html_url = excluded.html_url,
+            ssh_url = excluded.ssh_url,
+            size = excluded.size,
+            language = excluded.language,
+            organization = excluded.organization,
+            permissions = excluded.permissions,
+            last_updated_at = excluded.last_updated_at,
+            last_synced_at = CURRENT_TIMESTAMP"
+    ).map_err(|e| e.to_string())?;
+
+    let mut active_ids = Vec::new();
+    for r in repos {
+        active_ids.push(r.id.clone());
+        stmt_insert.execute(params![
+            r.id,
+            account_id,
+            r.name,
+            r.full_name,
+            r.owner,
+            r.description,
+            r.visibility,
+            r.is_private,
+            r.default_branch,
+            r.clone_url,
+            r.html_url,
+            r.ssh_url,
+            r.size,
+            r.language,
+            r.organization,
+            r.permissions,
+            r.updated_at
+        ]).map_err(|e| e.to_string())?;
+    }
+    drop(stmt_insert);
+
+    if !active_ids.is_empty() {
+        let placeholders = active_ids.iter().map(|_| "?").collect::<Vec<_>>().join(",");
+        let sql = format!(
+            "DELETE FROM repositories WHERE account_id = ?1 AND id NOT IN ({})",
+            placeholders
+        );
+        let mut params = vec![account_id];
+        params.extend(active_ids);
+        conn.execute(&sql, rusqlite::params_from_iter(params.iter()))
+            .map_err(|e| e.to_string())?;
+    } else {
+        conn.execute("DELETE FROM repositories WHERE account_id = ?1", params![account_id])
+            .map_err(|e| e.to_string())?;
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn get_cached_repositories(
+    db_state: tauri::State<'_, DbState>,
+    search: Option<String>,
+    provider: Option<String>,
+    visibility: Option<String>,
+    group: Option<String>,
+    favorites_only: Option<bool>,
+) -> Result<Vec<CachedRepo>, String> {
+    let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+    
+    let mut sql = "
+        SELECT r.id, r.account_id, r.name, r.full_name, r.owner, r.description,
+               r.html_url, r.clone_url, r.ssh_url, r.visibility, r.default_branch,
+               r.size, r.language, r.organization, r.permissions, r.is_favorite,
+               r.repo_group, r.last_updated_at, r.last_synced_at
+        FROM repositories r
+        JOIN accounts a ON r.account_id = a.id
+        WHERE 1=1
+    ".to_string();
+
+    let mut query_params: Vec<String> = Vec::new();
+
+    if let Some(ref s) = search {
+        if !s.trim().is_empty() {
+            sql.push_str(" AND (r.full_name LIKE ? OR r.description LIKE ?)");
+            let term = format!("%{}%", s.trim());
+            query_params.push(term.clone());
+            query_params.push(term);
+        }
+    }
+
+    if let Some(ref prov) = provider {
+        if !prov.trim().is_empty() {
+            sql.push_str(" AND a.provider = ?");
+            query_params.push(prov.clone());
+        }
+    }
+
+    if let Some(ref vis) = visibility {
+        if !vis.trim().is_empty() {
+            sql.push_str(" AND r.visibility = ?");
+            query_params.push(vis.clone());
+        }
+    }
+
+    if let Some(ref grp) = group {
+        sql.push_str(" AND r.repo_group = ?");
+        query_params.push(grp.clone());
+    }
+
+    if let Some(true) = favorites_only {
+        sql.push_str(" AND r.is_favorite = 1");
+    }
+
+    sql.push_str(" ORDER BY r.name ASC");
+
+    let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
+    
+    let rows = stmt.query_map(
+        rusqlite::params_from_iter(query_params.iter()),
+        |row| {
+            Ok(CachedRepo {
+                id: row.get(0)?,
+                account_id: row.get(1)?,
+                name: row.get(2)?,
+                full_name: row.get(3)?,
+                owner: row.get(4)?,
+                description: row.get(5)?,
+                html_url: row.get(6)?,
+                clone_url: row.get(7)?,
+                ssh_url: row.get(8)?,
+                visibility: row.get(9)?,
+                default_branch: row.get(10)?,
+                size: row.get(11)?,
+                language: row.get(12)?,
+                organization: row.get(13)?,
+                permissions: row.get(14)?,
+                is_favorite: row.get::<_, i32>(15)? == 1,
+                repo_group: row.get(16)?,
+                last_updated_at: row.get(17)?,
+                last_synced_at: row.get(18)?,
+            })
+        }
+    ).map_err(|e| e.to_string())?;
+
+    let mut list = Vec::new();
+    for r in rows {
+        list.push(r.map_err(|e| e.to_string())?);
+    }
+    Ok(list)
+}
+
+#[tauri::command]
+pub fn toggle_repo_favorite(
+    db_state: tauri::State<'_, DbState>,
+    repo_id: String,
+    is_favorite: bool,
+) -> Result<(), String> {
+    let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+    conn.execute(
+        "UPDATE repositories SET is_favorite = ?1 WHERE id = ?2",
+        params![if is_favorite { 1 } else { 0 }, repo_id],
+    ).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn update_repo_group(
+    db_state: tauri::State<'_, DbState>,
+    repo_id: String,
+    group: Option<String>,
+) -> Result<(), String> {
+    let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+    conn.execute(
+        "UPDATE repositories SET repo_group = ?1 WHERE id = ?2",
+        params![group, repo_id],
+    ).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct CachedAccount {
+    pub id: String,
+    pub provider: String,
+    pub username: String,
+    pub display_name: Option<String>,
+    pub avatar_url: Option<String>,
+    pub authenticated_at: String,
+}
+
+#[tauri::command]
+pub fn get_accounts(db_state: tauri::State<'_, DbState>) -> Result<Vec<CachedAccount>, String> {
+    let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+    let mut stmt = conn.prepare("SELECT id, provider, username, display_name, avatar_url, authenticated_at FROM accounts ORDER BY authenticated_at DESC")
+        .map_err(|e| e.to_string())?;
+    
+    let rows = stmt.query_map([], |row| {
+        Ok(CachedAccount {
+            id: row.get(0)?,
+            provider: row.get(1)?,
+            username: row.get(2)?,
+            display_name: row.get(3)?,
+            avatar_url: row.get(4)?,
+            authenticated_at: row.get(5)?,
+        })
+    }).map_err(|e| e.to_string())?;
+
+    let mut list = Vec::new();
+    for r in rows {
+        list.push(r.map_err(|e| e.to_string())?);
+    }
+    Ok(list)
+}
+
+#[tauri::command]
+pub async fn disconnect_account(
+    db_state: tauri::State<'_, DbState>,
+    account_id: String,
+) -> Result<(), String> {
+    let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+    
+    let mut stmt = conn.prepare("SELECT provider, username FROM accounts WHERE id = ?1")
+        .map_err(|e| e.to_string())?;
+    let (provider, username): (String, String) = stmt.query_row(
+        params![account_id],
+        |row| Ok((row.get(0)?, row.get(1)?))
+    ).map_err(|_| "Account not found".to_string())?;
+    drop(stmt);
+
+    let _ = crate::integrations::auth::delete_token(&provider, &username);
+
+    conn.execute("DELETE FROM accounts WHERE id = ?1", params![account_id])
+        .map_err(|e| e.to_string())?;
+
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn validate_account(
+    db_state: tauri::State<'_, DbState>,
+    account_id: String,
+) -> Result<UserProfile, String> {
+    let (provider, username) = {
+        let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn.prepare("SELECT provider, username FROM accounts WHERE id = ?1")
+            .map_err(|e| e.to_string())?;
+        
+        let res: (String, String) = stmt.query_row(
+            params![account_id],
+            |row| Ok((row.get(0)?, row.get(1)?))
+        ).map_err(|_| "Account not found".to_string())?;
+        res
+    };
+
+    let token = crate::integrations::auth::get_token(&provider, &username)?;
+    authenticate_git_provider(provider, token).await
+}
+
+#[tauri::command]
+pub async fn clone_repository(
+    db_state: tauri::State<'_, DbState>,
+    repo_id: String,
+    target_path: String,
+) -> Result<String, String> {
+    let (clone_url, provider, username) = {
+        let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+        
+        let mut stmt = conn.prepare("SELECT clone_url, account_id FROM repositories WHERE id = ?1")
+            .map_err(|e| e.to_string())?;
+        let (clone_url, account_id): (String, String) = stmt.query_row(
+            params![repo_id],
+            |row| Ok((row.get(0)?, row.get(1)?))
+        ).map_err(|_| "Repository not found in local cache".to_string())?;
+        
+        let mut stmt2 = conn.prepare("SELECT provider, username FROM accounts WHERE id = ?1")
+            .map_err(|e| e.to_string())?;
+        let (provider, username): (String, String) = stmt2.query_row(
+            params![account_id],
+            |row| Ok((row.get(0)?, row.get(1)?))
+        ).map_err(|_| "Account not found for this repository".to_string())?;
+        
+        (clone_url, provider, username)
+    };
+
+    let token = crate::integrations::auth::get_token(&provider, &username)?;
+
+    let mut args = vec!["clone".to_string()];
+    let final_url = if !token.trim().is_empty() && clone_url.starts_with("https://") {
+        clone_url.replacen("https://", &format!("https://{}:x-oauth-basic@", token.trim()), 1)
+    } else { clone_url };
+
+    args.push(final_url);
+    args.push(target_path.clone());
+
+    let output = Command::new("git")
+        .args(&args)
+        .output()
+        .map_err(|e| format!("Failed to execute git clone: {}", e))?;
+
+    if output.status.success() {
+        Ok(format!("Successfully cloned repository into {}", target_path))
+    } else {
+        let err = String::from_utf8_lossy(&output.stderr).to_string();
+        Err(err)
+    }
+}
+
+
+
+

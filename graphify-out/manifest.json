@@ -45,13 +45,13 @@
     "semantic_hash": "7c28017056cea1c986c378f6a78d354f"
   },
   "src-tauri/src/commands.rs": {
-    "mtime": 1780580631.8745205,
-    "ast_hash": "35060b6b139e15afde143c7208f969f0",
+    "mtime": 1780639352.6489532,
+    "ast_hash": "d5f755d57afa40a7f260d59a68448996",
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1780578805.0064733,
-    "ast_hash": "5c2e2d50b447d69997735450425e8e71",
+    "mtime": 1780639260.838677,
+    "ast_hash": "b5d04e2d7a0b04cc6fc906a6bf40c996",
     "semantic_hash": ""
   },
   "src-tauri/src/main.rs": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1780637397.7196412,
-    "ast_hash": "6c2a7e0a9f41ba89bb9def60be071138",
+    "mtime": 1780639762.4024172,
+    "ast_hash": "cf15fb11708a583916f4dd35ea55837e",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -395,8 +395,8 @@
     "semantic_hash": ""
   },
   "src-tauri/src/db.rs": {
-    "mtime": 1780575596.4328685,
-    "ast_hash": "963945bb0903e9a10c2daa425bd9cd4c",
+    "mtime": 1780638845.1549816,
+    "ast_hash": "6ba08a02205e7baed7b4ca8854e0a6ba",
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/ai/mod.rs": {
@@ -410,8 +410,8 @@
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/auth.rs": {
-    "mtime": 1780575873.9558733,
-    "ast_hash": "99d1b3b6d111c592b2f951061ca24fcf",
+    "mtime": 1780639013.3024776,
+    "ast_hash": "c9db977930ea7f8283133f379d9144b6",
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/cicd.rs": {
@@ -430,13 +430,13 @@
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/git/github.rs": {
-    "mtime": 1780574209.803296,
-    "ast_hash": "207cef6f061217bfc72e5ae21bd9990e",
+    "mtime": 1780639143.47845,
+    "ast_hash": "0adee225a14b60f3473217d88e94b6cf",
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/git/gitlab.rs": {
-    "mtime": 1780574218.7159312,
-    "ast_hash": "308f0b6167352e0d22b6a4bcb89a8fd9",
+    "mtime": 1780639147.4060907,
+    "ast_hash": "f57ac03a7ce87af4e9cb20eb3860e679",
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/git/mod.rs": {
@@ -445,8 +445,8 @@
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/mod.rs": {
-    "mtime": 1780575245.2114842,
-    "ast_hash": "62ece13a1184e1271405953f48f6a595",
+    "mtime": 1780639139.58203,
+    "ast_hash": "e1871de557302ff0c6d8f2d09f5540aa",
     "semantic_hash": ""
   },
   "src-tauri/src/integrations/notifications.rs": {

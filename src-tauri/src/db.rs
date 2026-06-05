@@ -48,17 +48,46 @@ pub fn init_db(app_data_dir: PathBuf) -> Result<Connection, String> {
             name TEXT NOT NULL,
             full_name TEXT NOT NULL,
             owner TEXT NOT NULL,
+            description TEXT,
             clone_url TEXT NOT NULL,
             html_url TEXT NOT NULL,
+            ssh_url TEXT NOT NULL,
             default_branch TEXT NOT NULL,
-            is_private BOOLEAN NOT NULL CHECK (is_private IN (0, 1)),
+            is_private BOOLEAN DEFAULT 0 CHECK (is_private IN (0, 1)),
+            visibility TEXT NOT NULL,
+            size INTEGER NOT NULL,
+            language TEXT,
+            organization TEXT,
+            permissions TEXT,
+            is_favorite BOOLEAN DEFAULT 0,
+            repo_group TEXT,
             local_path TEXT,
+            last_updated_at TEXT,
             last_synced_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY(account_id) REFERENCES accounts(id),
+            FOREIGN KEY(account_id) REFERENCES accounts(id) ON DELETE CASCADE,
             FOREIGN KEY(workspace_id) REFERENCES workspaces(id)
         )",
         [],
     ).map_err(|e| e.to_string())?;
+
+    // Migration: Add description column if it doesn't exist
+    let column_exists = {
+        let mut stmt = conn.prepare("PRAGMA table_info(repositories)").map_err(|e| e.to_string())?;
+        let mut rows = stmt.query([]).map_err(|e| e.to_string())?;
+        let mut found = false;
+        while let Some(row) = rows.next().map_err(|e| e.to_string())? {
+            let name: String = row.get(1).map_err(|e| e.to_string())?;
+            if name == "description" {
+                found = true;
+                break;
+            }
+        }
+        found
+    };
+
+    if !column_exists {
+        conn.execute("ALTER TABLE repositories ADD COLUMN description TEXT", []).map_err(|e| e.to_string())?;
+    }
 
     // Create Activity Log Table for audit readiness
     conn.execute(

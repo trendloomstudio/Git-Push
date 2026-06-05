@@ -9,14 +9,21 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct RepoMetadata {
+    pub id: String,
     pub name: String,
     pub full_name: String,
     pub owner: String,
     pub description: Option<String>,
     pub html_url: String,
     pub clone_url: String,
+    pub ssh_url: String,
     pub is_private: bool,
+    pub visibility: String,
     pub default_branch: String,
+    pub size: i64,
+    pub language: Option<String>,
+    pub organization: Option<String>,
+    pub permissions: Option<String>,
     pub updated_at: String,
 }
 

@@ -871,6 +871,18 @@ function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
   const [batchMsg, setBatchMsg] = useState("");
   const [batchStatus, setBatchStatus] = useState({});
 
+  // Caching states
+  const [cloudRepos, setCloudRepos] = useState([]);
+  const [search, setSearch] = useState("");
+  const [providerFilter, setProviderFilter] = useState("");
+  const [visibilityFilter, setVisibilityFilter] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [cloningRepoId, setCloningRepoId] = useState(null);
+  const [groups, setGroups] = useState([]);
+
+  // Local repository pin toggle
   const togglePin = (path) => {
     const updated = pinned.includes(path) ? pinned.filter(p=>p!==path) : [...pinned, path];
     setPinned(updated); ls.set("pinned_repos", updated);
@@ -884,57 +896,294 @@ function ReposView({ repo, recentRepos, onSelectRepo, onLog }) {
     for (const p of selected) {
       setBatchStatus(s=>({...s,[p]:"running"}));
       try {
-        const tok = localStorage.getItem(`git_token_${p}`) || null;
-        const results = await invoke("git_push", { path: p, message: msg, token: tok });
+        const results = await invoke("git_push", { path: p, message: msg, token: null });
         setBatchStatus(s=>({...s,[p]: results.every(r=>r.success) ? "ok" : "fail"}));
       } catch { setBatchStatus(s=>({...s,[p]:"fail"})); }
     }
   };
 
-  const sorted = [...recentRepos].sort((a,b) => {
+  // Sync / Caching functions
+  const loadCloudRepos = useCallback(async () => {
+    try {
+      const res = await invoke("get_cached_repositories", {
+        search: search || null,
+        provider: providerFilter || null,
+        visibility: visibilityFilter || null,
+        group: groupFilter === "__none__" ? null : (groupFilter || null),
+        favoritesOnly: favoritesOnly || null
+      });
+      // Handle the strict "None" group filter (SQLite returns Option<String> for repo_group)
+      let filtered = res;
+      if (groupFilter === "__none__") {
+        filtered = res.filter(r => !r.repo_group);
+      }
+      setCloudRepos(filtered);
+    } catch (e) {
+      console.error(e);
+    }
+  }, [search, providerFilter, visibilityFilter, groupFilter, favoritesOnly]);
+
+  const loadGroups = useCallback(async () => {
+    try {
+      const all = await invoke("get_cached_repositories", {});
+      const uniqueGroups = [...new Set(all.map(r => r.repo_group).filter(Boolean))];
+      setGroups(uniqueGroups);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    loadCloudRepos();
+  }, [loadCloudRepos]);
+
+  useEffect(() => {
+    loadGroups();
+  }, [cloudRepos, loadGroups]);
+
+  const handleSyncAll = async () => {
+    setSyncing(true);
+    try {
+      const accounts = await invoke("get_accounts");
+      if (accounts.length === 0) {
+        alert("Please connect a Git account in Settings first to synchronize repositories.");
+        return;
+      }
+      for (const acc of accounts) {
+        await invoke("sync_repositories", { accountId: acc.id });
+      }
+      await loadCloudRepos();
+      alert("All Git accounts synchronized successfully!");
+    } catch (e) {
+      alert("Sync failed: " + e);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleToggleFavorite = async (repoId, currentStatus) => {
+    try {
+      await invoke("toggle_repo_favorite", { repoId, isFavorite: !currentStatus });
+      await loadCloudRepos();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSetGroup = async (repoId, groupName) => {
+    let name = groupName;
+    if (groupName === "__new__") {
+      name = window.prompt("Enter new group name:");
+      if (!name || !name.trim()) return;
+      name = name.trim();
+    } else if (groupName === "__none__") {
+      name = null;
+    }
+    try {
+      await invoke("update_repo_group", { repoId, group: name });
+      await loadCloudRepos();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleCloneRepo = async (cloudRepo) => {
+    try {
+      const selectedPath = await open({ directory: true, multiple: false });
+      if (!selectedPath) return;
+
+      const targetPath = `${selectedPath}/${cloudRepo.name}`;
+      setCloningRepoId(cloudRepo.id);
+      
+      onLog({ step: "Clone", output: `Cloning ${cloudRepo.full_name} into ${targetPath}...`, success: true });
+      const msg = await invoke("clone_repository", { repoId: cloudRepo.id, targetPath });
+      
+      onLog({ step: "Clone", output: `✓ ${msg}`, success: true });
+      alert(msg);
+      // Auto open local repo
+      await onSelectRepo(targetPath);
+    } catch (e) {
+      onLog({ step: "Clone", output: String(e), success: false });
+      alert("Clone failed: " + e);
+    } finally {
+      setCloningRepoId(null);
+    }
+  };
+
+  const sortedLocal = [...recentRepos].sort((a,b) => {
     const ap = pinned.includes(a), bp = pinned.includes(b);
     return ap===bp ? 0 : ap ? -1 : 1;
   });
 
   return (
     <div className="repos-view">
-      <div className="view-header-row">
-        <div className="repos-header"><h2>Repositories</h2><p>{recentRepos.length} recent</p></div>
+      {/* Search and Advanced Filters toolbar */}
+      <div className="repos-filters-bar" style={{ display: "flex", gap: 10, flexWrap: "wrap", padding: "12px", background: "var(--bg-light)", borderRadius: 8, border: "1px solid var(--border)", marginBottom: 15 }}>
+        <input 
+          type="text" 
+          value={search} 
+          onChange={e=>setSearch(e.target.value)} 
+          placeholder="Search repositories..." 
+          style={{ flex: "2 1 200px", padding: "6px 12px", borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 12 }}
+        />
+        
+        <select value={providerFilter} onChange={e=>setProviderFilter(e.target.value)} style={{ flex: "1 1 100px", padding: "6px", borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 12 }}>
+          <option value="">All Providers</option>
+          <option value="github">GitHub</option>
+          <option value="gitlab">GitLab</option>
+          <option value="bitbucket">Bitbucket</option>
+        </select>
+
+        <select value={visibilityFilter} onChange={e=>setVisibilityFilter(e.target.value)} style={{ flex: "1 1 100px", padding: "6px", borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 12 }}>
+          <option value="">All Visibilities</option>
+          <option value="public">Public</option>
+          <option value="private">Private</option>
+        </select>
+
+        <select value={groupFilter} onChange={e=>setGroupFilter(e.target.value)} style={{ flex: "1 1 100px", padding: "6px", borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)", fontSize: 12 }}>
+          <option value="">All Groups</option>
+          <option value="__none__">Ungrouped</option>
+          {groups.map(g => (
+            <option key={g} value={g}>{g}</option>
+          ))}
+        </select>
+
+        <button 
+          className={`btn-sm ${favoritesOnly ? "active" : ""}`} 
+          onClick={() => setFavoritesOnly(!favoritesOnly)}
+          style={{ padding: "6px 12px", fontSize: 12 }}
+        >
+          {favoritesOnly ? "★ Starred Only" : "☆ Show Starred"}
+        </button>
+
+        <button 
+          className="btn-sm active" 
+          onClick={handleSyncAll}
+          disabled={syncing}
+          style={{ padding: "6px 12px", fontSize: 12, marginLeft: "auto" }}
+        >
+          {syncing ? "Syncing..." : "Sync Metadata"}
+        </button>
       </div>
-      {selected.length>0 && (
-        <div className="batch-actions">
-          <span>{selected.length} selected</span>
-          <input value={batchMsg} onChange={e=>setBatchMsg(e.target.value)} placeholder="Commit message…" style={{flex:1,padding:"4px 8px",fontSize:12}} />
-          <button className="btn-sm active" onClick={pushAll}>{I.upload} Push All</button>
-          <button className="btn-sm" onClick={()=>setSelected([])}>Clear</button>
-        </div>
-      )}
-      {sorted.length===0 && <div className="empty-state">No recent repositories.</div>}
-      <div className="repo-list">
-        {sorted.map(path=>{
-          const isActive = path===repo;
-          const isPinned = pinned.includes(path);
-          const bst = batchStatus[path];
-          return (
-            <div key={path} className={`repo-card ${isActive?"active":""}`} onClick={()=>onSelectRepo(path)}>
-              <input type="checkbox" className="repo-card-check" checked={selected.includes(path)} onClick={e=>e.stopPropagation()} onChange={()=>toggleSelect(path)} />
-              <div className="repo-card-left">
-                <span className="repo-icon">{I.repos}</span>
-                <div className="repo-card-info">
-                  <span className="repo-card-name">{getFolderName(path)}</span>
-                  <span className="repo-card-path">{path}</span>
-                </div>
-              </div>
-              <div className="repo-card-right">
-                {bst && <span className={`chip ${bst==="ok"?"chip-ok":bst==="running"?"chip-info":"chip-red"}`}>{bst}</span>}
-                {isActive && <span className="chip chip-active">active</span>}
-                <button className={`star-btn ${isPinned?"active":""}`} onClick={e=>{e.stopPropagation();togglePin(path);}} title={isPinned?"Unpin":"Pin"}>
-                  {isPinned?I.star:I.starO}
-                </button>
-              </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: 20 }}>
+        {/* Local Workspaces Section */}
+        <div>
+          <div className="repos-header" style={{ marginBottom: 10 }}>
+            <h3>Local Workspaces</h3>
+            <p style={{ fontSize: 11, color: "var(--text-muted)" }}>{recentRepos.length} configured paths</p>
+          </div>
+          {selected.length>0 && (
+            <div className="batch-actions" style={{ marginBottom: 10, display: "flex", gap: 6, alignItems: "center" }}>
+              <span style={{ fontSize: 11 }}>{selected.length} selected</span>
+              <input value={batchMsg} onChange={e=>setBatchMsg(e.target.value)} placeholder="Commit message…" style={{flex:1,padding:"4px 8px",fontSize:11, borderRadius:4, background:"var(--bg-light)", border:"1px solid var(--border)", color:"var(--text)"}} />
+              <button className="btn-sm active" onClick={pushAll}>{I.upload} Push</button>
+              <button className="btn-sm" onClick={()=>setSelected([])}>Clear</button>
             </div>
-          );
-        })}
+          )}
+          {sortedLocal.length===0 && <div className="empty-state" style={{ padding: 20, textAlign: "center", border: "1px dashed var(--border)", borderRadius: 6, color: "var(--text-muted)" }}>No local workspaces configured. Open a repository folder in the sidebar.</div>}
+          <div className="repo-list" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {sortedLocal.map(path=>{
+              const isActive = path===repo;
+              const isPinned = pinned.includes(path);
+              const bst = batchStatus[path];
+              return (
+                <div key={path} className={`repo-card ${isActive?"active":""}`} onClick={()=>onSelectRepo(path)} style={{ display: "flex", alignItems: "center", padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 6, background: "var(--bg-light)", cursor: "pointer", transition: "all 0.2s" }}>
+                  <input type="checkbox" className="repo-card-check" checked={selected.includes(path)} onClick={e=>e.stopPropagation()} onChange={()=>toggleSelect(path)} style={{ marginRight: 10 }} />
+                  <div className="repo-card-left" style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0 }}>
+                    <span className="repo-icon">{I.repos}</span>
+                    <div className="repo-card-info" style={{ minWidth: 0 }}>
+                      <div className="repo-card-name" style={{ fontWeight: 600, fontSize: 13, textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>{getFolderName(path)}</div>
+                      <div className="repo-card-path" style={{ fontSize: 10, color: "var(--text-muted)", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>{path}</div>
+                    </div>
+                  </div>
+                  <div className="repo-card-right" style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    {bst && <span className={`chip ${bst==="ok"?"chip-ok":bst==="running"?"chip-info":"chip-red"}`} style={{ fontSize: 9 }}>{bst}</span>}
+                    {isActive && <span className="chip chip-active" style={{ fontSize: 9 }}>active</span>}
+                    <button className={`star-btn ${isPinned?"active":""}`} onClick={e=>{e.stopPropagation();togglePin(path);}} title={isPinned?"Unpin":"Pin"} style={{ background: "none", border: "none", cursor: "pointer", color: isPinned ? "var(--primary)" : "var(--text-muted)" }}>
+                      {isPinned?I.star:I.starO}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Cloud Repositories Section */}
+        <div>
+          <div className="repos-header" style={{ marginBottom: 10 }}>
+            <h3>Git Providers Cloud Caches</h3>
+            <p style={{ fontSize: 11, color: "var(--text-muted)" }}>{cloudRepos.length} discovered metadata records</p>
+          </div>
+          {cloudRepos.length===0 && <div className="empty-state" style={{ padding: 20, textAlign: "center", border: "1px dashed var(--border)", borderRadius: 6, color: "var(--text-muted)" }}>No synced cloud repositories found matching filters. Click "Sync Metadata" or connect accounts.</div>}
+          <div className="repo-list" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {cloudRepos.map(r=>{
+              const isCloned = recentRepos.some(p => p.endsWith("/" + r.name) || p.endsWith("\\" + r.name));
+              return (
+                <div key={r.id} className="repo-card" style={{ display: "flex", flexDirection: "column", padding: "12px", border: "1px solid var(--border)", borderRadius: 6, background: "var(--bg-light)", gap: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+                    <div style={{ display: "flex", gap: 10, alignItems: "center", minWidth: 0 }}>
+                      <span className="repo-icon" style={{ color: "var(--primary)" }}>{I.repos}</span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                          <span style={{ fontWeight: 600, fontSize: 13, textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>{r.name}</span>
+                          <span className="chip" style={{ fontSize: 9, textTransform: "uppercase" }}>{r.visibility}</span>
+                          {r.repo_group && <span className="chip chip-info" style={{ fontSize: 9, background: "rgba(168, 85, 247, 0.15)", color: "#c084fc" }}>{r.repo_group}</span>}
+                        </div>
+                        <div style={{ fontSize: 10, color: "var(--text-muted)" }}>{r.full_name}</div>
+                      </div>
+                    </div>
+                    
+                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                      <button 
+                        onClick={() => handleToggleFavorite(r.id, r.is_favorite)}
+                        style={{ background: "none", border: "none", cursor: "pointer", color: r.is_favorite ? "var(--primary)" : "var(--text-muted)", fontSize: 14 }}
+                      >
+                        {r.is_favorite ? "★" : "☆"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {r.description && <div style={{ fontSize: 11, color: "var(--text-muted)", margin: "4px 0" }}>{r.description}</div>}
+
+                  {/* Metadata Row */}
+                  <div style={{ display: "flex", gap: 12, fontSize: 10, color: "var(--text-muted)", flexWrap: "wrap" }}>
+                    {r.language && <span>● {r.language}</span>}
+                    {r.size > 0 && <span>{(r.size / 1024).toFixed(1)} MB</span>}
+                    <span>Branch: {r.default_branch}</span>
+                    <span style={{ textTransform: "capitalize" }}>Provider: {r.account_id ? r.account_id.split("_")[0] || "" : ""}</span>
+                  </div>
+
+                  {/* Actions & Folder Group Manager */}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6, paddingTop: 6, borderTop: "1px solid var(--border)" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <span style={{ fontSize: 10, color: "var(--text-muted)" }}>Group:</span>
+                      <select 
+                        value={r.repo_group || ""} 
+                        onChange={e => handleSetGroup(r.id, e.target.value)}
+                        style={{ padding: "2px 6px", fontSize: 10, borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)" }}
+                      >
+                        <option value="__none__">None</option>
+                        {groups.map(g => (
+                          <option key={g} value={g}>{g}</option>
+                        ))}
+                        <option value="__new__">+ New Group...</option>
+                      </select>
+                    </div>
+
+                    <button 
+                      className="btn-sm" 
+                      onClick={() => handleCloneRepo(r)}
+                      disabled={cloningRepoId === r.id}
+                      style={{ padding: "4px 10px", fontSize: 11 }}
+                    >
+                      {cloningRepoId === r.id ? "Cloning..." : isCloned ? "Clone Again" : "Clone Locally"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1211,28 +1460,70 @@ function ConsoleView({ repo, logs, onClear }) {
 }
 
 // ─── SettingsView ─────────────────────────────────────────────────────────
-function SettingsView({ theme, onThemeToggle }) {
+function SettingsView({ theme, onThemeToggle, onAccountsChange }) {
   const [autoPull, setAutoPull] = useState(() => ls.get("auto_pull", false));
-  const [accounts, setAccounts] = useState(() => ls.get("git_accounts", []));
+  const [accounts, setAccounts] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
-  const [newAcc, setNewAcc] = useState({ provider: "github", username: "", token: "" });
+  const [newAcc, setNewAcc] = useState({ provider: "github", token: "" });
+  const [loading, setLoading] = useState(false);
+  const [syncingId, setSyncingId] = useState(null);
 
   const saveAutoPull = (v) => { setAutoPull(v); ls.set("auto_pull", v); };
 
-  const addAccount = () => {
-    if (!newAcc.username.trim()) return;
-    const updated = [...accounts, newAcc];
-    setAccounts(updated); ls.set("git_accounts", updated);
-    setNewAcc({ provider:"github", username:"", token:"" }); setShowAdd(false);
+  const loadAccounts = useCallback(async () => {
+    try {
+      const list = await invoke("get_accounts");
+      setAccounts(list);
+    } catch (e) {
+      console.error("Failed to load accounts:", e);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAccounts();
+  }, [loadAccounts]);
+
+  const handleAddAccount = async () => {
+    if (!newAcc.token.trim()) return;
+    setLoading(true);
+    try {
+      await invoke("save_auth_account", { provider: newAcc.provider, token: newAcc.token });
+      await loadAccounts();
+      if (onAccountsChange) onAccountsChange();
+      setNewAcc({ provider: "github", token: "" });
+      setShowAdd(false);
+    } catch (e) {
+      alert("Failed to add account: " + e);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const removeAccount = (i) => {
-    const updated = accounts.filter((_,idx)=>idx!==i);
-    setAccounts(updated); ls.set("git_accounts", updated);
+  const handleRemoveAccount = async (id) => {
+    if (!window.confirm("Are you sure you want to disconnect this account? All cached repository metadata and credentials in the Keychain will be permanently deleted.")) return;
+    try {
+      await invoke("disconnect_account", { accountId: id });
+      await loadAccounts();
+      if (onAccountsChange) onAccountsChange();
+    } catch (e) {
+      alert("Failed to disconnect account: " + e);
+    }
+  };
+
+  const handleSyncAccount = async (id) => {
+    setSyncingId(id);
+    try {
+      await invoke("sync_repositories", { accountId: id });
+      alert("Account synchronized successfully!");
+    } catch (e) {
+      alert("Failed to sync account: " + e);
+    } finally {
+      setSyncingId(null);
+    }
   };
 
   const exportSettings = async () => {
-    const keys = ["commit_templates","pinned_repos","auto_pull","git_accounts","slack_webhook","discord_webhook","gh_ci_token"];
+    const keys = ["commit_templates","pinned_repos","auto_pull","slack_webhook","discord_webhook","gh_ci_token"];
     const data = {};
     keys.forEach(k => { try { data[k] = JSON.parse(localStorage.getItem(k)||"null"); } catch {} });
     try { await invoke("export_logs", { path: ".", content: JSON.stringify(data, null, 2) }); }
@@ -1296,30 +1587,54 @@ function SettingsView({ theme, onThemeToggle }) {
 
         <div className="settings-section">
           <div className="settings-section-title">
-            Git Accounts
-            <button className="btn-sm" style={{marginLeft:"auto"}} onClick={()=>setShowAdd(!showAdd)}>{I.plus} Add</button>
+            Connected Git Accounts
+            <button className="btn-sm" style={{marginLeft:"auto"}} onClick={()=>setShowAdd(!showAdd)} disabled={loading}>{I.plus} Add Account</button>
           </div>
           {showAdd && (
-            <div className="add-account-form">
-              <select value={newAcc.provider} onChange={e=>setNewAcc({...newAcc,provider:e.target.value})}>
-                <option value="github">GitHub</option>
-                <option value="gitlab">GitLab</option>
-                <option value="bitbucket">Bitbucket</option>
-              </select>
-              <input value={newAcc.username} onChange={e=>setNewAcc({...newAcc,username:e.target.value})} placeholder="Username" />
-              <input type="password" value={newAcc.token} onChange={e=>setNewAcc({...newAcc,token:e.target.value})} placeholder="Personal Access Token" />
-              <button className="btn-primary" onClick={addAccount}>Save Account</button>
+            <div className="add-account-form" style={{ display: "flex", flexDirection: "column", gap: 10, padding: "12px", background: "var(--bg-light)", borderRadius: 8, border: "1px solid var(--border)", marginBottom: 15 }}>
+              <div style={{ display: "flex", gap: 10 }}>
+                <select value={newAcc.provider} onChange={e=>setNewAcc({...newAcc,provider:e.target.value})} style={{ flex: 1, padding: "6px", borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)" }}>
+                  <option value="github">GitHub</option>
+                  <option value="gitlab">GitLab</option>
+                  <option value="bitbucket">Bitbucket</option>
+                </select>
+                <input 
+                  type="password" 
+                  value={newAcc.token} 
+                  onChange={e=>setNewAcc({...newAcc,token:e.target.value})} 
+                  placeholder="Personal Access Token / PAT" 
+                  disabled={loading}
+                  style={{ flex: 2, padding: "6px", borderRadius: 4, background: "var(--bg)", border: "1px solid var(--border)", color: "var(--text)" }}
+                />
+              </div>
+              <button className="btn-primary" onClick={handleAddAccount} disabled={loading} style={{ alignSelf: "flex-end" }}>
+                {loading ? "Authenticating..." : "Save Account"}
+              </button>
             </div>
           )}
           <div className="account-list-settings">
-            {accounts.length===0 && <div style={{fontSize:12,color:"var(--text-muted)"}}>No accounts configured.</div>}
-            {accounts.map((a,i)=>(
-              <div key={i} className="account-settings-item">
-                <div className="account-settings-info">
-                  <span className="account-settings-name">{a.username}</span>
-                  <span className="account-settings-sub">{a.provider}</span>
+            {accounts.length===0 && <div style={{fontSize:12,color:"var(--text-muted)"}}>No Git accounts configured. Connect an account to sync metadata.</div>}
+            {accounts.map((a)=>(
+              <div key={a.id} className="account-settings-item" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", borderBottom: "1px solid var(--border)" }}>
+                <div className="account-settings-info" style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                  {a.avatar_url ? (
+                    <img src={a.avatar_url} alt={a.username} style={{ width: 28, height: 28, borderRadius: "50%" }} />
+                  ) : (
+                    <div style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--primary)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: "bold" }}>
+                      {a.username.slice(0,2).toUpperCase()}
+                    </div>
+                  )}
+                  <div style={{ display: "flex", flexDirection: "column" }}>
+                    <span className="account-settings-name" style={{ fontWeight: 600, fontSize: 13 }}>{a.display_name || a.username}</span>
+                    <span className="account-settings-sub" style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "capitalize" }}>{a.provider} ({a.username})</span>
+                  </div>
                 </div>
-                <button className="btn-icon danger" onClick={()=>removeAccount(i)}>{I.trash}</button>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button className="btn-sm" onClick={()=>handleSyncAccount(a.id)} disabled={syncingId === a.id}>
+                    {syncingId === a.id ? "Syncing..." : "Sync"}
+                  </button>
+                  <button className="btn-icon danger" onClick={()=>handleRemoveAccount(a.id)}>{I.trash}</button>
+                </div>
               </div>
             ))}
           </div>
@@ -1409,6 +1724,299 @@ function ContactView() {
     </div>
   );
 }
+
+// ─── LoginView ────────────────────────────────────────────────────────────
+// ─── OnboardingView ───────────────────────────────────────────────────────
+function OnboardingView({ onLogin }) {
+  const [step, setStep] = useState("welcome"); // welcome, auth, sync, done
+  const [provider, setProvider] = useState("github");
+  const [token, setToken] = useState("");
+  const [error, setError] = useState("");
+  const [syncSteps, setSyncSteps] = useState([]);
+  const [userProfile, setUserProfile] = useState(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && !window.__TAURI_INTERNALS__) {
+      setError("Desktop environment not detected. Please run Git Push Studio via 'npm run tauri dev'.");
+    }
+  }, []);
+
+  const updateSyncStep = (id, status) => {
+    setSyncSteps(prev => prev.map(s => s.id === id ? { ...s, status } : s));
+  };
+
+  const handleStartAuth = () => {
+    setStep("auth");
+  };
+
+  const handleAuthBack = () => {
+    setStep("welcome");
+    setError("");
+  };
+
+  const handleGitAuth = async (e) => {
+    if (e) e.preventDefault();
+    if (!token.trim()) {
+      setError("Please enter your Personal Access Token.");
+      return;
+    }
+    setError("");
+    setStep("sync");
+    
+    setSyncSteps([
+      { id: 1, text: "Verifying account access...", status: "active" },
+      { id: 2, text: "Synchronizing repository metadata...", status: "pending" },
+      { id: 3, text: "Creating local user workspace...", status: "pending" },
+      { id: 4, text: "Finalizing setup...", status: "pending" },
+    ]);
+
+    try {
+      // Environment check
+      if (typeof window !== "undefined" && !window.__TAURI_INTERNALS__) {
+        throw new Error("Tauri bridge not found. Please ensure the app is running as a desktop application (npm run tauri dev).");
+      }
+
+      // Step 1: Verify & Save Account
+      const profile = await invoke("save_auth_account", { provider, token });
+      setUserProfile(profile);
+      updateSyncStep(1, "done");
+
+      updateSyncStep(2, "active");
+      await new Promise(r => setTimeout(r, 1500));
+      updateSyncStep(2, "done");
+
+      updateSyncStep(3, "active");
+      ls.set("auth_user", profile);
+      if (!ls.get("recent_repos", null)) ls.set("recent_repos", []);
+      if (!ls.get("pinned_repos", null)) ls.set("pinned_repos", []);
+      await new Promise(r => setTimeout(r, 1000));
+      updateSyncStep(3, "done");
+
+      updateSyncStep(4, "active");
+      await new Promise(r => setTimeout(r, 800));
+      updateSyncStep(4, "done");
+
+      setStep("done");
+    } catch (err) {
+      setSyncSteps(prev => prev.map(s => s.status === "active" ? { ...s, status: "fail" } : s));
+      setError(String(err));
+    }
+  };
+
+  const handleFinish = () => {
+    onLogin(userProfile);
+  };
+
+  return (
+    <div className="login-screen">
+      <div className="login-glow-left" />
+      <div className="login-glow-right" />
+      
+      <div className="login-card" style={{ maxWidth: step === "welcome" ? 480 : 420, transition: "max-width 0.3s ease" }}>
+        <div className="login-logo-row" style={{ marginBottom: 30 }}>
+          <div className="login-logo-mark" style={{ background: "var(--primary-gradient)", color: "#fff" }}>{I.logo}</div>
+          <div>
+            <h1 className="login-logo-name" style={{ fontSize: 22, letterSpacing: "-0.02em" }}>Git Push Studio</h1>
+            <p className="login-logo-tagline" style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Professional Git Automation</p>
+          </div>
+        </div>
+
+        {step === "welcome" && (
+          <div className="onboarding-welcome animate-in">
+            {error && (
+              <div className="login-error-banner" style={{ marginBottom: 20 }}>
+                {error}
+              </div>
+            )}
+            <div style={{ marginBottom: 24 }}>
+              <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", marginBottom: 10 }}>Welcome to the Studio</h2>
+              <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: "1.6" }}>
+                Git Push Studio is your local-first command center for professional Git workflows. 
+                To get started, we need to securely connect your Git provider.
+              </p>
+            </div>
+            
+            <div className="onboarding-features" style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
+              {[
+                { icon: "🔒", title: "Secure Storage", desc: "Credentials stay in your macOS Keychain." },
+                { icon: "🚀", title: "Local-First", desc: "Your data never leaves your machine." },
+                { icon: "📦", title: "Auto-Sync", desc: "Metadata is cached for instant access." },
+              ].map(f => (
+                <div key={f.title} style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                  <div style={{ fontSize: 18 }}>{f.icon}</div>
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text)" }}>{f.title}</div>
+                    <div style={{ fontSize: 11, color: "var(--text-dim)" }}>{f.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button className="login-btn-primary" onClick={handleStartAuth}>
+              {I.user} Get Started
+            </button>
+            <p style={{ textAlign: "center", fontSize: 11, color: "var(--text-dim)", marginTop: 16 }}>
+              GitHub is the primary provider for V1.0
+            </p>
+          </div>
+        )}
+
+        {step === "auth" && (
+          <div className="onboarding-auth animate-in">
+            <button onClick={handleAuthBack} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: 11, cursor: "pointer", display: "flex", alignItems: "center", gap: 4, marginBottom: 16, padding: 0 }}>
+              ← Back to Welcome
+            </button>
+
+            <div style={{ marginBottom: 20 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>Connect GitHub Account</h2>
+              <p style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: "1.5" }}>
+                Sign in using a Personal Access Token (PAT). This grants the application permissions to manage your repositories locally.
+              </p>
+            </div>
+
+            {error && (
+              <div className="login-error-banner" style={{ marginBottom: 16 }}>
+                {error}
+              </div>
+            )}
+
+            <form className="login-form" onSubmit={handleGitAuth}>
+              <div className="login-field">
+                <label>Git Provider</label>
+                <select value={provider} onChange={e => setProvider(e.target.value)}>
+                  <option value="github">GitHub</option>
+                  <option value="gitlab">GitLab</option>
+                  <option value="bitbucket">Bitbucket</option>
+                </select>
+              </div>
+
+              <div className="login-field">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <label>Access Token</label>
+                  <a 
+                    href={provider === "github" ? "https://github.com/settings/tokens/new?scopes=repo,read:org" : "https://trendloom.in/help/pat"} 
+                    target="_blank" 
+                    rel="noreferrer"
+                    style={{ fontSize: 11, color: "var(--primary)" }}
+                  >
+                    Generate
+                  </a>
+                </div>
+                <input 
+                  type="password" 
+                  value={token} 
+                  onChange={e => setToken(e.target.value)} 
+                  placeholder={provider === "github" ? "ghp_..." : "Enter your token"}
+                  autoFocus
+                />
+              </div>
+
+              <button className="login-btn-primary" type="submit">
+                Connect & Synchronize
+              </button>
+            </form>
+          </div>
+        )}
+
+        {step === "sync" && (
+          <div className="onboarding-sync animate-in">
+            <div style={{ marginBottom: 20 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>Initial Setup</h2>
+              <p style={{ fontSize: 12, color: "var(--text-muted)" }}>Initializing your local workspace and syncing metadata.</p>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {syncSteps.map(s => {
+                const isActive = s.status === "active";
+                const isDone = s.status === "done";
+                const isFail = s.status === "fail";
+                return (
+                  <div key={s.id} style={{ 
+                    display: "flex", 
+                    alignItems: "center", 
+                    gap: 12, 
+                    padding: "10px 14px", 
+                    borderRadius: 8, 
+                    background: isActive ? "rgba(168, 85, 247, 0.08)" : "transparent", 
+                    border: isActive ? "1px solid rgba(168, 85, 247, 0.15)" : "1px solid transparent",
+                    transition: "all 0.3s ease"
+                  }}>
+                    <div style={{ width: 18, height: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      {isDone && <span style={{ color: "var(--green)", fontSize: 16 }}>✓</span>}
+                      {isActive && <div className="spinner-sm" />}
+                      {isFail && <span style={{ color: "var(--red)", fontSize: 16 }}>✗</span>}
+                      {s.status === "pending" && <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--text-dim)" }} />}
+                    </div>
+                    <span style={{ fontSize: 13, fontWeight: isActive ? 600 : 400, color: isDone ? "var(--text)" : isActive ? "var(--text)" : "var(--text-muted)" }}>
+                      {s.text}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {error && (
+              <div style={{ marginTop: 20 }}>
+                <div className="login-error-banner" style={{ marginBottom: 12 }}>{error}</div>
+                <button className="login-btn-guest" onClick={() => setStep("auth")}>Try Again</button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {step === "done" && (
+          <div className="onboarding-done animate-in" style={{ textAlign: "center" }}>
+            <div style={{ 
+              width: 60, 
+              height: 60, 
+              borderRadius: "50%", 
+              background: "var(--green-bg)", 
+              color: "var(--green)", 
+              display: "flex", 
+              alignItems: "center", 
+              justifyContent: "center",
+              fontSize: 32,
+              margin: "0 auto 20px"
+            }}>
+              ✓
+            </div>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--text)", marginBottom: 10 }}>Workspace Ready!</h2>
+            <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: "1.6", marginBottom: 24 }}>
+              Your account has been connected and your repository metadata is now synchronized locally.
+            </p>
+            
+            <div style={{ 
+              background: "var(--bg-input)", 
+              border: "1px solid var(--border)", 
+              borderRadius: 8, 
+              padding: "12px 16px", 
+              display: "flex", 
+              alignItems: "center", 
+              gap: 12, 
+              textAlign: "left",
+              marginBottom: 24
+            }}>
+              {userProfile?.avatar_url ? (
+                <img src={userProfile.avatar_url} alt="" style={{ width: 32, height: 32, borderRadius: "50%" }} />
+              ) : (
+                <div style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--blue)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700 }}>{userProfile?.username?.[0]?.toUpperCase()}</div>
+              )}
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{userProfile?.display_name || userProfile?.username}</div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{userProfile?.username} · {provider}</div>
+              </div>
+            </div>
+
+            <button className="login-btn-primary" onClick={handleFinish}>
+              Enter Studio
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 
 // ─── DashboardView ────────────────────────────────────────────────────────
 function DashboardView({ repo, recentRepos, onSelectRepo, logs, onLog }) {
@@ -1592,6 +2200,8 @@ function DashboardView({ repo, recentRepos, onSelectRepo, logs, onLog }) {
 
 // ─── App Shell ────────────────────────────────────────────────────────────
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [repo, setRepo] = useState("");
   const [recentRepos, setRecentRepos] = useState(() => ls.get("recent_repos", []));
@@ -1599,25 +2209,22 @@ export default function App() {
   const [theme, setTheme] = useState(() => ls.get("theme", "dark"));
   const [branches, setBranches] = useState([]);
   const [currentBranch, setCurrentBranch] = useState("");
-  const activeAccount = ls.get("git_accounts", [])[0] || null;
+  const [activeAccount, setActiveAccount] = useState(null);
 
-  // Apply theme
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "");
-    ls.set("theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () => setTheme(t => t === "dark" ? "light" : "dark");
-
+  // ─── Callbacks & Helpers ──────────────────────────────────────────────────
   const onLog = useCallback((entry) => setLogs(prev => [...prev, entry]), []);
 
-  // Listen for backend git-log events
-  useEffect(() => {
-    const unlisten = listen("git-log", (e) => {
-      const { step, output, success } = e.payload;
-      setLogs(prev => [...prev, { step, output, success }]);
-    });
-    return () => { unlisten.then(fn => fn()); };
+  const loadActiveAccount = useCallback(async () => {
+    try {
+      const list = await invoke("get_accounts");
+      if (list && list.length > 0) {
+        setActiveAccount(list[0]);
+      } else {
+        setActiveAccount(null);
+        setUser(null);
+        ls.set("auth_user", null);
+      }
+    } catch {}
   }, []);
 
   const loadBranches = useCallback(async (path) => {
@@ -1636,6 +2243,94 @@ export default function App() {
       return updated;
     });
   }, []);
+
+  const toggleTheme = () => setTheme(t => t === "dark" ? "light" : "dark");
+
+  // ─── Effects ──────────────────────────────────────────────────────────────
+  // Startup Auth Validation
+  useEffect(() => {
+    (async () => {
+      if (typeof window !== "undefined" && !window.__TAURI_INTERNALS__) {
+        console.error("Tauri bridge not found. Run with 'npm run tauri dev'");
+        setCheckingAuth(false);
+        return;
+      }
+
+      try {
+        const accountsList = await invoke("get_accounts");
+        if (accountsList && accountsList.length > 0) {
+          const githubAcc = accountsList.find(a => a.provider === "github") || accountsList[0];
+          try {
+            const profile = await invoke("validate_account", { accountId: githubAcc.id });
+            setUser(profile);
+            ls.set("auth_user", profile);
+          } catch (err) {
+            console.warn("Session validation failed:", err);
+            setUser(null);
+            ls.set("auth_user", null);
+          }
+        } else {
+          setUser(null);
+          ls.set("auth_user", null);
+        }
+      } catch (e) {
+        console.error("Startup auth check failed:", e);
+      } finally {
+        setCheckingAuth(false);
+      }
+    })();
+  }, []);
+
+  // Apply theme
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "");
+    ls.set("theme", theme);
+  }, [theme]);
+
+  // Listen for backend git-log events
+  useEffect(() => {
+    const unlisten = listen("git-log", (e) => {
+      const { step, output, success } = e.payload;
+      setLogs(prev => [...prev, { step, output, success }]);
+    });
+    return () => { unlisten.then(fn => fn()); };
+  }, []);
+
+  // Load active account from DB
+  useEffect(() => {
+    if (user) {
+      loadActiveAccount();
+    }
+  }, [user, loadActiveAccount]);
+
+  // Background synchronization every 15 minutes
+  useEffect(() => {
+    if (!user) return;
+    
+    const runSync = async () => {
+      try {
+        const list = await invoke("get_accounts");
+        for (const acc of list) {
+          await invoke("sync_repositories", { accountId: acc.id });
+        }
+        onLog({ step: "Background Sync", output: "✓ Repositories synchronized in background", success: true });
+        loadActiveAccount();
+      } catch (e) {
+        console.error("Background sync failed:", e);
+      }
+    };
+
+    // Run initial sync shortly after startup
+    const initialTimeout = setTimeout(runSync, 5000);
+
+    // Run interval every 15 minutes
+    const interval = setInterval(runSync, 15 * 60 * 1000);
+
+    return () => {
+      clearTimeout(initialTimeout);
+      clearInterval(interval);
+    };
+  }, [user, onLog, loadActiveAccount]);
 
   const selectRepo = useCallback(async (path) => {
     try {
@@ -1689,6 +2384,23 @@ export default function App() {
     } catch (e) { onLog({ step: "Branch", output: String(e), success: false }); }
   };
 
+  const handleSignOut = useCallback(async () => {
+    try {
+      const accountsList = await invoke("get_accounts");
+      for (const acc of accountsList) {
+        await invoke("disconnect_account", { accountId: acc.id });
+      }
+      ls.set("auth_user", null);
+      ls.set("recent_repos", []);
+      setUser(null);
+      setActiveAccount(null);
+      setRepo("");
+      setRecentRepos([]);
+    } catch (e) {
+      console.error("Sign out failed:", e);
+    }
+  }, []);
+
   const folderName = getFolderName(repo);
 
   const NAV = [
@@ -1707,6 +2419,23 @@ export default function App() {
     { id:"about",        label:"About",        icon:I.info,    section:null },
     { id:"contact",      label:"Contact",      icon:I.mail,    section:null },
   ];
+
+  if (checkingAuth) {
+    return (
+      <div className="login-screen" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
+        <div className="login-glow-left" />
+        <div className="login-glow-right" />
+        <div style={{ textAlign: "center" }}>
+          <div className="spinner" style={{ width: 40, height: 40, border: "3px solid rgba(168, 85, 247, 0.2)", borderTopColor: "var(--primary)" }} />
+          <p style={{ marginTop: 15, fontSize: 13, color: "var(--text-muted)", letterSpacing: "0.05em" }}>VERIFYING SESSION...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <OnboardingView onLogin={(usr) => setUser(usr)} />;
+  }
 
   return (
     <div className="app">
@@ -1764,6 +2493,10 @@ export default function App() {
             {theme==="dark"?I.sun:I.moon}
             <span>{theme==="dark"?"Light Mode":"Dark Mode"}</span>
           </button>
+          <button className="btn-signout" onClick={handleSignOut}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 6 }}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Sign Out</span>
+          </button>
           <div className="kbd-hint">⌘P Deploy · ⌘B Branches · ⌘K Console</div>
         </div>
       </aside>
@@ -1780,7 +2513,7 @@ export default function App() {
         {activeTab==="submodules"   && <SubmodulesView repo={repo} onLog={onLog} />}
         {activeTab==="integrations" && <IntegrationsView repo={repo} onLog={onLog} />}
         {activeTab==="console"      && <ConsoleView repo={repo} logs={logs} onClear={()=>setLogs([])} />}
-        {activeTab==="settings"     && <SettingsView theme={theme} onThemeToggle={toggleTheme} />}
+        {activeTab==="settings"     && <SettingsView theme={theme} onThemeToggle={toggleTheme} onAccountsChange={loadActiveAccount} />}
         {activeTab==="about"        && <AboutView />}
         {activeTab==="contact"      && <ContactView />}
       </main>

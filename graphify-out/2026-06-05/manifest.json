@@ -45,13 +45,13 @@
     "semantic_hash": "7c28017056cea1c986c378f6a78d354f"
   },
   "src-tauri/src/commands.rs": {
-    "mtime": 1780580631.8745205,
-    "ast_hash": "35060b6b139e15afde143c7208f969f0",
+    "mtime": 1780638370.897717,
+    "ast_hash": "518cc4241a240a2f0bd66bf392b76429",
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
-    "mtime": 1780578805.0064733,
-    "ast_hash": "5c2e2d50b447d69997735450425e8e71",
+    "mtime": 1780638390.9622648,
+    "ast_hash": "3bffde21682d12ef76bf1cd1e6fafa0e",
     "semantic_hash": ""
   },
   "src-tauri/src/main.rs": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1780580655.430406,
-    "ast_hash": "abcbc3dfaaf62ad02cb4b6b3efea24e4",
+    "mtime": 1780638447.7174509,
+    "ast_hash": "6500f1b9e6f79502e217f6d475f6b7dc",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -305,8 +305,8 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/next-env.d.ts": {
-    "mtime": 1780634295.7858853,
-    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
+    "mtime": 1780637371.819474,
+    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": ""
   },
   "gitpushstudio.in/next.config.ts": {
@@ -335,8 +335,8 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/app/layout.tsx": {
-    "mtime": 1780579925.9122295,
-    "ast_hash": "13ab038d5efdead27e4788a5290e26d2",
+    "mtime": 1780637343.173874,
+    "ast_hash": "0606f308738cb081ca8ae18cf4b4eed9",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/app/page.tsx": {
@@ -365,8 +365,8 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/Hero.tsx": {
-    "mtime": 1780635810.4781806,
-    "ast_hash": "74f4fceff6dbe0931cd1b4a4461366c7",
+    "mtime": 1780637109.309329,
+    "ast_hash": "9ff4ab2826c6a05fb8bec018f4cf5b69",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/HowItWorks.tsx": {

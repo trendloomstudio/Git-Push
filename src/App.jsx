@@ -45,6 +45,9 @@ const I = {
 const getFolderName = (p) => { if (!p) return ""; const parts = p.split(/[/\\]/); return parts[parts.length - 1] || p; };
 const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
 
+// Settings held in the macOS Keychain rather than localStorage, excluded from export/import.
+const SECRET_SETTING_KEYS = new Set(["slack_webhook", "discord_webhook", "github_ci_token"]);
+
 /**
  * Parses a provider-specific permission string into a standardized object.
  * Format: "admin:true,push:true,pull:true" or "access_level:40"
@@ -1400,14 +1403,46 @@ function SubmodulesView({ repo, onLog }) {
 
 // ─── IntegrationsView ─────────────────────────────────────────────────────
 function IntegrationsView({ repo, onLog }) {
-  const [slackUrl, setSlackUrl] = useState(() => ls.get("slack_webhook",""));
-  const [discordUrl, setDiscordUrl] = useState(() => ls.get("discord_webhook",""));
-  const [ghToken, setGhToken] = useState(() => ls.get("gh_ci_token",""));
+  const [slackUrl, setSlackUrl] = useState("");
+  const [discordUrl, setDiscordUrl] = useState("");
+  const [ciToken, setCiToken] = useState("");
+  const [ciTokenStored, setCiTokenStored] = useState(false);
   const [ciRuns, setCiRuns] = useState([]);
   const [ciLoading, setCiLoading] = useState(false);
   const [prUrl, setPrUrl] = useState("");
   const [branch, setBranch] = useState("");
   const [remote, setRemote] = useState("");
+
+  const loadSecret = (name) => invoke("get_integration_secret", { name }).catch(() => "");
+
+  // Secrets are written to the Keychain on a short debounce rather than per keystroke:
+  // Keychain writes are slow and may prompt, and overlapping invocations can complete
+  // out of order and leave a truncated value persisted. Pending timers are intentionally
+  // left to fire on unmount so a value typed just before navigating away is not lost.
+  const saveTimers = useRef({});
+  const saveSecret = (name, value, onSaved) => {
+    clearTimeout(saveTimers.current[name]);
+    saveTimers.current[name] = setTimeout(() => {
+      invoke("save_integration_secret", { name, value })
+        .then(() => { if (onSaved) onSaved(); })
+        .catch(e => onLog({ step: "Integrations", output: String(e), success: false }));
+    }, 400);
+  };
+
+  useEffect(() => {
+    loadSecret("slack_webhook").then(v => setSlackUrl(v));
+    loadSecret("discord_webhook").then(v => setDiscordUrl(v));
+    // The CI token is never read back — only whether one is stored.
+    invoke("has_integration_secret", { name: "github_ci_token" }).then(setCiTokenStored).catch(()=>{});
+  }, []);
+
+  const clearCiToken = () => {
+    // Cancel any pending debounced write so it cannot re-save the token after the clear.
+    clearTimeout(saveTimers.current["github_ci_token"]);
+    invoke("delete_integration_secret", { name: "github_ci_token" })
+      .then(() => { setCiToken(""); setCiTokenStored(false); })
+      .catch(e => onLog({ step: "Integrations", output: String(e), success: false }));
+  };
 
   useEffect(() => {
     if (!repo) return;
@@ -1421,27 +1456,17 @@ function IntegrationsView({ repo, onLog }) {
     if (m) setPrUrl(`https://github.com/${m[1]}/${m[2]}/compare/main...${branch}`);
   }, [remote, branch]);
 
-  const testWebhook = async (url, type) => {
+  const testWebhook = (url, type) => {
     if (!url) return;
-    try {
-      const body = type==="slack"
-        ? JSON.stringify({text:`🚀 Test from Git Push Studio — ${new Date().toLocaleString()}`})
-        : JSON.stringify({content:`🚀 Test from Git Push Studio — ${new Date().toLocaleString()}`});
-      await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body });
-      onLog({ step: type, output: "✓ Test message sent", success: true });
-    } catch (e) { onLog({ step: type, output: String(e), success: false }); }
+    // Result is reported to the console by the backend via the git-log event.
+    invoke("send_test_webhook", { kind: type, url }).catch(()=>{});
   };
 
   const checkCI = async () => {
-    const m = remote.match(/github\.com[:/]([^/]+)\/([^/.]+)/);
-    if (!m) { onLog({ step:"CI", output:"No GitHub remote detected", success:false }); return; }
+    if (!branch) { onLog({ step:"CI", output:"No branch checked out", success:false }); return; }
     setCiLoading(true);
     try {
-      const r = await fetch(`https://api.github.com/repos/${m[1]}/${m[2]}/actions/runs?branch=${branch}&per_page=5`, {
-        headers: ghToken ? { Authorization: `Bearer ${ghToken}` } : {}
-      });
-      const data = await r.json();
-      setCiRuns(data.workflow_runs || []);
+      setCiRuns(await invoke("get_ci_runs", { path: repo, branch }));
     } catch (e) { onLog({ step:"CI", output:String(e), success:false }); }
     finally { setCiLoading(false); }
   };
@@ -1480,7 +1505,7 @@ function IntegrationsView({ repo, onLog }) {
         <div className="integration-section">
           <div className="integration-section-title">Slack Webhook</div>
           <div className="webhook-row">
-            <input value={slackUrl} onChange={e=>{setSlackUrl(e.target.value);ls.set("slack_webhook",e.target.value);}} placeholder="https://hooks.slack.com/services/…" />
+            <input value={slackUrl} onChange={e=>{setSlackUrl(e.target.value);saveSecret("slack_webhook",e.target.value);}} placeholder="https://hooks.slack.com/services/…" />
             <button className="btn-sm" onClick={()=>testWebhook(slackUrl,"slack")}>Test</button>
           </div>
         </div>
@@ -1488,7 +1513,7 @@ function IntegrationsView({ repo, onLog }) {
         <div className="integration-section">
           <div className="integration-section-title">Discord Webhook</div>
           <div className="webhook-row">
-            <input value={discordUrl} onChange={e=>{setDiscordUrl(e.target.value);ls.set("discord_webhook",e.target.value);}} placeholder="https://discord.com/api/webhooks/…" />
+            <input value={discordUrl} onChange={e=>{setDiscordUrl(e.target.value);saveSecret("discord_webhook",e.target.value);}} placeholder="https://discord.com/api/webhooks/…" />
             <button className="btn-sm" onClick={()=>testWebhook(discordUrl,"discord")}>Test</button>
           </div>
         </div>
@@ -1504,7 +1529,9 @@ function IntegrationsView({ repo, onLog }) {
         <div className="integration-section">
           <div className="integration-section-title">CI/CD Status</div>
           <div className="webhook-row">
-            <input value={ghToken} onChange={e=>{setGhToken(e.target.value);ls.set("gh_ci_token",e.target.value);}} placeholder="GitHub API token (optional for public repos)" type="password" />
+            <input value={ciToken} onChange={e=>{const v=e.target.value;setCiToken(v);saveSecret("github_ci_token",v,()=>setCiTokenStored(v.trim().length>0));}} placeholder={ciTokenStored?"Enter a new token to replace the stored one":"GitHub API token — used only when no GitHub account is connected"} type="password" />
+            {ciTokenStored && <span className="chip chip-ok">Stored</span>}
+            {ciTokenStored && <button className="btn-sm danger" onClick={clearCiToken}>Clear</button>}
             <button className="btn-sm" onClick={checkCI} disabled={ciLoading||!repo}>{ciLoading?<span className="spinner-sm"/>:"Check"}</button>
           </div>
           <div className="ci-runs">
@@ -1628,7 +1655,8 @@ function SettingsView({ theme, onThemeToggle, onAccountsChange }) {
   };
 
   const exportSettings = async () => {
-    const keys = ["commit_templates","pinned_repos","auto_pull","slack_webhook","discord_webhook","gh_ci_token"];
+    // Integration secrets (webhooks, CI token) live in the Keychain and are never exported.
+    const keys = ["commit_templates","pinned_repos","auto_pull"];
     const data = {};
     keys.forEach(k => { try { data[k] = JSON.parse(localStorage.getItem(k)||"null"); } catch {} });
     try { await invoke("export_logs", { path: ".", content: JSON.stringify(data, null, 2) }); }
@@ -1641,7 +1669,7 @@ function SettingsView({ theme, onThemeToggle, onAccountsChange }) {
       if (!file) return;
       const content = await invoke("get_file_diff", { path: ".", filePath: file }).catch(()=>"");
       const data = JSON.parse(content);
-      Object.entries(data).forEach(([k,v]) => { if (v!==null) ls.set(k,v); });
+      Object.entries(data).forEach(([k,v]) => { if (v!==null && !SECRET_SETTING_KEYS.has(k)) ls.set(k,v); });
       alert("Settings imported! Please reload.");
     } catch (e) { console.error(e); }
   };

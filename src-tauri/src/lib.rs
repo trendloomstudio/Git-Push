@@ -76,6 +76,13 @@ pub fn run() {
             commands::open_in_vscode,
             commands::open_in_editor,
             commands::export_logs,
+            // External Integrations
+            commands::get_integration_secret,
+            commands::has_integration_secret,
+            commands::save_integration_secret,
+            commands::delete_integration_secret,
+            commands::send_test_webhook,
+            commands::get_ci_runs,
             // Deploy
             commands::stage_and_commit,
             commands::push_only,

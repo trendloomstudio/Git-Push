@@ -581,6 +581,97 @@ pub fn open_in_editor(path: String, editor: String) -> Result<(), String> {
         .map(|_| ())
 }
 
+// ─── External Integrations ─────────────────────────────────────────────────
+
+/// Secret names used for integration credentials kept in the Keychain.
+const SECRET_SLACK: &str = "slack_webhook";
+const SECRET_DISCORD: &str = "discord_webhook";
+const SECRET_CI_TOKEN: &str = "github_ci_token";
+const SECRET_NAMES: &[&str] = &[SECRET_SLACK, SECRET_DISCORD, SECRET_CI_TOKEN];
+
+const TEST_MESSAGE: &str = "Test message from Git Push Studio";
+
+fn ensure_secret_name(name: &str) -> Result<(), String> {
+    if SECRET_NAMES.contains(&name) { Ok(()) }
+    else { Err(format!("Unknown integration secret: {}", name)) }
+}
+
+#[tauri::command]
+pub fn get_integration_secret(name: String) -> Result<String, String> {
+    ensure_secret_name(&name)?;
+    Ok(crate::integrations::auth::get_secret(&name).unwrap_or_default())
+}
+
+/// Report whether a secret exists, without disclosing its value. Lets the frontend
+/// render a stored/unset indicator for credentials that must never be read back
+/// into the webview (currently the GitHub CI token).
+#[tauri::command]
+pub fn has_integration_secret(name: String) -> Result<bool, String> {
+    ensure_secret_name(&name)?;
+    Ok(crate::integrations::auth::has_secret(&name))
+}
+
+#[tauri::command]
+pub fn save_integration_secret(name: String, value: String) -> Result<(), String> {
+    ensure_secret_name(&name)?;
+    let trimmed = value.trim();
+    if trimmed.is_empty() { crate::integrations::auth::delete_secret(&name) }
+    else { crate::integrations::auth::save_secret(&name, trimmed) }
+}
+
+#[tauri::command]
+pub fn delete_integration_secret(name: String) -> Result<(), String> {
+    ensure_secret_name(&name)?;
+    crate::integrations::auth::delete_secret(&name)
+}
+
+#[tauri::command]
+pub async fn send_test_webhook(app: tauri::AppHandle, kind: String, url: String) -> Result<(), String> {
+    let label = if kind == "discord" { "discord" } else { "slack" };
+
+    match crate::integrations::notifications::send_test_webhook(label, &url, TEST_MESSAGE).await {
+        Ok(()) => {
+            emit(&app, label, "Test message sent", true);
+            Ok(())
+        },
+        Err(e) => {
+            emit(&app, label, &e, false);
+            Err(e)
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn get_ci_runs(
+    db_state: tauri::State<'_, DbState>,
+    app: tauri::AppHandle,
+    path: String,
+    branch: String
+) -> Result<Vec<crate::integrations::cicd::WorkflowRun>, String> {
+    check_git_repo(&path)?;
+    let remote = get_git_remote(path.clone())?;
+    let (owner, repo) = crate::integrations::cicd::parse_github_remote(&remote)
+        .ok_or("No GitHub remote detected".to_string())?;
+
+    // Token precedence (intentional): the connected GitHub account's Keychain token
+    // wins over a dedicated CI token stored in the Integrations view. Rationale: the
+    // account token is the one already validated against the provider API and carries
+    // the repo scopes the user granted when connecting, whereas the CI token is an
+    // optional local override a user may not have set or may have left stale. The
+    // override still applies when no GitHub account is connected, so public-repos-only
+    // users and users who deliberately use a separate CI credential keep working.
+    let stored_ci_token = crate::integrations::auth::get_secret(SECRET_CI_TOKEN);
+    let token = get_token_for_url(&db_state, &remote).or(stored_ci_token);
+    let token_ref = token.as_deref().map(str::trim).filter(|t| !t.is_empty());
+
+    let runs = crate::integrations::cicd::fetch_github_runs(&owner, &repo, &branch, token_ref).await;
+    match &runs {
+        Ok(list) => emit(&app, "CI", &format!("{} workflow run(s) for {}/{}", list.len(), owner, repo), true),
+        Err(e) => emit(&app, "CI", e, false),
+    }
+    runs
+}
+
 // ─── Export Logs ───────────────────────────────────────────────────────────
 
 #[tauri::command]

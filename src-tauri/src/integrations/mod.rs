@@ -35,3 +35,13 @@ pub struct UserProfile {
     pub avatar_url: Option<String>,
     pub provider: String,
 }
+
+/// Describe an outbound request failure without echoing the request URL.
+/// `reqwest::Error`'s `Display` appends the URL, which for credentialed or
+/// secret-bearing endpoints must not reach the console or exported logs.
+pub fn transport_error(prefix: &str, e: &reqwest::Error) -> String {
+    if e.is_timeout() { format!("{}: request timed out", prefix) }
+    else if e.is_connect() { format!("{}: could not reach the host. Check your internet connection.", prefix) }
+    else if e.is_redirect() { format!("{}: unexpected redirect", prefix) }
+    else { format!("{}: request failed", prefix) }
+}

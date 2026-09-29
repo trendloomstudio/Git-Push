@@ -2,7 +2,10 @@ use std::path::Path;
 use std::process::Command;
 use serde::{Deserialize, Serialize};
 use tauri::Emitter;
-use crate::integrations::git::{github::GithubProvider, gitlab::GitlabProvider, bitbucket::BitbucketProvider, GitProvider};
+use crate::integrations::git::{
+    github::GithubProvider, gitlab::GitlabProvider, bitbucket::BitbucketProvider,
+    parse_remote, GitProvider, RemoteRef,
+};
 use crate::integrations::UserProfile;
 use crate::db::DbState;
 use rusqlite::params;
@@ -1472,6 +1475,283 @@ pub fn toggle_repo_favorite(
     Ok(())
 }
 
+// ─── Local repository access resolution ─────────────────────────────────────
+
+/// Outcome of resolving repository access for a local clone.
+///
+/// `source` records where the permissions came from, so an unresolved lookup is
+/// never presented as confirmed read-only access.
+#[derive(Serialize, Deserialize, Clone)]
+pub struct LocalRepoAccess {
+    /// True only when a provider actually reported this token's permissions.
+    pub resolved: bool,
+    /// "live" | "cache" | "none"
+    pub source: String,
+    pub provider: Option<String>,
+    pub full_name: Option<String>,
+    pub account_id: Option<String>,
+    /// Raw provider permission string, e.g. "admin:false,push:true,pull:true".
+    pub permissions: Option<String>,
+    /// Cache row (if any) for this repository.
+    pub repo: Option<CachedRepo>,
+    /// Why the lookup could not be completed, or a note on the resolved access.
+    pub reason: String,
+}
+
+fn provider_impl(provider: &str) -> Option<Box<dyn GitProvider>> {
+    match provider {
+        "github" => Some(Box::new(GithubProvider)),
+        "gitlab" => Some(Box::new(GitlabProvider)),
+        "bitbucket" => Some(Box::new(BitbucketProvider)),
+        _ => None,
+    }
+}
+
+fn unresolved(provider: Option<String>, full_name: Option<String>, reason: String) -> LocalRepoAccess {
+    LocalRepoAccess {
+        resolved: false,
+        source: "none".to_string(),
+        provider,
+        full_name,
+        account_id: None,
+        permissions: None,
+        repo: None,
+        reason,
+    }
+}
+
+fn cached_repo_for(conn: &rusqlite::Connection, full_name: &str) -> Option<CachedRepo> {
+    conn.query_row(
+        "SELECT id, account_id, name, full_name, owner, description, html_url, clone_url, ssh_url,
+                visibility, default_branch, size, language, organization, permissions,
+                is_favorite, repo_group, last_updated_at, last_synced_at
+         FROM repositories WHERE lower(full_name) = lower(?1) LIMIT 1",
+        params![full_name],
+        |row| Ok(CachedRepo {
+            id: row.get(0)?, account_id: row.get(1)?, name: row.get(2)?, full_name: row.get(3)?,
+            owner: row.get(4)?, description: row.get(5)?, html_url: row.get(6)?, clone_url: row.get(7)?,
+            ssh_url: row.get(8)?, visibility: row.get(9)?, default_branch: row.get(10)?,
+            size: row.get(11)?, language: row.get(12)?, organization: row.get(13)?,
+            permissions: row.get(14)?, is_favorite: row.get(15)?, repo_group: row.get(16)?,
+            last_updated_at: row.get(17)?, last_synced_at: row.get(18)?,
+        }),
+    ).ok()
+}
+
+/// A cached row is shown as a fallback, but it is never reported as confirmed
+/// access: `resolved` stays false so the UI can say the lookup did not complete.
+fn cached_fallback(parsed: &RemoteRef, cached: CachedRepo, reason: String) -> LocalRepoAccess {
+    LocalRepoAccess {
+        resolved: false,
+        source: "cache".to_string(),
+        provider: Some(parsed.provider.clone()),
+        full_name: Some(format!("{}/{}", parsed.owner, parsed.repo)),
+        account_id: Some(cached.account_id.clone()),
+        permissions: cached.permissions.clone(),
+        repo: Some(cached),
+        reason,
+    }
+}
+
+enum AccessPreflight {
+    /// Nothing to look up; return this result as-is.
+    Done(LocalRepoAccess),
+    /// Ready to ask the provider, using this connected account's Keychain token.
+    Live { remote: RemoteRef, account_id: String, username: String, cached: Option<CachedRepo> },
+}
+
+/// Everything that can be decided from the local repository and the database,
+/// before any network call. Split out so the offline cases are testable.
+fn access_preflight(conn: &rusqlite::Connection, remote_url: &str) -> AccessPreflight {
+    let parsed = match parse_remote(remote_url) {
+        Some(r) => r,
+        None => return AccessPreflight::Done(unresolved(None, None,
+            "The origin remote is not a recognized GitHub, GitLab or Bitbucket URL, so permissions cannot be resolved."
+                .to_string())),
+    };
+    let full_name = format!("{}/{}", parsed.owner, parsed.repo);
+    let cached = cached_repo_for(conn, &full_name);
+
+    let prov = match provider_impl(&parsed.provider) {
+        Some(p) => p,
+        None => return AccessPreflight::Done(unresolved(Some(parsed.provider.clone()), Some(full_name),
+            format!("Provider '{}' is not supported for permission lookups.", parsed.provider))),
+    };
+
+    // Reuse the first connected account for this provider; its token is already
+    // in the Keychain from the connect flow.
+    let account: Option<(String, String)> = conn.query_row(
+        "SELECT id, username FROM accounts WHERE provider = ?1 ORDER BY rowid LIMIT 1",
+        params![parsed.provider],
+        |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+    ).ok();
+
+    match account {
+        Some((account_id, username)) => AccessPreflight::Live {
+            remote: parsed, account_id, username, cached,
+        },
+        None => {
+            let reason = format!("No connected {} account, so live permissions could not be checked.", prov.name());
+            AccessPreflight::Done(match cached {
+                Some(c) => cached_fallback(&parsed, c, reason),
+                None => unresolved(Some(parsed.provider.clone()), Some(full_name), reason),
+            })
+        }
+    }
+}
+
+/// Persist a provider-confirmed repository so later cache reads agree with it.
+fn upsert_repo_metadata(
+    conn: &rusqlite::Connection,
+    account_id: &str,
+    meta: &crate::integrations::RepoMetadata,
+) -> Result<(), String> {
+    // Fall back to NULL rather than a placeholder: `workspace_id` is nullable,
+    // and a missing workspace row must not fail the permission upsert.
+    let workspace_id: Option<String> = conn
+        .query_row("SELECT user_id FROM accounts WHERE id = ?1", params![account_id],
+            |r| r.get::<_, String>(0)).ok()
+        .and_then(|uid| conn.query_row("SELECT id FROM workspaces WHERE user_id = ?1 LIMIT 1",
+            params![uid], |r| r.get::<_, String>(0)).ok());
+    conn.execute(
+        "INSERT INTO repositories (
+            id, account_id, workspace_id, name, full_name, owner, description, visibility, is_private,
+            default_branch, clone_url, html_url, ssh_url, size, language,
+            organization, permissions, is_favorite, repo_group, last_updated_at
+         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 0, NULL, ?18)
+         ON CONFLICT(id) DO UPDATE SET
+            account_id = excluded.account_id,
+            workspace_id = excluded.workspace_id,
+            name = excluded.name,
+            full_name = excluded.full_name,
+            owner = excluded.owner,
+            description = excluded.description,
+            visibility = excluded.visibility,
+            is_private = excluded.is_private,
+            default_branch = excluded.default_branch,
+            clone_url = excluded.clone_url,
+            html_url = excluded.html_url,
+            ssh_url = excluded.ssh_url,
+            size = excluded.size,
+            language = excluded.language,
+            organization = excluded.organization,
+            permissions = excluded.permissions,
+            last_updated_at = excluded.last_updated_at,
+            last_synced_at = CURRENT_TIMESTAMP",
+        params![
+            meta.id, account_id, workspace_id, meta.name, meta.full_name, meta.owner,
+            meta.description, meta.visibility, if meta.is_private { 1 } else { 0 },
+            meta.default_branch, meta.clone_url, meta.html_url, meta.ssh_url, meta.size,
+            meta.language, meta.organization, meta.permissions, meta.updated_at
+        ],
+    ).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn permission_note(provider_name: &str, permissions: Option<&str>) -> String {
+    match permissions {
+        Some(p) if p.contains("push:true")
+            || p.contains("access_level:30")
+            || p.contains("access_level:40")
+            || p.contains("access_level:50") =>
+            format!("{} reports write access for this repository.", provider_name),
+        Some(_) => format!("{} reports read-only access for this repository.", provider_name),
+        None => "Provider returned no permissions.".to_string(),
+    }
+}
+
+/// Resolve the provider permissions for a local repository.
+///
+/// Reads the `origin` remote, parses the provider and `owner/repo`, finds a
+/// connected account for that provider, reads its token from the Keychain, and
+/// asks the provider for this repository's real permissions. The result is
+/// upserted into `repositories` so later cache reads agree with it.
+///
+/// Never infers write access from the remote URL alone: permissions are only
+/// reported as resolved when the provider returned them.
+#[tauri::command]
+pub async fn resolve_local_repo_access(
+    db_state: tauri::State<'_, DbState>,
+    path: String,
+) -> Result<LocalRepoAccess, String> {
+    check_git_repo(&path)?;
+
+    let remote = run_git(&["remote", "get-url", "origin"], &path)
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+    if remote.is_empty() {
+        return Ok(unresolved(None, None,
+            "This repository has no 'origin' remote, so provider permissions cannot be resolved.".to_string()));
+    }
+
+    let (parsed, account_id, username, cached) = {
+        let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+        match access_preflight(&conn, &remote) {
+            AccessPreflight::Done(out) => return Ok(out),
+            AccessPreflight::Live { remote, account_id, username, cached } =>
+                (remote, account_id, username, cached),
+        }
+    };
+
+    let prov = provider_impl(&parsed.provider)
+        .ok_or_else(|| format!("Provider '{}' is not supported.", parsed.provider))?;
+
+    let token = match crate::integrations::auth::get_token(&parsed.provider, &username) {
+        Ok(t) if !t.trim().is_empty() => t,
+        _ => {
+            let reason = format!(
+                "No stored credentials for the connected {} account '{}', so permissions could not be checked.",
+                prov.name(), username
+            );
+            return Ok(match cached {
+                Some(c) => cached_fallback(&parsed, c, reason),
+                None => unresolved(Some(parsed.provider.clone()),
+                    Some(format!("{}/{}", parsed.owner, parsed.repo)), reason),
+            });
+        }
+    };
+
+    // Ask the provider for this repository's real permissions.
+    let meta = match prov.fetch_repository(&parsed, &token).await {
+        Ok(m) => m,
+        Err(e) => {
+            let reason = format!("{} (showing cached metadata)", e);
+            return Ok(match cached {
+                Some(c) => cached_fallback(&parsed, c, reason),
+                None => unresolved(Some(parsed.provider.clone()),
+                    Some(format!("{}/{}", parsed.owner, parsed.repo)), e),
+            });
+        }
+    };
+
+    {
+        let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+        upsert_repo_metadata(&conn, &account_id, &meta)?;
+    }
+
+    let note = permission_note(prov.name(), meta.permissions.as_deref());
+    let row = CachedRepo {
+        id: meta.id.clone(), account_id: account_id.clone(), name: meta.name.clone(),
+        full_name: meta.full_name.clone(), owner: meta.owner.clone(), description: meta.description.clone(),
+        html_url: meta.html_url.clone(), clone_url: meta.clone_url.clone(), ssh_url: meta.ssh_url.clone(),
+        visibility: meta.visibility.clone(), default_branch: meta.default_branch.clone(),
+        size: meta.size, language: meta.language.clone(), organization: meta.organization.clone(),
+        permissions: meta.permissions.clone(), is_favorite: false, repo_group: None,
+        last_updated_at: Some(meta.updated_at.clone()), last_synced_at: None,
+    };
+
+    Ok(LocalRepoAccess {
+        resolved: true,
+        source: "live".to_string(),
+        provider: Some(parsed.provider.clone()),
+        full_name: Some(meta.full_name.clone()),
+        account_id: Some(account_id),
+        permissions: meta.permissions,
+        repo: Some(row),
+        reason: note,
+    })
+}
+
 #[tauri::command]
 pub fn update_repo_group(
     db_state: tauri::State<'_, DbState>,
@@ -1628,6 +1908,246 @@ mod tests {
     use std::sync::Mutex;
     use std::path::PathBuf;
     use tauri::Manager;
+
+    // ─── Local repository access resolution (offline paths) ────────────────
+
+    fn access_test_db(dir: &str) -> rusqlite::Connection {
+        let _ = std::fs::remove_dir_all(dir);
+        let conn = init_db(PathBuf::from(dir)).unwrap();
+        conn.execute(
+            "INSERT INTO users (id, email, password_hash) VALUES ('u1', 'test@example.com', 'x')", [],
+        ).unwrap();
+        conn.execute(
+            "INSERT INTO workspaces (id, user_id, name) VALUES ('ws1', 'u1', 'Test')", [],
+        ).unwrap();
+        conn
+    }
+
+    fn add_account(conn: &rusqlite::Connection, provider: &str, username: &str) {
+        conn.execute(
+            "INSERT INTO accounts (id, provider, username, display_name, avatar_url, user_id, authenticated_at)
+             VALUES (?1, ?2, ?3, ?4, NULL, 'u1', CURRENT_TIMESTAMP)",
+            params![format!("acc-{provider}"), provider, username, username],
+        ).unwrap();
+    }
+
+    fn add_cached_repo(conn: &rusqlite::Connection, account_id: Option<&str>, full_name: &str, permissions: &str) {
+        let (owner, repo) = full_name.split_once('/').unwrap();
+        conn.execute(
+            "INSERT INTO repositories (id, account_id, workspace_id, name, full_name, owner, visibility,
+                is_private, clone_url, html_url, ssh_url, default_branch, size, permissions,
+                is_favorite, last_updated_at)
+             VALUES (?1, ?2, 'ws1', ?3, ?4, ?5, 'public', 0, ?6, ?7, ?8, 'main', 0, ?9,
+                0, CURRENT_TIMESTAMP)",
+            params![
+                format!("r-{full_name}"), account_id, repo, full_name, owner,
+                format!("https://github.com/{full_name}.git"),
+                format!("https://github.com/{full_name}"),
+                format!("git@github.com:{full_name}.git"),
+                permissions,
+            ],
+        ).unwrap();
+    }
+
+    #[test]
+    fn writable_account_is_ready_for_a_live_lookup() {
+        let dir = "./test_data_access_live";
+        let conn = access_test_db(dir);
+        add_account(&conn, "github", "octocat");
+
+        match access_preflight(&conn, "git@github.com:acme/widgets.git") {
+            AccessPreflight::Live { remote, account_id, username, cached } => {
+                assert_eq!(remote.owner, "acme");
+                assert_eq!(remote.repo, "widgets");
+                assert_eq!(account_id, "acc-github");
+                assert_eq!(username, "octocat");
+                assert!(cached.is_none(), "no cache row expected");
+            }
+            AccessPreflight::Done(out) => panic!("expected a live lookup, got unresolved: {}", out.reason),
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn valid_remote_without_cache_still_resolves_live() {
+        let dir = "./test_data_access_nocache";
+        let conn = access_test_db(dir);
+        add_account(&conn, "github", "octocat");
+
+        // The metadata is missing from `repositories`; the lookup must still be
+        // attempted rather than falling back to a read-only verdict.
+        assert!(cached_repo_for(&conn, "acme/widgets").is_none());
+        assert!(matches!(access_preflight(&conn, "https://github.com/acme/widgets"), AccessPreflight::Live { .. }));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn cache_hit_matching_is_exact_not_by_suffix() {
+        let dir = "./test_data_access_cache";
+        let conn = access_test_db(dir);
+        add_account(&conn, "github", "octocat");
+        add_cached_repo(&conn, Some("acc-github"), "acme/widgets", "admin:false,push:true,pull:true");
+
+        assert!(cached_repo_for(&conn, "acme/widgets").is_some());
+        // A different repo that merely ends with the same name must not match.
+        assert!(cached_repo_for(&conn, "other/widgets").is_none());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn read_only_cached_permissions_are_never_marked_resolved() {
+        let dir = "./test_data_access_readonly";
+        let conn = access_test_db(dir);
+        add_account(&conn, "gitlab", "someone");
+        add_cached_repo(&conn, Some("acc-gitlab"), "acme/widgets", "admin:false,push:false,pull:true");
+
+        // A cache row exists but no GitHub account is connected, so a live
+        // lookup is impossible. The cached row may be shown, but never as
+        // confirmed access.
+        assert!(cached_repo_for(&conn, "acme/widgets").is_some());
+        match access_preflight(&conn, "https://github.com/acme/widgets.git") {
+            AccessPreflight::Done(out) => {
+                assert!(!out.resolved, "a cache row must not count as confirmed access");
+                assert_eq!(out.source, "cache");
+                assert_eq!(out.permissions.as_deref(), Some("admin:false,push:false,pull:true"));
+                assert!(out.reason.contains("No connected GitHub account"), "reason was: {}", out.reason);
+            }
+            AccessPreflight::Live { .. } => panic!("expected unresolved without a connected account"),
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn missing_account_and_missing_cache_report_a_named_reason() {
+        let dir = "./test_data_access_noaccount";
+        let conn = access_test_db(dir);
+
+        match access_preflight(&conn, "https://github.com/acme/widgets.git") {
+            AccessPreflight::Done(out) => {
+                assert!(!out.resolved);
+                assert_eq!(out.source, "none");
+                assert_eq!(out.full_name.as_deref(), Some("acme/widgets"));
+                assert!(out.reason.contains("No connected GitHub account"), "reason was: {}", out.reason);
+            }
+            AccessPreflight::Live { .. } => panic!("expected unresolved without a connected account"),
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn account_from_another_provider_is_not_reused() {
+        let dir = "./test_data_access_wrongprovider";
+        let conn = access_test_db(dir);
+        add_account(&conn, "gitlab", "someone");
+
+        match access_preflight(&conn, "https://github.com/acme/widgets.git") {
+            AccessPreflight::Done(out) => {
+                assert!(!out.resolved);
+                assert!(out.reason.contains("No connected GitHub account"), "reason was: {}", out.reason);
+            }
+            AccessPreflight::Live { .. } => panic!("a GitLab account must not satisfy a GitHub remote"),
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn invalid_or_unavailable_remote_is_reported_as_unresolved() {
+        let dir = "./test_data_access_badremote";
+        let conn = access_test_db(dir);
+        add_account(&conn, "github", "octocat");
+
+        for remote in [
+            "https://example.com/acme/widgets.git",   // unsupported host
+            "https://github.com.evil.test/a/b.git",    // lookalike host
+            "not-a-remote",                            // unparseable
+        ] {
+            match access_preflight(&conn, remote) {
+                AccessPreflight::Done(out) => {
+                    assert!(!out.resolved, "{remote} must not resolve");
+                    assert!(!out.reason.is_empty(), "{remote} needs a reason");
+                }
+                AccessPreflight::Live { .. } => panic!("{remote} must not reach a live lookup"),
+            }
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn provider_permission_strings_map_to_write_verdicts() {
+        assert!(permission_note("GitHub", Some("admin:false,push:true,pull:true")).contains("write access"));
+        assert!(permission_note("GitHub", Some("admin:true,push:true,pull:true")).contains("write access"));
+        assert!(permission_note("GitHub", Some("admin:false,push:false,pull:true")).contains("read-only"));
+        assert!(permission_note("GitLab", Some("access_level:30")).contains("write access"));
+        assert!(permission_note("GitLab", Some("access_level:40")).contains("write access"));
+        assert!(permission_note("GitLab", Some("access_level:20")).contains("read-only"));
+        assert!(permission_note("GitHub", None).contains("no permissions"));
+    }
+
+    #[test]
+    fn resolved_metadata_is_upserted_and_readable_from_cache() {
+        let dir = "./test_data_access_upsert";
+        let conn = access_test_db(dir);
+        add_account(&conn, "github", "octocat");
+
+        let meta = crate::integrations::RepoMetadata {
+            id: "42".into(), name: "widgets".into(), full_name: "acme/widgets".into(),
+            owner: "acme".into(), description: Some("test".into()),
+            html_url: "https://github.com/acme/widgets".into(),
+            clone_url: "https://github.com/acme/widgets.git".into(),
+            ssh_url: "git@github.com:acme/widgets.git".into(),
+            is_private: false, visibility: "public".into(), default_branch: "main".into(),
+            size: 12, language: Some("Rust".into()), organization: Some("acme".into()),
+            permissions: Some("admin:false,push:true,pull:true".into()),
+            updated_at: "2026-01-01T00:00:00Z".into(),
+        };
+        upsert_repo_metadata(&conn, "acc-github", &meta).unwrap();
+
+        let cached = cached_repo_for(&conn, "acme/widgets").expect("metadata should be cached after upsert");
+        assert_eq!(cached.permissions.as_deref(), Some("admin:false,push:true,pull:true"));
+        assert_eq!(cached.account_id, "acc-github");
+
+        // Re-resolving must update the same row rather than duplicating it.
+        upsert_repo_metadata(&conn, "acc-github", &meta).unwrap();
+        let count: i64 = conn.query_row("SELECT COUNT(*) FROM repositories", [], |r| r.get(0)).unwrap();
+        assert_eq!(count, 1, "upsert must be idempotent");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn reads_the_origin_remote_of_a_real_local_clone() {
+        use std::process::Command;
+        let dir = std::env::temp_dir().join("push_app_origin_remote_test");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let git = |args: &[&str]| {
+            Command::new("git").args(args).current_dir(&dir)
+                .output().expect("git should be available")
+        };
+        git(&["init", "-q"]);
+        git(&["remote", "add", "origin", "git@github.com:acme/widgets.git"]);
+
+        let path = dir.to_string_lossy().to_string();
+        check_git_repo(&path).expect("temp clone should be a valid git repo");
+
+        let remote = run_git(&["remote", "get-url", "origin"], &path).unwrap();
+        let remote = remote.trim();
+        assert_eq!(remote, "git@github.com:acme/widgets.git");
+        assert!(parse_remote(remote).is_some(), "a real clone's origin must parse");
+
+        // A clone with no origin remote is reported rather than guessed at.
+        git(&["remote", "remove", "origin"]);
+        assert!(run_git(&["remote", "get-url", "origin"], &path).is_err());
+
+        // A path that is not a repository is rejected before any lookup.
+        let not_repo = std::env::temp_dir().join("push_app_not_a_repo_test");
+        let _ = std::fs::remove_dir_all(&not_repo);
+        std::fs::create_dir_all(&not_repo).unwrap();
+        assert!(check_git_repo(&not_repo.to_string_lossy()).is_err());
+
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&not_repo);
+    }
 
     #[test]
     fn test_register_and_login() {

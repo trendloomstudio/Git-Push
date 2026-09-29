@@ -180,6 +180,7 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
   });
   const [pendingCommits, setPendingCommits] = useState([]);
   const [cachedRepo, setCachedRepo] = useState(null);
+  const [repoAccess, setRepoAccess] = useState(null);
   const [filesNonce, setFilesNonce] = useState(0);
   const consoleRef = useRef(null);
 
@@ -198,14 +199,18 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
       // refresh the changed-files list so it reflects the post-action state
       setFilesNonce(n => n + 1);
 
-      // Fetch cached metadata for permissions
-      const allCached = await invoke("get_cached_repositories", {});
-      const matched = allCached.find(r => {
-        // Simple heuristic: match by name or remote
-        return repo.toLowerCase().endsWith(r.name.toLowerCase()) || (st.remote && st.remote.includes(r.full_name));
+      // Resolve permissions from the provider for this exact repository.
+      // A cache match by repo name alone is not reliable enough to gate pushing.
+      const access = await invoke("resolve_local_repo_access", { path: repo });
+      setRepoAccess(access);
+      setCachedRepo(access?.repo ?? null);
+    } catch (e) {
+      setRepoAccess({
+        resolved: false, source: "none", permissions: null, repo: null,
+        reason: String(e),
       });
-      setCachedRepo(matched);
-    } catch (_) {}
+      setCachedRepo(null);
+    }
   }, [repo]);
 
   // Fetch the remote first so ahead/behind reflect the real remote state,
@@ -363,9 +368,41 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
 
 
   const isProtectedBranch = PROTECTED_BRANCHES.includes((repoStatus?.branch || "").toLowerCase());
-  const perms = parsePermissions(cachedRepo?.permissions);
+  // Permissions come from the provider lookup, not from a name-matched cache row.
+  // Without provider-reported permissions we say "Access Unknown" rather than
+  // claiming read-only, which would misreport a real permission failure.
+  const perms = repoAccess?.permissions
+    ? parsePermissions(repoAccess.permissions)
+    : { admin: false, write: false, read: true, label: "Access Unknown" };
+  const accessIsCached = repoAccess?.source === "cache";
   const canCommit = repo && message.trim() && commitStatus !== "processing" && pushStatus !== "processing" && perms.write;
   const canPush = repo && isVerified && commitStatus !== "processing" && pushStatus !== "processing" && perms.write;
+
+  // Why Push is unavailable right now. Every disabled state gets a specific,
+  // named reason instead of a bare "Push Disabled".
+  const uncommittedCount = (repoStatus?.staged || 0) + (repoStatus?.unstaged || 0) + (repoStatus?.untracked || 0);
+  const unpushedCount = repoStatus?.ahead || 0;
+  const pushBlockReason = (() => {
+    if (!repo) return null;
+    if (commitStatus === "processing" || pushStatus === "processing") return null;
+    if (!perms.write) {
+      if (!repoAccess?.permissions) {
+        return repoAccess?.reason
+          || "Repository access could not be verified. Connect a provider account to resolve write access for this repository.";
+      }
+      const name = repoAccess.full_name || cachedRepo?.full_name || cachedRepo?.name;
+      return `Read Only — ${repoAccess.provider || "provider"} reports no write permission for ${name}.`;
+    }
+    if (!isVerified) return "Remote not verified. Verify the remote before pushing.";
+    if (uncommittedCount > 0 && unpushedCount === 0) {
+      return `${uncommittedCount} uncommitted change(s) in the working tree — create a commit first. Push sends commits only, never working-tree changes.`;
+    }
+    if (unpushedCount === 0) return `Nothing to push — ${repoStatus?.branch || "this branch"} has no unpushed commits.`;
+    if (isProtectedBranch) {
+      return `${repoStatus?.branch} is a protected branch. Direct push may be rejected by branch protection — push a feature branch and open a pull request instead.`;
+    }
+    return null;
+  })();
 
   return (
     <div className="view-layout">
@@ -375,8 +412,14 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
             <h2>Deploy</h2>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <p>Commit and push to remote</p>
-              {cachedRepo && (
-                <span className={`chip ${perms.write ? "chip-ok" : "chip-mute"}`} style={{ fontSize: 9 }}>{perms.label}</span>
+              {repoAccess && (
+                <span
+                  className={`chip ${perms.write ? "chip-ok" : "chip-mute"}`}
+                  style={{ fontSize: 9 }}
+                  title={repoAccess.reason || ""}
+                >
+                  {perms.label}{accessIsCached ? " (cached)" : ""}
+                </span>
               )}
             </div>
           </div>
@@ -494,7 +537,7 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
               className={`btn-commit ${commitStatus}`}
               onClick={handleCommit}
               disabled={!canCommit}
-              title={!perms.write ? "You do not have write permissions for this repository." : ""}
+              title={!perms.write ? (repoAccess?.reason || "Write access for this repository could not be confirmed.") : ""}
             >
               {commitStatus === "processing" && <><span className="spinner" /> Committing…</>}
               {commitStatus === "idle" && (perms.write ? "Create Commit" : "Read Only Mode")}
@@ -512,13 +555,22 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
               className={`btn-push-repo ${pushStatus} ${isProtectedBranch ? "protected" : ""}`}
               onClick={handlePush}
               disabled={!canPush}
-              title={!perms.write ? "You do not have write permissions for this repository." : ""}
+              title={pushBlockReason || ""}
             >
               {pushStatus === "processing" && <><span className="spinner" /> Pushing…</>}
-              {pushStatus === "idle" && (perms.write ? (isProtectedBranch ? `⚠ Push Repository (${repoStatus?.branch})` : "Push Repository") : "Push Disabled")}
+              {pushStatus === "idle" && (
+                !perms.write ? (repoAccess?.permissions ? "Push Disabled — Read Only" : "Push Disabled — Access Unknown")
+                : unpushedCount === 0 ? "Nothing to Push"
+                : isProtectedBranch ? `⚠ Push Repository (${repoStatus?.branch})` : "Push Repository"
+              )}
               {pushStatus === "success" && "✓ Push Successful"}
               {pushStatus === "failed" && "✗ Push Failed — Retry"}
             </button>
+            {pushBlockReason && (
+              <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "5px 0 0", maxWidth: 280, lineHeight: 1.4 }}>
+                {pushBlockReason}
+              </p>
+            )}
           </div>
         </div>
 
@@ -1922,7 +1974,7 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
   const [recentCommits, setRecentCommits] = useState([]);
   const [branch, setBranch] = useState("");
   const [repoStatus, setRepoStatus] = useState(null);
-  const [cachedRepo, setCachedRepo] = useState(null);
+  const [repoAccess, setRepoAccess] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const loadDashboard = useCallback(async (command) => {
@@ -1937,12 +1989,9 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
       const bs = await invoke("list_branches", { path: repo });
       setBranch(bs.find(b=>b.current)?.name || "");
 
-      // Fetch cached metadata for permissions
-      const allCached = await invoke("get_cached_repositories", {});
-      const matched = allCached.find(r => {
-        return repo.toLowerCase().endsWith(r.name.toLowerCase()) || (st.remote && st.remote.includes(r.full_name));
-      });
-      setCachedRepo(matched);
+      // Resolve this repository's access from the provider, not a name match.
+      const access = await invoke("resolve_local_repo_access", { path: repo });
+      setRepoAccess(access);
     } catch (e) {
       console.error(e);
     } finally {
@@ -1990,11 +2039,15 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
               <span className="stat-label">Active Branch</span>
               <span className="stat-val branch-name">{branch || "None"}</span>
             </div>
-            {cachedRepo && (
+            {repoAccess && (
               <div className="stat-item">
                 <span className="stat-label">Access Level</span>
-                <span className={`stat-val ${parsePermissions(cachedRepo.permissions).write ? "chip-ok" : ""}`} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: "var(--bg-hover)" }}>
-                  {parsePermissions(cachedRepo.permissions).label}
+                <span
+                  className={`stat-val ${repoAccess.permissions && parsePermissions(repoAccess.permissions).write ? "chip-ok" : ""}`}
+                  style={{ fontSize: 11, padding: "2px 8px", borderRadius: 4, background: "var(--bg-hover)" }}
+                  title={repoAccess.reason || ""}
+                >
+                  {repoAccess.permissions ? parsePermissions(repoAccess.permissions).label : "Access Unknown"}
                 </span>
               </div>
             )}

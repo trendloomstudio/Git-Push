@@ -885,7 +885,54 @@ pub async fn get_current_user(
     db_state: tauri::State<'_, DbState>,
     session: tauri::State<'_, CurrentSession>,
 ) -> Result<Option<AppUser>, String> {
-    let session_id = session.0.lock().map_err(|e| e.to_string())?;
+    let mut session_id = session.0.lock().map_err(|e| e.to_string())?;
+    if session_id.is_none() {
+        let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+        let mut stmt = conn.prepare("SELECT id FROM users LIMIT 1").map_err(|e| e.to_string())?;
+        let existing_id: Option<String> = stmt.query_row([], |row| row.get(0)).ok();
+        drop(stmt);
+
+        if let Some(uid) = existing_id {
+            *session_id = Some(uid);
+        } else {
+            drop(conn);
+            let email = "local@gitpushstudio.local".to_string();
+            let id = Uuid::new_v4().to_string();
+            let password_hash = hash("localpassword", DEFAULT_COST).map_err(|e| e.to_string())?;
+
+            let conn = db_state.0.lock().map_err(|e| e.to_string())?;
+            conn.execute(
+                "INSERT INTO users (id, email, password_hash) VALUES (?1, ?2, ?3)",
+                params![id, email, password_hash],
+            ).map_err(|e| e.to_string())?;
+
+            conn.execute(
+                "INSERT INTO workspaces (id, user_id, name) VALUES (?1, ?2, ?3)",
+                params![Uuid::new_v4().to_string(), id, "Default Workspace"],
+            ).map_err(|e| e.to_string())?;
+
+            let has_legacy_workspace: bool = conn.query_row(
+                "SELECT EXISTS(SELECT 1 FROM workspaces WHERE user_id IS NULL)",
+                [],
+                |row| row.get(0)
+            ).unwrap_or(false);
+
+            if has_legacy_workspace {
+                conn.execute(
+                    "UPDATE workspaces SET user_id = ?1 WHERE user_id IS NULL",
+                    params![id],
+                ).map_err(|e| e.to_string())?;
+
+                conn.execute(
+                    "UPDATE accounts SET user_id = ?1 WHERE user_id IS NULL",
+                    params![id],
+                ).map_err(|e| e.to_string())?;
+            }
+
+            *session_id = Some(id);
+        }
+    }
+
     let user_id = match &*session_id {
         Some(id) => id,
         None => return Ok(None),

@@ -1831,373 +1831,7 @@ function ContactView() {
 }
 
 // ─── LoginView ────────────────────────────────────────────────────────────
-// ─── AuthView (Application Level) ──────────────────────────────────────────
-function AuthView({ onAuthSuccess }) {
-  const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      const command = isLogin ? "login_user" : "register_user";
-      const user = await invoke(command, { email, password });
-      onAuthSuccess(user);
-    } catch (err) {
-      setError(String(err));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="login-screen">
-      <div className="login-glow-left" />
-      <div className="login-glow-right" />
-      
-      <div className="login-card" style={{ maxWidth: 400 }}>
-        <div className="login-logo-row" style={{ marginBottom: 30 }}>
-          <div className="login-logo-mark" style={{ background: "var(--primary-gradient)", color: "#fff" }}>{I.logo}</div>
-          <div>
-            <h1 className="login-logo-name" style={{ fontSize: 22 }}>Git Push Studio</h1>
-            <p className="login-logo-tagline">Primary Application Account</p>
-          </div>
-        </div>
-
-        <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", marginBottom: 8 }}>
-          {isLogin ? "Sign In" : "Create Account"}
-        </h2>
-        <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 24 }}>
-          {isLogin ? "Access your studio workspace and connected providers." : "Start your local-first Git automation journey."}
-        </p>
-
-        {error && <div className="login-error-banner" style={{ marginBottom: 16 }}>{error}</div>}
-
-        <form className="login-form" onSubmit={handleSubmit}>
-          <div className="login-field">
-            <label>Email Address</label>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" required autoFocus />
-          </div>
-          <div className="login-field">
-            <label>Password</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
-          </div>
-
-          <button className="login-btn-primary" type="submit" disabled={loading}>
-            {loading ? <div className="spinner-sm" style={{ marginRight: 8 }} /> : null}
-            {isLogin ? "Login" : "Register"}
-          </button>
-        </form>
-
-        <div style={{ marginTop: 20, textAlign: "center", fontSize: 13, color: "var(--text-dim)" }}>
-          {isLogin ? "New to the Studio?" : "Already have an account?"}
-          <button 
-            onClick={() => { setIsLogin(!isLogin); setError(""); }}
-            style={{ background: "none", border: "none", color: "var(--primary)", fontWeight: 600, marginLeft: 6, cursor: "pointer" }}
-          >
-            {isLogin ? "Create Account" : "Login Instead"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── OnboardingView ───────────────────────────────────────────────────────
-function OnboardingView({ onLogin }) {
-  const [step, setStep] = useState("welcome"); // welcome, auth, sync, done
-  const [provider, setProvider] = useState("github");
-  const [token, setToken] = useState("");
-  const [error, setError] = useState("");
-  const [syncSteps, setSyncSteps] = useState([]);
-  const [userProfile, setUserProfile] = useState(null);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && !window.__TAURI_INTERNALS__) {
-      setError("Desktop environment not detected. Please run Git Push Studio via 'npm run tauri dev'.");
-    }
-  }, []);
-
-  const updateSyncStep = (id, status) => {
-    setSyncSteps(prev => prev.map(s => s.id === id ? { ...s, status } : s));
-  };
-
-  const handleStartAuth = () => {
-    setStep("auth");
-  };
-
-  const handleAuthBack = () => {
-    setStep("welcome");
-    setError("");
-  };
-
-  const handleGitAuth = async (e) => {
-    if (e) e.preventDefault();
-    if (!token.trim()) {
-      setError("Please enter your Personal Access Token.");
-      return;
-    }
-    setError("");
-    setStep("sync");
-    
-    setSyncSteps([
-      { id: 1, text: "Verifying account access...", status: "active" },
-      { id: 2, text: "Synchronizing repository metadata...", status: "pending" },
-      { id: 3, text: "Creating local user workspace...", status: "pending" },
-      { id: 4, text: "Finalizing setup...", status: "pending" },
-    ]);
-
-    try {
-      // Environment check
-      if (typeof window !== "undefined" && !window.__TAURI_INTERNALS__) {
-        throw new Error("Tauri bridge not found. Please ensure the app is running as a desktop application (npm run tauri dev).");
-      }
-
-      // Step 1: Verify & Save Account
-      const profile = await invoke("save_auth_account", { provider, token });
-      setUserProfile(profile);
-      updateSyncStep(1, "done");
-
-      updateSyncStep(2, "active");
-      await new Promise(r => setTimeout(r, 1500));
-      updateSyncStep(2, "done");
-
-      updateSyncStep(3, "active");
-      ls.set("auth_user", profile);
-      if (!ls.get("recent_repos", null)) ls.set("recent_repos", []);
-      if (!ls.get("pinned_repos", null)) ls.set("pinned_repos", []);
-      await new Promise(r => setTimeout(r, 1000));
-      updateSyncStep(3, "done");
-
-      updateSyncStep(4, "active");
-      await new Promise(r => setTimeout(r, 800));
-      updateSyncStep(4, "done");
-
-      setStep("done");
-    } catch (err) {
-      setSyncSteps(prev => prev.map(s => s.status === "active" ? { ...s, status: "fail" } : s));
-      setError(String(err));
-    }
-  };
-
-  const handleFinish = () => {
-    onLogin(userProfile);
-  };
-
-  return (
-    <div className="login-screen">
-      <div className="login-glow-left" />
-      <div className="login-glow-right" />
-      
-      <div className="login-card" style={{ maxWidth: step === "welcome" ? 480 : 420, transition: "max-width 0.3s ease" }}>
-        <div className="login-logo-row" style={{ marginBottom: 30 }}>
-          <div className="login-logo-mark" style={{ background: "var(--primary-gradient)", color: "#fff" }}>{I.logo}</div>
-          <div>
-            <h1 className="login-logo-name" style={{ fontSize: 22, letterSpacing: "-0.02em" }}>Git Push Studio</h1>
-            <p className="login-logo-tagline" style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Professional Git Automation</p>
-          </div>
-        </div>
-
-        {step === "welcome" && (
-          <div className="onboarding-welcome animate-in">
-            {error && (
-              <div className="login-error-banner" style={{ marginBottom: 20 }}>
-                {error}
-              </div>
-            )}
-            <div style={{ marginBottom: 24 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", marginBottom: 10 }}>Welcome to the Studio</h2>
-              <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: "1.6" }}>
-                Git Push Studio is your local-first command center for professional Git workflows. 
-                To get started, we need to securely connect your Git provider.
-              </p>
-            </div>
-            
-            <div className="onboarding-features" style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
-              {[
-                { icon: "🔒", title: "Secure Storage", desc: "Credentials stay in your macOS Keychain." },
-                { icon: "🚀", title: "Local-First", desc: "Your data never leaves your machine." },
-                { icon: "📦", title: "Auto-Sync", desc: "Metadata is cached for instant access." },
-              ].map(f => (
-                <div key={f.title} style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                  <div style={{ fontSize: 18 }}>{f.icon}</div>
-                  <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text)" }}>{f.title}</div>
-                    <div style={{ fontSize: 11, color: "var(--text-dim)" }}>{f.desc}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <button className="login-btn-primary" onClick={handleStartAuth}>
-              {I.user} Get Started
-            </button>
-            <p style={{ textAlign: "center", fontSize: 11, color: "var(--text-dim)", marginTop: 16 }}>
-              GitHub is the primary provider for V1.0
-            </p>
-          </div>
-        )}
-
-        {step === "auth" && (
-          <div className="onboarding-auth animate-in">
-            <button onClick={handleAuthBack} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: 11, cursor: "pointer", display: "flex", alignItems: "center", gap: 4, marginBottom: 16, padding: 0 }}>
-              ← Back to Welcome
-            </button>
-
-            <div style={{ marginBottom: 20 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>Connect GitHub Account</h2>
-              <p style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: "1.5" }}>
-                Sign in using a Personal Access Token (PAT). This grants the application permissions to manage your repositories locally.
-              </p>
-            </div>
-
-            {error && (
-              <div className="login-error-banner" style={{ marginBottom: 16 }}>
-                {error}
-              </div>
-            )}
-
-            <form className="login-form" onSubmit={handleGitAuth}>
-              <div className="login-field">
-                <label>Git Provider</label>
-                <select value={provider} onChange={e => setProvider(e.target.value)}>
-                  <option value="github">GitHub</option>
-                  <option value="gitlab">GitLab</option>
-                  <option value="bitbucket">Bitbucket</option>
-                </select>
-              </div>
-
-              <div className="login-field">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <label>Access Token</label>
-                  <a 
-                    href={provider === "github" ? "https://github.com/settings/tokens/new?scopes=repo,read:org" : "https://trendloom.in/help/pat"} 
-                    target="_blank" 
-                    rel="noreferrer"
-                    style={{ fontSize: 11, color: "var(--primary)" }}
-                  >
-                    Generate
-                  </a>
-                </div>
-                <input 
-                  type="password" 
-                  value={token} 
-                  onChange={e => setToken(e.target.value)} 
-                  placeholder={provider === "github" ? "ghp_..." : "Enter your token"}
-                  autoFocus
-                />
-              </div>
-
-              <button className="login-btn-primary" type="submit">
-                Connect & Synchronize
-              </button>
-            </form>
-          </div>
-        )}
-
-        {step === "sync" && (
-          <div className="onboarding-sync animate-in">
-            <div style={{ marginBottom: 20 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>Initial Setup</h2>
-              <p style={{ fontSize: 12, color: "var(--text-muted)" }}>Initializing your local workspace and syncing metadata.</p>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {syncSteps.map(s => {
-                const isActive = s.status === "active";
-                const isDone = s.status === "done";
-                const isFail = s.status === "fail";
-                return (
-                  <div key={s.id} style={{ 
-                    display: "flex", 
-                    alignItems: "center", 
-                    gap: 12, 
-                    padding: "10px 14px", 
-                    borderRadius: 8, 
-                    background: isActive ? "rgba(168, 85, 247, 0.08)" : "transparent", 
-                    border: isActive ? "1px solid rgba(168, 85, 247, 0.15)" : "1px solid transparent",
-                    transition: "all 0.3s ease"
-                  }}>
-                    <div style={{ width: 18, height: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      {isDone && <span style={{ color: "var(--green)", fontSize: 16 }}>✓</span>}
-                      {isActive && <div className="spinner-sm" />}
-                      {isFail && <span style={{ color: "var(--red)", fontSize: 16 }}>✗</span>}
-                      {s.status === "pending" && <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--text-dim)" }} />}
-                    </div>
-                    <span style={{ fontSize: 13, fontWeight: isActive ? 600 : 400, color: isDone ? "var(--text)" : isActive ? "var(--text)" : "var(--text-muted)" }}>
-                      {s.text}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {error && (
-              <div style={{ marginTop: 20 }}>
-                <div className="login-error-banner" style={{ marginBottom: 12 }}>{error}</div>
-                <button className="login-btn-guest" onClick={() => setStep("auth")}>Try Again</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {step === "done" && (
-          <div className="onboarding-done animate-in" style={{ textAlign: "center" }}>
-            <div style={{ 
-              width: 60, 
-              height: 60, 
-              borderRadius: "50%", 
-              background: "var(--green-bg)", 
-              color: "var(--green)", 
-              display: "flex", 
-              alignItems: "center", 
-              justifyContent: "center",
-              fontSize: 32,
-              margin: "0 auto 20px"
-            }}>
-              ✓
-            </div>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--text)", marginBottom: 10 }}>Workspace Ready!</h2>
-            <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: "1.6", marginBottom: 24 }}>
-              Your account has been connected and your repository metadata is now synchronized locally.
-            </p>
-            
-            <div style={{ 
-              background: "var(--bg-input)", 
-              border: "1px solid var(--border)", 
-              borderRadius: 8, 
-              padding: "12px 16px", 
-              display: "flex", 
-              alignItems: "center", 
-              gap: 12, 
-              textAlign: "left",
-              marginBottom: 24
-            }}>
-              {userProfile?.avatar_url ? (
-                <img src={userProfile.avatar_url} alt="" style={{ width: 32, height: 32, borderRadius: "50%" }} />
-              ) : (
-                <div style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--blue)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 700 }}>{userProfile?.username?.[0]?.toUpperCase()}</div>
-              )}
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>{userProfile?.display_name || userProfile?.username}</div>
-                <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{userProfile?.username} · {provider}</div>
-              </div>
-            </div>
-
-            <button className="login-btn-primary" onClick={handleFinish}>
-              Enter Studio
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 
 // ─── DashboardView ────────────────────────────────────────────────────────
@@ -2424,7 +2058,6 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
 export default function App() {
   const [user, setUser] = useState(null); // Application User
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [repo, setRepo] = useState("");
   const [recentRepos, setRecentRepos] = useState(() => ls.get("recent_repos", []));
@@ -2442,10 +2075,8 @@ export default function App() {
       const list = await invoke("get_accounts");
       if (list && list.length > 0) {
         setActiveAccount(list[0]);
-        setNeedsOnboarding(false);
       } else {
         setActiveAccount(null);
-        setNeedsOnboarding(true);
       }
     } catch (e) { console.error(e); }
   }, []);
@@ -2598,20 +2229,7 @@ export default function App() {
     } catch (e) { onLog({ step: "Branch", output: String(e), success: false }); }
   };
 
-  const handleSignOut = useCallback(async () => {
-    try {
-      await invoke("logout_user");
-      ls.set("auth_user", null);
-      ls.set("recent_repos", []);
-      setUser(null);
-      setActiveAccount(null);
-      setRepo("");
-      setRecentRepos([]);
-      setNeedsOnboarding(false);
-    } catch (e) {
-      console.error("Sign out failed:", e);
-    }
-  }, []);
+
 
   const folderName = getFolderName(repo);
 
@@ -2646,11 +2264,16 @@ export default function App() {
   }
 
   if (!user) {
-    return <AuthView onAuthSuccess={(usr) => { setUser(usr); loadActiveAccount(); }} />;
-  }
-
-  if (needsOnboarding) {
-    return <OnboardingView onLogin={() => loadActiveAccount()} />;
+    return (
+      <div className="login-screen" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh" }}>
+        <div className="login-glow-left" />
+        <div className="login-glow-right" />
+        <div style={{ textAlign: "center" }}>
+          <div className="spinner" style={{ width: 40, height: 40, border: "3px solid rgba(168, 85, 247, 0.2)", borderTopColor: "var(--primary)" }} />
+          <p style={{ marginTop: 15, fontSize: 13, color: "var(--text-muted)", letterSpacing: "0.05em" }}>INITIALIZING WORKSPACE...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -2709,10 +2332,7 @@ export default function App() {
             {theme==="dark"?I.sun:I.moon}
             <span>{theme==="dark"?"Light Mode":"Dark Mode"}</span>
           </button>
-          <button className="btn-signout" onClick={handleSignOut}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: 6 }}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span>Sign Out</span>
-          </button>
+
           <div className="kbd-hint">⌘P Deploy · ⌘B Branches · ⌘K Console</div>
         </div>
       </aside>

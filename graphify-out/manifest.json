@@ -45,8 +45,8 @@
     "semantic_hash": "7c28017056cea1c986c378f6a78d354f"
   },
   "src-tauri/src/commands.rs": {
-    "mtime": 1780657904.2417853,
-    "ast_hash": "14e068329a6d16dcbfc1c881f8852f87",
+    "mtime": 1780927720.0511434,
+    "ast_hash": "8abf67a7494513cd4c4b4cdf3df65da0",
     "semantic_hash": ""
   },
   "src-tauri/src/lib.rs": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "src/App.jsx": {
-    "mtime": 1780651598.0036,
-    "ast_hash": "8627f8d13f085d2f1c36eded4d40b1cf",
+    "mtime": 1780927742.3972404,
+    "ast_hash": "4b369db654580a341cf5f5dd29507f76",
     "semantic_hash": ""
   },
   "src/main.jsx": {
@@ -305,8 +305,8 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/next-env.d.ts": {
-    "mtime": 1780637371.819474,
-    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
+    "mtime": 1780920998.4615989,
+    "ast_hash": "d0f8375ae1199dc7acd3977fc33b78b8",
     "semantic_hash": ""
   },
   "gitpushstudio.in/next.config.ts": {
@@ -315,8 +315,8 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/package.json": {
-    "mtime": 1780579916.2140622,
-    "ast_hash": "a0265dcf66ba5ba4f2fdca63310018c3",
+    "mtime": 1780737243.8069377,
+    "ast_hash": "bc8749cdfb6fa692a83135c74ee45b50",
     "semantic_hash": ""
   },
   "gitpushstudio.in/postcss.config.mjs": {
@@ -335,58 +335,58 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/app/layout.tsx": {
-    "mtime": 1780637343.173874,
-    "ast_hash": "0606f308738cb081ca8ae18cf4b4eed9",
+    "mtime": 1780916724.7047377,
+    "ast_hash": "96081e434504081f6641117ab1cc6e92",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/app/page.tsx": {
-    "mtime": 1780635821.1169446,
-    "ast_hash": "4dfabb06913971ade3847c68290dfe2a",
+    "mtime": 1780918179.4204965,
+    "ast_hash": "e0720e533b6b9227bde6e643bcf42650",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/Download.tsx": {
-    "mtime": 1780580194.8961303,
-    "ast_hash": "b335cbfc87fd2785dfc0862e2220f510",
+    "mtime": 1780918269.383868,
+    "ast_hash": "80ed3c6dac2cc87b4706402b807d69b1",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/FAQ.tsx": {
-    "mtime": 1780580006.4045799,
-    "ast_hash": "e0c03aff85aa81004d04c11dec71b3e6",
+    "mtime": 1780918339.6059294,
+    "ast_hash": "23a95f38629f0a5cca8c37dfec4e00db",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/Features.tsx": {
-    "mtime": 1780579967.9608176,
-    "ast_hash": "b0f3645e52cfd95cc1f9b4f78d226803",
+    "mtime": 1780918222.303519,
+    "ast_hash": "3feef2e226ec2592cfd94db396218adf",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/Footer.tsx": {
-    "mtime": 1780636629.1521838,
-    "ast_hash": "a8c02988f6f6b23c08b3d276008c4fce",
+    "mtime": 1780918362.003866,
+    "ast_hash": "f7747112fe511ae8c3c8a00479966c44",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/Hero.tsx": {
-    "mtime": 1780637109.309329,
-    "ast_hash": "9ff4ab2826c6a05fb8bec018f4cf5b69",
+    "mtime": 1780918203.7926435,
+    "ast_hash": "00cf905c5a49c4ac3abd72180107f09e",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/HowItWorks.tsx": {
-    "mtime": 1780634849.3947394,
-    "ast_hash": "7265cd282fc814b48e004ca4cdd8c4d0",
+    "mtime": 1780920480.2016363,
+    "ast_hash": "707b851264e507d6ff50e397561062b1",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/Integrations.tsx": {
-    "mtime": 1780579978.6148782,
-    "ast_hash": "8523da61ca9f2afee2f6e957bef20229",
+    "mtime": 1780918591.3243318,
+    "ast_hash": "5f4f4ee64e0a23d42d3c2aa496bb7bac",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/Navbar.tsx": {
-    "mtime": 1780636510.9903612,
-    "ast_hash": "0a18ae33cbcda98aa31e59fffc4748a4",
+    "mtime": 1780918415.8084226,
+    "ast_hash": "49a6e4970db844f45f04390b8a6be976",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/components/Roadmap.tsx": {
-    "mtime": 1780579997.25507,
-    "ast_hash": "d35cba01091198f198cd6e209654268b",
+    "mtime": 1780918321.0365462,
+    "ast_hash": "22fbc36fd812fbd293e7b971601b6f9c",
     "semantic_hash": ""
   },
   "gitpushstudio.in/tsconfig.json": {
@@ -475,8 +475,8 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/README.md": {
-    "mtime": 1780579868.1127956,
-    "ast_hash": "f15aaa42d5d299d091b1171097ea56ad",
+    "mtime": 1780918012.3657303,
+    "ast_hash": "966e6c86d2ac0562ef007c67718bad44",
     "semantic_hash": ""
   },
   "gitpushstudio.in/public/file.svg": {
@@ -540,8 +540,8 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/app/about/page.tsx": {
-    "mtime": 1780636597.9573436,
-    "ast_hash": "aac41bcd962bfeedaae59653a125977d",
+    "mtime": 1780918394.1849852,
+    "ast_hash": "75108b267dd1dfe59a4a90eb20fb011c",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/app/contact/page.tsx": {
@@ -550,13 +550,193 @@
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/app/privacy/page.tsx": {
-    "mtime": 1780636611.4056518,
-    "ast_hash": "f9a875e09d08a9209a793e2508addfdf",
+    "mtime": 1780920507.7801485,
+    "ast_hash": "5145e858eab54efd80ca7c4bc52caf1d",
     "semantic_hash": ""
   },
   "gitpushstudio.in/src/app/terms/page.tsx": {
     "mtime": 1780636617.5244257,
     "ast_hash": "367720803ef2ddae3cf711ae7462bca7",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/proxy.ts": {
+    "mtime": 1780737339.1713078,
+    "ast_hash": "1312efca5c78d2baefaeeb2872dc0af9",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/activity/route.ts": {
+    "mtime": 1780919148.5201945,
+    "ast_hash": "03c9d2e9164768d9be62c09a4d7e25fc",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/deployments/route.ts": {
+    "mtime": 1780919152.3482409,
+    "ast_hash": "27f98ea4d635de1a43ad203de6070825",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/branches/checkout/route.ts": {
+    "mtime": 1780919161.485443,
+    "ast_hash": "55744dec23e93300439a45b7bf10c0ea",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/branches/route.ts": {
+    "mtime": 1780919159.5052943,
+    "ast_hash": "990b311fb04ee970ff3f21ea52700fcd",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/commit/route.ts": {
+    "mtime": 1780919183.1017618,
+    "ast_hash": "e31195ad82ff73599adeb46eaa7781bf",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/exec/route.ts": {
+    "mtime": 1780919192.621221,
+    "ast_hash": "938f3c416a08b1f9f2f1adcd6ddac672",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/log/route.ts": {
+    "mtime": 1780919190.1707606,
+    "ast_hash": "ff2b651c7227aeb945e44a5f6401e3a9",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/pull-requests/merge/route.ts": {
+    "mtime": 1780919176.1390927,
+    "ast_hash": "20315bc92ee071c6f4d323f97bfb7f49",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/pull-requests/route.ts": {
+    "mtime": 1780919173.5081294,
+    "ast_hash": "3b72e260093f1681cc4cb1e592986dbf",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/pull/route.ts": {
+    "mtime": 1780919189.5361962,
+    "ast_hash": "9004b9dea4a5cf44d7d24c1a0c216663",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/push/route.ts": {
+    "mtime": 1780919185.3257082,
+    "ast_hash": "b6b8e5edc3f92108d48c72b437edfb2b",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/git/status/route.ts": {
+    "mtime": 1780919180.0101945,
+    "ast_hash": "cf55b3a5ecb3666d615bfd29e04129af",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/api/repos/route.ts": {
+    "mtime": 1780919146.5791206,
+    "ast_hash": "db7f182ce90c45b28a76318ac6ddfb17",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/activity/page.tsx": {
+    "mtime": 1780919229.206069,
+    "ast_hash": "9e21468b72f7c8677fdcf57250c292b7",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/branches/page.tsx": {
+    "mtime": 1780917328.0188763,
+    "ast_hash": "48257a7ba1315adc9987a2773124d705",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/deployments/page.tsx": {
+    "mtime": 1780917385.2122808,
+    "ast_hash": "144037b1d7bfe498911e151391b3e020",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/integrations/page.tsx": {
+    "mtime": 1780917777.0404794,
+    "ast_hash": "3836ac8be4ebaee6daafd82241001a60",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/layout.tsx": {
+    "mtime": 1780737500.6861634,
+    "ast_hash": "98776eb42bcef6ea83dea7454bb45b7f",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/page.tsx": {
+    "mtime": 1780919255.4684088,
+    "ast_hash": "04ab43b57c06d04580d4e99d21886794",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/pull-requests/page.tsx": {
+    "mtime": 1780917357.1684365,
+    "ast_hash": "c3b4d846dc54855f7ac6fe305b0c643a",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/repos/[id]/history/page.tsx": {
+    "mtime": 1780737541.7185724,
+    "ast_hash": "8a320920c073761765ecbe9927a1f378",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/repos/[id]/page.tsx": {
+    "mtime": 1780737533.521688,
+    "ast_hash": "d6bc60aaf06f4674ea2ec74b2f889830",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/repos/[id]/terminal/page.tsx": {
+    "mtime": 1780737538.006484,
+    "ast_hash": "708bfd13cac27f048eef8c447cb53586",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/repos/page.tsx": {
+    "mtime": 1780919281.5987997,
+    "ast_hash": "a232dab8e2bc525eda3a5de4ea9bc5e3",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/app/app/settings/page.tsx": {
+    "mtime": 1780919211.6893501,
+    "ast_hash": "e3d5d897c8ed2142d99c68682c9f6700",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/components/app/AppLayout.tsx": {
+    "mtime": 1780919098.6043277,
+    "ast_hash": "7c6cf27660d9e05c107f0940561a1b50",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/components/app/CommitForm.tsx": {
+    "mtime": 1780737496.0120578,
+    "ast_hash": "2f5a8b1091e911d12bb608f3e6bf61be",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/components/app/DiffViewer.tsx": {
+    "mtime": 1780737481.181751,
+    "ast_hash": "1a0850e9592d29e46b2baa572c643966",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/components/app/Sidebar.tsx": {
+    "mtime": 1780919104.3905447,
+    "ast_hash": "bb7e6acefdda8c0706cb3c6ee2382cf8",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/components/app/Terminal.tsx": {
+    "mtime": 1780737479.4118924,
+    "ast_hash": "5aaea79ac990242b08849d207586c50b",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/lib/auth.ts": {
+    "mtime": 1780919094.6042478,
+    "ast_hash": "33fbbd41097b9a7be6a557aca83b1739",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/lib/db.ts": {
+    "mtime": 1780919320.0283608,
+    "ast_hash": "8ce2b622cd357bc42ee846f3bfeb3037",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/lib/deployments.ts": {
+    "mtime": 1780919207.5685391,
+    "ast_hash": "6966eb88fb11c11933860cb90dc2c627",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/lib/git-server.ts": {
+    "mtime": 1780919134.480954,
+    "ast_hash": "a0f7ab9d6c330999fcde2806d6674e78",
+    "semantic_hash": ""
+  },
+  "gitpushstudio.in/src/lib/security.ts": {
+    "mtime": 1780919096.993391,
+    "ast_hash": "124a911c2b3f9db1c3c3e45165116bb0",
     "semantic_hash": ""
   }
 }

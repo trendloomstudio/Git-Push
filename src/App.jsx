@@ -104,14 +104,14 @@ function DiffModal({ repo, filePath, onClose }) {
 }
 
 // ─── FileChanges ──────────────────────────────────────────────────────────
-function FileChanges({ repo, onLog }) {
+function FileChanges({ repo, onLog, refreshKey }) {
   const [files, setFiles] = useState([]);
   const [open2, setOpen2] = useState(true);
   const [diffFile, setDiffFile] = useState(null);
   useEffect(() => {
     if (!repo) return;
     invoke("get_file_changes", { path: repo }).then(setFiles).catch(() => {});
-  }, [repo]);
+  }, [repo, refreshKey]);
   const conflicts = files.filter(f => f.status === "conflicted" || f.status === "C");
   const statusChar = (s) => s === "added" ? "A" : s === "deleted" ? "D" : s === "conflicted" ? "C" : "M";
   return (
@@ -180,6 +180,7 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
   });
   const [pendingCommits, setPendingCommits] = useState([]);
   const [cachedRepo, setCachedRepo] = useState(null);
+  const [filesNonce, setFilesNonce] = useState(0);
   const consoleRef = useRef(null);
 
   const PROTECTED_BRANCHES = ["main", "master", "production", "prod", "release"];
@@ -194,6 +195,8 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
       // fetch commits ahead of remote = pending pushes
       const history = await invoke("get_commit_history", { path: repo, limit: 20 });
       setPendingCommits(history.slice(0, st.ahead));
+      // refresh the changed-files list so it reflects the post-action state
+      setFilesNonce(n => n + 1);
 
       // Fetch cached metadata for permissions
       const allCached = await invoke("get_cached_repositories", {});
@@ -204,6 +207,22 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
       setCachedRepo(matched);
     } catch (_) {}
   }, [repo]);
+
+  // Fetch the remote first so ahead/behind reflect the real remote state,
+  // rather than the last-fetched tracking refs.
+  const syncStatus = useCallback(async () => {
+    if (!repo) return;
+    try {
+      const st = await invoke("sync_repo_status", { path: repo });
+      setRepoStatus(st);
+      const history = await invoke("get_commit_history", { path: repo, limit: 20 });
+      setPendingCommits(history.slice(0, st.ahead));
+      setFilesNonce(n => n + 1);
+      onLog({ step: "git fetch", output: `✓ Synced — ${st.summary}`, success: true });
+    } catch (e) {
+      onLog({ step: "git fetch", output: String(e), success: false });
+    }
+  }, [repo, onLog]);
 
   const loadRepo = useCallback(async () => {
     if (!repo) return;
@@ -251,14 +270,21 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
       onLog({ step: "git add .", output: "Staging all changes…", success: true });
       const result = await invoke("stage_and_commit", { path: repo, message });
       onLog({ step: "git add .", output: result.add_output, success: result.add_success });
-      onLog({ step: "git commit", output: result.commit_output, success: result.commit_success });
-      if (result.commit_success || result.nothing_to_commit) {
+      if (result.nothing_to_commit) {
+        onLog({ step: "git commit", output: "Nothing to commit — working tree is already clean.", success: true });
         setCommitStatus("done");
         setPushStatus("idle");
         await refreshStatus();
-        setMessage(""); // Clear message after successful commit
       } else {
-        setCommitStatus("failed");
+        onLog({ step: "git commit", output: result.commit_output, success: result.commit_success });
+        if (result.commit_success) {
+          setCommitStatus("done");
+          setPushStatus("idle");
+          await refreshStatus();
+          setMessage(""); // Clear message after successful commit
+        } else {
+          setCommitStatus("failed");
+        }
       }
     } catch (e) {
       onLog({ step: "Commit", output: String(e), success: false });
@@ -266,13 +292,29 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
     }
   };
 
-  // Step 2: Explicit push with confirmation + protected branch warning
+  // Step 2: Explicit push. Only pushes real commits; never claims uncommitted
+  // working-tree changes were pushed.
   const handlePush = async () => {
     if (!repo || !isVerified) return;
     const branch = repoStatus?.branch || "";
     const isProtected = PROTECTED_BRANCHES.includes(branch.toLowerCase());
+    const unpushed = repoStatus?.ahead || 0;
+    const uncommitted = (repoStatus?.staged || 0) + (repoStatus?.unstaged || 0) + (repoStatus?.untracked || 0);
 
-    let confirmMsg = `Push ${pendingCommits.length > 0 ? pendingCommits.length + " commit(s)" : "changes"} to remote origin/${branch}?`;
+    // Nothing to push — say so explicitly instead of running a no-op push.
+    if (unpushed === 0) {
+      const reason = uncommitted > 0
+        ? `Nothing to push — ${uncommitted} uncommitted change(s) in the working tree. Create a commit first, then push.`
+        : `Nothing to push — ${branch || "this branch"} is already up to date with the remote.`;
+      onLog({ step: "git push", output: reason, success: true });
+      await refreshStatus();
+      return;
+    }
+
+    let confirmMsg = `Push ${unpushed} commit(s) to remote origin/${branch}?`;
+    if (uncommitted > 0) {
+      confirmMsg = `You still have ${uncommitted} uncommitted change(s) that will NOT be pushed.\n\n${confirmMsg}`;
+    }
     if (isProtected) {
       confirmMsg = `⚠️ WARNING: You are pushing directly to the protected branch "${branch}".\n\nThis cannot be undone remotely.\n\n${confirmMsg}`;
     }
@@ -281,9 +323,12 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
     setPushStatus("processing");
     try {
       const result = await invoke("push_only", { path: repo, token: token || null });
-      onLog({ step: "git push", output: result.output, success: result.success });
-      setPushStatus(result.success ? "success" : "failed");
-      if (result.success) await refreshStatus();
+      onLog({ step: "git push", output: result.message || result.output, success: result.success });
+      // A no-op push is neither success nor failure — leave the button in idle
+      // so it never claims a sync that did not happen.
+      if (result.nothing_to_push) setPushStatus("idle");
+      else setPushStatus(result.success ? "success" : "failed");
+      await refreshStatus();
     } catch (e) {
       onLog({ step: "git push", output: String(e), success: false });
       setPushStatus("failed");
@@ -338,18 +383,28 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
           {repo && <button className="btn-sm" onClick={() => invoke("open_in_vscode", { path: repo })} title="Open in VS Code">VS Code</button>}
         </div>
 
-        {/* Repo Status */}
+        {/* Repo Status — each Git state is represented separately */}
         {repoStatus && (
           <div className="status-chips">
             <span className="chip chip-branch">{repoStatus.branch}</span>
+            {repoStatus.upstream
+              ? <span className="chip chip-mute">→ {repoStatus.upstream}</span>
+              : <span className="chip chip-danger">no upstream</span>}
             {isProtectedBranch && <span className="chip chip-danger">⚠ protected</span>}
-            {repoStatus.ahead > 0 && <span className="chip chip-warn">↑ {repoStatus.ahead} ahead</span>}
-            {repoStatus.behind > 0 && <span className="chip chip-info">↓ {repoStatus.behind} behind</span>}
+            {repoStatus.has_unpushed && <span className="chip chip-warn">↑ {repoStatus.ahead} unpushed</span>}
+            {repoStatus.has_unpulled && <span className="chip chip-info">↓ {repoStatus.behind} unpulled</span>}
             {repoStatus.staged > 0 && <span className="chip chip-info">{repoStatus.staged} staged</span>}
             {repoStatus.unstaged > 0 && <span className="chip chip-warn">{repoStatus.unstaged} modified</span>}
             {repoStatus.untracked > 0 && <span className="chip chip-mute">{repoStatus.untracked} untracked</span>}
-            {repoStatus.clean && repoStatus.ahead === 0 && <span className="chip chip-ok">In sync</span>}
+            {repoStatus.in_sync && <span className="chip chip-ok">In sync</span>}
           </div>
+        )}
+
+        {/* Authoritative state line — derived from refs + git status, never from pull/push output */}
+        {repoStatus && (
+          <p style={{ fontSize: 12, color: repoStatus.in_sync ? "var(--text-muted)" : "var(--yellow)", margin: "6px 0 0" }}>
+            {repoStatus.summary}
+          </p>
         )}
 
         {/* Pending commits */}
@@ -428,7 +483,7 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
           </div>
         </div>
 
-        {repo && <FileChanges repo={repo} onLog={onLog} />}
+        {repo && <FileChanges repo={repo} onLog={onLog} refreshKey={filesNonce} />}
 
         {/* Two-step action area */}
         <div className="deploy-actions">
@@ -475,7 +530,7 @@ function DeployView({ repo, activeAccount, logs, onLog }) {
           <button className="btn-sm" onClick={() => invoke("fetch_remote", { path: repo }).then(o => onLog({ step: "git fetch", output: o || "✓ Fetched", success: true })).catch(e => onLog({ step: "git fetch", output: String(e), success: false })).then(refreshStatus)} disabled={!repo}>
             {I.refresh} Fetch
           </button>
-          <button className="btn-sm" onClick={refreshStatus} disabled={!repo}>
+          <button className="btn-sm" onClick={syncStatus} disabled={!repo}>
             {I.refresh} Sync Status
           </button>
           <button className="btn-sm" onClick={undoCommit} disabled={!repo}>
@@ -1870,11 +1925,12 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
   const [cachedRepo, setCachedRepo] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const refreshDashboard = useCallback(async () => {
+  const loadDashboard = useCallback(async (command) => {
     if (!repo) return;
     setLoading(true);
     try {
-      const st = await invoke("get_repo_status", { path: repo });
+      // "sync_repo_status" fetches the remote first so ahead/behind are real.
+      const st = await invoke(command, { path: repo });
       setRepoStatus(st);
       const history = await invoke("get_commit_history", { path: repo, limit: 5 });
       setRecentCommits(history);
@@ -1893,6 +1949,9 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
       setLoading(false);
     }
   }, [repo]);
+
+  const refreshDashboard = useCallback(() => loadDashboard("get_repo_status"), [loadDashboard]);
+  const syncDashboard = useCallback(() => loadDashboard("sync_repo_status"), [loadDashboard]);
 
   useEffect(() => {
     refreshDashboard();
@@ -1917,7 +1976,7 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
           <h2>Dashboard</h2>
           <p className="setting-row-desc">Workspace overview for {getFolderName(repo)}</p>
         </div>
-        <button className="btn-sm" onClick={refreshDashboard} disabled={loading}>
+        <button className="btn-sm" onClick={syncDashboard} disabled={loading}>
           {I.refresh} Sync Overview
         </button>
       </div>
@@ -1942,6 +2001,12 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
             {repoStatus && (
               <>
                 <div className="stat-item">
+                  <span className="stat-label">Untracked files</span>
+                  <span className="stat-val" style={{ color: repoStatus.untracked > 0 ? "var(--text-muted)" : "var(--text)" }}>
+                    {repoStatus.untracked}
+                  </span>
+                </div>
+                <div className="stat-item">
                   <span className="stat-label">Modified files</span>
                   <span className="stat-val" style={{ color: repoStatus.unstaged > 0 ? "var(--yellow)" : "var(--text)" }}>
                     {repoStatus.unstaged}
@@ -1959,6 +2024,16 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
                     {repoStatus.ahead}
                   </span>
                 </div>
+                <div className="stat-item">
+                  <span className="stat-label">Commits Behind (Remote Only)</span>
+                  <span className="stat-val" style={{ color: repoStatus.behind > 0 ? "var(--blue)" : "var(--text)" }}>
+                    {repoStatus.behind}
+                  </span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">Upstream</span>
+                  <span className="stat-val" style={{ fontSize: 11 }}>{repoStatus.upstream || "none"}</span>
+                </div>
               </>
             )}
           </div>
@@ -1969,12 +2044,12 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
           <h3 className="card-title">Repository Health</h3>
           <div className="health-status">
             {repoStatus ? (
-              repoStatus.clean && repoStatus.ahead === 0 ? (
+              repoStatus.in_sync ? (
                 <div className="health-ok">
                   <div className="status-indicator success" />
                   <div>
                     <strong style={{ display: "block", marginBottom: 2 }}>In Sync</strong>
-                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>Your repository is clean and perfectly matching the remote branch.</span>
+                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{repoStatus.summary}</span>
                   </div>
                 </div>
               ) : (
@@ -1982,11 +2057,7 @@ function DashboardView({ repo, recentRepos, onSelectRepo, activeAccount, logs, o
                   <div className="status-indicator warning" />
                   <div>
                     <strong style={{ display: "block", marginBottom: 2 }}>Attention Needed</strong>
-                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                      {repoStatus.ahead > 0 
-                        ? `You have ${repoStatus.ahead} pending commits that need to be pushed.` 
-                        : "You have uncommitted modifications in your workspace."}
-                    </span>
+                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{repoStatus.summary}</span>
                   </div>
                 </div>
               )

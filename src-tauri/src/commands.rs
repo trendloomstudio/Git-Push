@@ -36,12 +36,28 @@ pub struct BranchInfo {
 #[derive(Serialize, Deserialize, Clone)]
 pub struct RepoStatus {
     pub branch: String,
+    /// Upstream tracking ref ("origin/main"), empty when the branch has no upstream.
+    pub upstream: String,
+    /// Local commits not present on the (last-fetched) upstream.
     pub ahead: u32,
+    /// Upstream commits not present locally (last-fetched).
     pub behind: u32,
     pub staged: u32,
     pub unstaged: u32,
     pub untracked: u32,
+    /// True when the working tree has no staged, unstaged or untracked files.
     pub clean: bool,
+    /// Working-tree changes exist (staged + unstaged + untracked).
+    pub has_local_changes: bool,
+    /// Local commits exist that have not been pushed.
+    pub has_unpushed: bool,
+    /// Remote commits exist that have not been pulled.
+    pub has_unpulled: bool,
+    /// Only true when a tracking branch exists, the tree is clean, and there is
+    /// nothing to push or pull. This is the single source of truth for "in sync".
+    pub in_sync: bool,
+    /// Human-readable, unambiguous statement of the current state.
+    pub summary: String,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -165,19 +181,32 @@ pub fn get_repo_info(path: String) -> Result<RepoInfo, String> {
     Ok(RepoInfo { path, name, branch, remote })
 }
 
-#[tauri::command]
-pub fn get_repo_status(path: String) -> Result<RepoStatus, String> {
-    check_git_repo(&path)?;
-    let branch = run_git(&["rev-parse", "--abbrev-ref", "HEAD"], &path)
+/// Compute the full working-tree + tracking state. Never treats a successful
+/// `git pull`/`git push` as proof of synchronization; only the actual refs and
+/// `git status --porcelain` are used.
+fn compute_repo_status(path: &str) -> Result<RepoStatus, String> {
+    check_git_repo(path)?;
+    let branch = run_git(&["rev-parse", "--abbrev-ref", "HEAD"], path)
         .map(|s| s.trim().to_string()).unwrap_or_else(|_| "unknown".to_string());
-    let (ahead, behind) = run_git(&["rev-list", "--left-right", "--count", "HEAD...@{u}"], &path)
-        .map(|s| {
-            let p: Vec<&str> = s.trim().split_whitespace().collect();
-            (p.first().and_then(|v| v.parse().ok()).unwrap_or(0),
-             p.get(1).and_then(|v| v.parse().ok()).unwrap_or(0))
-        }).unwrap_or((0, 0));
+
+    // Ahead/behind are only meaningful when an upstream tracking branch exists.
+    let upstream = run_git(&["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], path)
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+
+    let (ahead, behind) = if upstream.is_empty() {
+        (0u32, 0u32)
+    } else {
+        run_git(&["rev-list", "--left-right", "--count", "HEAD...@{u}"], path)
+            .map(|s| {
+                let p: Vec<&str> = s.trim().split_whitespace().collect();
+                (p.first().and_then(|v| v.parse().ok()).unwrap_or(0),
+                 p.get(1).and_then(|v| v.parse().ok()).unwrap_or(0))
+            }).unwrap_or((0, 0))
+    };
+
     let (mut staged, mut unstaged, mut untracked) = (0u32, 0u32, 0u32);
-    if let Ok(out) = run_git(&["status", "--porcelain"], &path) {
+    if let Ok(out) = run_git(&["status", "--porcelain"], path) {
         for line in out.lines() {
             if line.len() < 2 { continue; }
             let x = line.chars().next().unwrap_or(' ');
@@ -187,8 +216,58 @@ pub fn get_repo_status(path: String) -> Result<RepoStatus, String> {
             if y != ' ' && y != '?' { unstaged += 1; }
         }
     }
-    let clean = staged == 0 && unstaged == 0 && untracked == 0;
-    Ok(RepoStatus { branch, ahead, behind, staged, unstaged, untracked, clean })
+
+    let local_changes = staged + unstaged + untracked;
+    let clean = local_changes == 0;
+    let has_local_changes = local_changes > 0;
+    let has_unpushed = ahead > 0;
+    let has_unpulled = behind > 0;
+    let in_sync = !upstream.is_empty() && clean && !has_unpushed && !has_unpulled;
+
+    let summary = if upstream.is_empty() {
+        if has_local_changes {
+            format!("No upstream branch. {} uncommitted change(s) in the working tree.", local_changes)
+        } else {
+            "No upstream branch for this branch. Nothing is tracking the remote yet.".to_string()
+        }
+    } else if in_sync {
+        "Working tree clean and in sync with the remote branch. Nothing to commit or push.".to_string()
+    } else {
+        let mut parts: Vec<String> = Vec::new();
+        if has_local_changes {
+            parts.push(format!(
+                "{} uncommitted change(s) (staged {}, modified {}, untracked {}) — commit them before pushing",
+                local_changes, staged, unstaged, untracked
+            ));
+        }
+        if has_unpushed {
+            parts.push(format!("{} local commit(s) not pushed", ahead));
+        }
+        if has_unpulled {
+            parts.push(format!("{} remote commit(s) not pulled", behind));
+        }
+        parts.join(" · ")
+    };
+
+    Ok(RepoStatus {
+        branch, upstream, ahead, behind, staged, unstaged, untracked,
+        clean, has_local_changes, has_unpushed, has_unpulled, in_sync, summary,
+    })
+}
+
+#[tauri::command]
+pub fn get_repo_status(path: String) -> Result<RepoStatus, String> {
+    compute_repo_status(&path)
+}
+
+/// Fetch the remote first, then compute the status, so ahead/behind reflect the
+/// real remote instead of the last-fetched refs. Fetch is best-effort: when it
+/// fails (offline / no remote) the local state is still reported.
+#[tauri::command]
+pub fn sync_repo_status(path: String) -> Result<RepoStatus, String> {
+    check_git_repo(&path)?;
+    let _ = run_git(&["fetch", "--all", "--prune"], &path);
+    compute_repo_status(&path)
 }
 
 // ─── Remote ────────────────────────────────────────────────────────────────
@@ -688,12 +767,20 @@ pub struct CommitResult {
     pub commit_success: bool,
     pub commit_output: String,
     pub nothing_to_commit: bool,
+    /// True only when a new commit was actually created.
+    pub committed: bool,
 }
 
 #[derive(Serialize, Deserialize)]
 pub struct PushResult {
     pub success: bool,
     pub output: String,
+    /// True when there were no unpushed commits, so `git push` had nothing to do.
+    pub nothing_to_push: bool,
+    /// True when uncommitted working-tree changes were detected at push time.
+    pub had_uncommitted: bool,
+    /// Explicit, user-facing description of what happened.
+    pub message: String,
 }
 
 /// Stage all changes and create a commit. Does NOT push.
@@ -707,7 +794,7 @@ pub fn stage_and_commit(path: String, message: String) -> Result<CommitResult, S
         return Ok(CommitResult {
             add_success: false, add_output: add_out,
             commit_success: false, commit_output: String::new(),
-            nothing_to_commit: false,
+            nothing_to_commit: false, committed: false,
         });
     }
 
@@ -723,10 +810,15 @@ pub fn stage_and_commit(path: String, message: String) -> Result<CommitResult, S
         commit_success: commit_ok || nothing,
         commit_output: commit_out,
         nothing_to_commit: nothing,
+        committed: commit_ok,
     })
 }
 
 /// Push current branch to origin. Requires explicit user invocation.
+///
+/// `git push` only transfers commits — it can never push working-tree changes.
+/// This inspects the real state first so a no-op push is never reported as a
+/// successful sync, and uncommitted changes are surfaced separately.
 #[tauri::command]
 pub async fn push_only(
     db_state: tauri::State<'_, DbState>,
@@ -735,6 +827,38 @@ pub async fn push_only(
     token: Option<String>,
 ) -> Result<PushResult, String> {
     check_git_repo(&path)?;
+
+    let status = compute_repo_status(&path)?;
+    let branch = status.branch.clone();
+    let had_uncommitted = status.has_local_changes;
+
+    // Nothing to push: either there are no unpushed commits, or the only
+    // outstanding work is uncommitted. Never report this as a successful sync.
+    if !status.has_unpushed {
+        let message = if had_uncommitted {
+            let total = status.staged + status.unstaged + status.untracked;
+            format!(
+                "Nothing to push — no unpushed commits on {}.\n{} uncommitted change(s) are still in the working tree and were NOT pushed. Create a commit first, then push.",
+                branch, total
+            )
+        } else if status.has_unpulled {
+            format!(
+                "Nothing to push — {} has no local commits ahead of {}.\nThe remote has {} commit(s) to pull first.",
+                branch,
+                if status.upstream.is_empty() { "the remote" } else { &status.upstream },
+                status.behind
+            )
+        } else if status.upstream.is_empty() {
+            format!("Nothing to push — branch {} has no upstream and no commits ahead of origin.", branch)
+        } else {
+            format!("Nothing to push — {} is already up to date with {}. Working tree clean.", branch, status.upstream)
+        };
+        emit(&app, "git push", &message, true);
+        return Ok(PushResult {
+            success: true, output: message.clone(),
+            nothing_to_push: true, had_uncommitted, message,
+        });
+    }
 
     let remote_url = run_git(&["remote", "get-url", "origin"], &path)
         .map(|u| u.trim().to_string())
@@ -752,10 +876,6 @@ pub async fn push_only(
         } else { "origin".to_string() }
     } else { "origin".to_string() };
 
-    let branch = run_git(&["rev-parse", "--abbrev-ref", "HEAD"], &path)
-        .map(|s| s.trim().to_string())
-        .unwrap_or_else(|_| "main".to_string());
-
     let (push_ok, push_out) = if push_target == "origin" {
         exec(&["push", "origin", &branch], &path)
     } else {
@@ -763,7 +883,25 @@ pub async fn push_only(
     };
 
     emit(&app, "git push", &push_out, push_ok);
-    Ok(PushResult { success: push_ok, output: push_out })
+
+    let message = if push_ok {
+        let mut m = format!(
+            "Pushed {} commit(s) to {}.",
+            status.ahead,
+            if status.upstream.is_empty() { format!("origin/{}", branch) } else { status.upstream.clone() }
+        );
+        if had_uncommitted {
+            m.push_str("\nNote: uncommitted working-tree changes are still present and were NOT pushed.");
+        }
+        m
+    } else {
+        push_out.clone()
+    };
+
+    Ok(PushResult {
+        success: push_ok, output: push_out,
+        nothing_to_push: false, had_uncommitted, message,
+    })
 }
 
 #[tauri::command]
@@ -776,6 +914,22 @@ pub async fn git_push(
 ) -> Result<Vec<GitResult>, String> {
     let msg = sanitize_message(&message)?;
     check_git_repo(&path)?;
+
+    // Explicitly report a repository that has nothing to commit or push instead
+    // of running add/commit/push and reporting a "successful" no-op.
+    let pre_status = compute_repo_status(&path)?;
+    if !pre_status.has_local_changes && !pre_status.has_unpushed {
+        let state_msg = if pre_status.has_unpulled {
+            format!("Nothing to commit or push. {} is clean, but the remote has {} commit(s) to pull.", pre_status.branch, pre_status.behind)
+        } else if pre_status.upstream.is_empty() {
+            format!("Nothing to commit or push. Branch {} is clean and has no unpushed commits.", pre_status.branch)
+        } else {
+            format!("Nothing to commit or push — {} is clean and in sync with {}.", pre_status.branch, pre_status.upstream)
+        };
+        emit(&app, "git status", &state_msg, true);
+        return Ok(vec![GitResult { success: true, stdout: state_msg, step: "git status".into() }]);
+    }
+
     let remote_url = run_git(&["remote", "get-url", "origin"], &path)
         .map(|u| u.trim().to_string()).unwrap_or_default();
 
@@ -1602,9 +1756,3 @@ mod tests {
         });
     }
 }
-
-
-
-
-
-

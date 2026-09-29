@@ -33,6 +33,7 @@ pub fn run() {
             commands::get_project_dir,
             commands::get_repo_info,
             commands::get_repo_status,
+            commands::sync_repo_status,
             // Remote & Auth
             commands::get_git_remote,
             commands::set_git_remote,
